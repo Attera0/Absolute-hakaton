@@ -1,0 +1,21 @@
+{
+  "cli": {
+    "version": ">= 5.0.0"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_KLINCH_API_KEY": "",
+        "EXPO_PUBLIC_KLINCH_BASE_URL": "https://ru.klinch.cloud/v1",
+        "EXPO_PUBLIC_KLINCH_MODEL": "qwen3-max",
+        "EXPO_PUBLIC_KLINCH_FALLBACK_MODEL_1": "grok-4.7",
+        "EXPO_PUBLIC_KLINCH_FALLBACK_MODEL_2": "deepseek-flash"
+      }
+    },
+    "production": {}
+  }
+}

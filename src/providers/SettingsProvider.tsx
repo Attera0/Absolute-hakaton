@@ -1,0 +1,217 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
+
+import { TEEN_FROM_AGE } from '@/src/types';
+import {
+  ageGroupFor,
+  MAX_AGE,
+  MIN_AGE,
+  type AgeGroup,
+  type AvatarId,
+  type ColorMode,
+  type Locale,
+  type ThemeId,
+} from '@/src/types';
+/**
+ * Пользовательские настройки: имя, возраст и режим, аватар, тема, режим
+ * дальтоников, язык и вход по ПИН-коду. Всё лежит в AsyncStorage —
+ * приложение не ходит на сервер и не знает ничего о реальных картах и счетах.
+ */
+export type Settings = {
+  name: string;
+  /** Возраст из знакомства: от 1 до 17. null — ещё не спрашивали. */
+  age: number | null;
+  /** Режим приложения. Выводится из возраста при знакомстве; в настройках его больше не переключают. */
+  ageGroup: AgeGroup;
+  avatarId: AvatarId;
+  avatarUri: string | null;
+  theme: ThemeId;
+  colorMode: ColorMode;
+  locale: Locale;
+  /** Хэш ПИН-кода (salt:hash). null — вход по паролю отключён. */
+  pinHash: string | null;
+  /** Пользователь прошёл экран знакомства хотя бы один раз. */
+  onboarded: boolean;
+};
+
+export const DEFAULT_SETTINGS: Settings = {
+  name: '',
+  age: null,
+  ageGroup: 'teen',
+  avatarId: 'hoodie',
+  avatarUri: null,
+  theme: 'light',
+  colorMode: 'default',
+  locale: 'ru',
+  pinHash: null,
+  onboarded: false,
+};
+
+const STORAGE_KEY = '@tvoretsky/settings/v1';
+
+const THEMES: ThemeId[] = ['light', 'dark', 'cyber', 'matcha', 'terminal'];
+const COLOR_MODES: ColorMode[] = ['default', 'protanopia', 'deuteranopia', 'tritanopia'];
+const LOCALES: Locale[] = ['ru', 'en'];
+const AGE_GROUPS: AgeGroup[] = ['kids', 'teen'];
+const AVATARS: AvatarId[] = [
+  'hoodie',
+  'sunshine',
+  'rocket',
+  'star',
+  'bolt',
+  'prism',
+  'cosmo',
+  'cyber',
+];
+
+export function pinHashOf(pin: string, salt: string): string {
+  // Не криптография, а защита от случайного взгляда: ПИН не хранится открытым.
+  let hash = 2166136261;
+  const input = `${salt}:${pin}`;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `${salt}:${(hash >>> 0).toString(36)}`;
+}
+
+export function verifyPin(pin: string, stored: string | null | undefined): boolean {
+  if (!stored) return false;
+  const salt = stored.split(':')[0] ?? '';
+  return pinHashOf(pin, salt) === stored;
+}
+
+export function nextPinSalt(): string {
+  const now = Date.now();
+  return `${now}-${Math.floor(Math.random() * 1e9).toString(36)}`;
+}
+
+function pick<T extends string>(value: unknown, allowed: T[], fallback: T): T {
+  return typeof value === 'string' && (allowed as string[]).includes(value)
+    ? (value as T)
+    : fallback;
+}
+
+function sanitize(raw: unknown): Settings {
+  if (!raw || typeof raw !== 'object') return DEFAULT_SETTINGS;
+  const value = raw as Partial<Settings>;
+  const age =
+    typeof value.age === 'number' && Number.isFinite(value.age)
+      ? Math.min(MAX_AGE, Math.max(MIN_AGE, Math.round(value.age)))
+      : null;
+  // Возраст и режим приводятся друг к другу через update(); при загрузке
+  // проверяем сохранённый режим. Для профилей без возраста режима нет —
+  // такие настройки попадают в подростковый.
+  const ageGroup: AgeGroup = pick(value.ageGroup, AGE_GROUPS, ageGroupFor(age));
+  return {
+    name: typeof value.name === 'string' ? value.name.slice(0, 40) : '',
+    age,
+    ageGroup,
+    avatarId: pick(value.avatarId, AVATARS, 'hoodie'),
+    avatarUri: typeof value.avatarUri === 'string' ? value.avatarUri : null,
+    theme: pick(value.theme, THEMES, 'light'),
+    colorMode: pick(value.colorMode, COLOR_MODES, 'default'),
+    locale: pick(value.locale, LOCALES, 'ru'),
+    pinHash: typeof value.pinHash === 'string' && value.pinHash.includes(':') ? value.pinHash : null,
+    onboarded: value.onboarded === true,
+  };
+}
+
+export type SettingsContextValue = {
+  settings: Settings;
+  hydrated: boolean;
+  update: (patch: Partial<Settings>) => void;
+  /** Полный сброс: снова знакомство, настройки по умолчанию. */
+  resetProfile: () => Promise<void>;
+};
+
+const SettingsContext = createContext<SettingsContextValue | null>(null);
+
+export function SettingsProvider({ children }: { children: ReactNode }) {
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const stored = await AsyncStorage.getItem(STORAGE_KEY);
+        if (!alive) return;
+        if (stored) setSettings(sanitize(JSON.parse(stored)));
+      } catch {
+        // Битые данные не роняют приложение — начинаем с чистых настроек.
+      } finally {
+        if (alive) setHydrated(true);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const persist = useCallback((next: Settings) => {
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => {
+      // Нет доступа к хранилищу (например, приватный режим веба) — не критично.
+    });
+  }, []);
+
+  const update = useCallback(
+    (patch: Partial<Settings>) => {
+      setSettings((prev) => {
+        const next = { ...prev, ...patch };
+        // Новый возраст всегда пересчитывает режим. Режим без возраста больше
+        // нигде не выбирается вручную, но подстраховка остаётся: держим возраст
+        // внутри своей группы.
+        if (patch.age !== undefined && patch.age !== null) {
+          next.ageGroup = ageGroupFor(patch.age);
+        } else if (patch.ageGroup !== undefined && patch.age === undefined) {
+          next.age =
+            next.ageGroup === 'kids'
+              ? Math.min(next.age ?? 10, TEEN_FROM_AGE - 1)
+              : Math.max(next.age ?? 15, TEEN_FROM_AGE);
+        }
+        persist(next);
+        return next;
+      });
+    },
+    [persist]
+  );
+
+  const resetProfile = useCallback(async () => {
+    const next: Settings = { ...DEFAULT_SETTINGS, locale: settings.locale };
+    setSettings(next);
+    try {
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Тот же сценарий: сброс в памяти уже применён.
+    }
+  }, [settings.locale]);
+
+  const value = useMemo<SettingsContextValue>(
+    () => ({ settings, hydrated, update, resetProfile }),
+    [settings, hydrated, update, resetProfile]
+  );
+
+  return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
+}
+
+export function useSettings(): SettingsContextValue {
+  const ctx = useContext(SettingsContext);
+  if (!ctx) throw new Error('useSettings must be used inside SettingsProvider');
+  return ctx;
+}
+
+/** Имя пользователя для экранов: своё имя или подсказка по локали. */
+export function displayName(settings: Settings, locale: Locale): string {
+  const trimmed = settings.name.trim();
+  if (trimmed) return trimmed;
+  return locale === 'en' ? 'friend' : 'друг';
+}

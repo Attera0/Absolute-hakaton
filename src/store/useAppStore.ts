@@ -1,0 +1,324 @@
+import { create } from 'zustand';
+
+import { CATEGORY_TEXT } from '@/src/data/categories';
+import { defaultProfileFor, getProfile, START_GOALS } from '@/src/data/profiles';
+import { summarizeOperations } from '@/src/engine/aggregates';
+import { buildGoalPlan } from '@/src/engine/goalPlan';
+import { insightsForProfile } from '@/src/engine/insights';
+import { formatMoney } from '@/src/lib/format';
+import { translate } from '@/src/i18n';
+import { wordInsight } from '@/src/llm/assist';
+import { loadProgress, saveProgress } from '@/src/store/persistence';
+import type {
+  AgeGroup,
+  Category,
+  ChatMessage,
+  Contribution,
+  GoalInput,
+  Insight,
+  Locale,
+  ProfileId,
+} from '@/src/types';
+
+const DEFAULT_PROFILE_ID: ProfileId = 'impulsive';
+
+function freshGoal(ageGroup: AgeGroup = 'teen'): GoalInput {
+  return { ...START_GOALS[ageGroup] };
+}
+
+function welcomeChat(locale: Locale = 'ru'): ChatMessage[] {
+  return [
+    {
+      id: 'hello',
+      role: 'assistant',
+      text: translate(locale, 'fallback.hello'),
+    },
+  ];
+}
+
+function insightsFor(profileId: ProfileId): Insight[] {
+  return insightsForProfile(getProfile(profileId));
+}
+
+export type AppState = {
+  profileId: ProfileId;
+  goal: GoalInput;
+  contributions: Contribution[];
+  doneActions: string[];
+  doneQuizzes: string[];
+  doneSteps: string[];
+  chat: ChatMessage[];
+  insightTexts: Record<string, string>;
+  insights: Insight[];
+  setProfile: (id: ProfileId) => void;
+  /** Переключение детского/подросткового режима: сценарий и стартовая цель меняются вместе. */
+  setAgeGroup: (ageGroup: AgeGroup) => void;
+  /** Привести сценарий в соответствие с сохранённым режимом (после перезагрузки). */
+  syncAgeGroup: (ageGroup: AgeGroup) => void;
+  setGoal: (patch: Partial<GoalInput>) => void;
+  addContribution: (amount: number) => void;
+  resetGoalProgress: () => void;
+  toggleAction: (id: string) => void;
+  markQuiz: (quizId: string) => void;
+  completeStep: (stepId: string) => void;
+  pushChat: (message: ChatMessage) => void;
+  /**
+   * Добавляет вопрос пользователя и возвращает историю ДО него.
+   * Так вопрос уходит в LLM ровно один раз: и в чат, и в последнем
+   * сообщении запроса (completeChat), без повторной копии в истории.
+   */
+  pushChatAsk: (
+    message: ChatMessage
+  ) => { role: 'user' | 'assistant'; text: string }[];
+  clearChat: (locale?: Locale) => void;
+  refreshInsights: () => void;
+  hydrateInsightTexts: (locale?: Locale) => Promise<void>;
+  hydrateProgress: () => Promise<void>;
+};
+
+export const useAppStore = create<AppState>((set, get) => ({
+  profileId: DEFAULT_PROFILE_ID,
+  goal: freshGoal(),
+  contributions: [],
+  doneActions: [],
+  doneQuizzes: [],
+  doneSteps: [],
+  chat: welcomeChat(),
+  insightTexts: {},
+  insights: insightsFor(DEFAULT_PROFILE_ID),
+
+  /**
+   * Смена профиля сбрасывает цель, историю взносов и выполненные шаги,
+   * а подсказки пересчитываются сразу — без ожидания экрана.
+   */
+  setProfile: (id) => {
+    set({
+      profileId: id,
+      goal: freshGoal(),
+      contributions: [],
+      doneActions: [],
+      doneQuizzes: [],
+      doneSteps: [],
+      chat: welcomeChat(),
+      insightTexts: {},
+      insights: insightsFor(id),
+    });
+    saveProgress({ doneQuizzes: [], doneSteps: [], doneActions: [] });
+  },
+
+  setAgeGroup: (ageGroup) => {
+    const nextProfile = defaultProfileFor(ageGroup);
+    const previous = get().chat[0];
+    const locale = previous && previous.id === 'hello' && previous.locale === 'en' ? 'en' : 'ru';
+    set({
+      profileId: nextProfile.id,
+      goal: freshGoal(ageGroup),
+      contributions: [],
+      doneActions: [],
+      doneQuizzes: [],
+      doneSteps: [],
+      chat: welcomeChat(locale),
+      insightTexts: {},
+      insights: insightsFor(nextProfile.id),
+    });
+    saveProgress({ doneQuizzes: [], doneSteps: [], doneActions: [] });
+  },
+
+  /**
+   * Синхронизация с настройками после перезагрузки: режим сохраняется,
+   * а стор начинается с подросткового сценария. Если режим не совпадает,
+   * а сценарий из чужой группы — тихо выбираем первый сценарий режима.
+   * Выбранный вручную сценарий своей группы не трогаем.
+   */
+  syncAgeGroup: (ageGroup) => {
+    const state = get();
+    if (getProfile(state.profileId).ageGroup === ageGroup) return;
+    const nextProfile = defaultProfileFor(ageGroup);
+    const locale = state.chat[0]?.locale === 'en' ? 'en' : 'ru';
+    set({
+      profileId: nextProfile.id,
+      goal: freshGoal(ageGroup),
+      contributions: [],
+      doneActions: [],
+      doneQuizzes: [],
+      doneSteps: [],
+      chat: welcomeChat(locale),
+      insightTexts: {},
+      insights: insightsFor(nextProfile.id),
+    });
+    void saveProgress({ doneQuizzes: [], doneSteps: [], doneActions: [] });
+  },
+
+  setGoal: (patch) => {
+    const state = get();
+    const next: GoalInput = { ...state.goal, ...patch };
+    const targetAmount = Number.isFinite(next.targetAmount)
+      ? Math.max(0, Math.round(next.targetAmount))
+      : state.goal.targetAmount;
+    const weeks = Number.isFinite(next.weeks)
+      ? Math.max(1, Math.round(next.weeks))
+      : state.goal.weeks;
+    const rawSaved = Number.isFinite(next.savedAmount)
+      ? next.savedAmount
+      : state.goal.savedAmount;
+    const savedAmount = Math.min(Math.max(0, Math.round(rawSaved)), targetAmount);
+
+    set({ goal: { ...next, targetAmount, weeks, savedAmount } });
+  },
+
+  addContribution: (amount) => {
+    const value = Math.max(0, Math.round(amount));
+    if (value === 0) return;
+
+    const state = get();
+    const savedAmount = Math.min(state.goal.targetAmount, state.goal.savedAmount + value);
+    const actual = savedAmount - state.goal.savedAmount;
+    if (actual <= 0) return;
+
+    set({
+      goal: { ...state.goal, savedAmount },
+      contributions: [
+        ...state.contributions,
+        {
+          id: `contrib-${Date.now()}-${state.contributions.length}`,
+          amount: actual,
+          date: new Date().toISOString(),
+        },
+      ],
+    });
+  },
+
+  resetGoalProgress: () =>
+    set({
+      goal: { ...get().goal, savedAmount: 0 },
+      contributions: [],
+    }),
+
+  toggleAction: (id) => {
+    const done = get().doneActions;
+    set({
+      doneActions: done.includes(id) ? done.filter((item) => item !== id) : [...done, id],
+    });
+  },
+
+  markQuiz: (quizId) => {
+    const done = get().doneQuizzes;
+    if (!done.includes(quizId)) {
+      const next = [...done, quizId];
+      set({ doneQuizzes: next });
+      saveProgress({ doneQuizzes: next, doneSteps: get().doneSteps, doneActions: get().doneActions });
+    }
+  },
+
+  completeStep: (stepId) => {
+    const done = get().doneSteps;
+    if (!done.includes(stepId)) {
+      const next = [...done, stepId];
+      set({ doneSteps: next });
+      saveProgress({ doneQuizzes: get().doneQuizzes, doneSteps: next, doneActions: get().doneActions });
+    }
+  },
+
+  pushChat: (message) => set({ chat: [...get().chat, message] }),
+
+  pushChatAsk: (message) => {
+    const before = selectChatHistory(get());
+    set({ chat: [...get().chat, message] });
+    return before;
+  },
+
+  clearChat: (locale?: Locale) => set({ chat: welcomeChat(locale) }),
+
+  refreshInsights: () => set({ insights: insightsFor(get().profileId) }),
+
+  hydrateProgress: async () => {
+    const progress = await loadProgress();
+    set({
+      doneQuizzes: progress.doneQuizzes,
+      doneSteps: progress.doneSteps,
+      doneActions: progress.doneActions,
+    });
+  },
+
+  hydrateInsightTexts: async (locale: Locale = 'ru') => {
+    const { profileId, insights } = get();
+    const profile = getProfile(profileId);
+    const entries = await Promise.all(
+      insights.map(
+        async (insight) => [insight.id, await wordInsight(profile, insight, locale)] as const
+      )
+    );
+
+    // Пока шёл запрос, пользователь мог сменить профиль — не перезаписываем.
+    if (get().profileId !== profileId) return;
+    set({ insightTexts: Object.fromEntries(entries) });
+  },
+}));
+
+/** Прогресс накопления от 0 до 1 для прогресс-бара. */
+export function selectGoalProgress(state: AppState): number {
+  if (state.goal.targetAmount <= 0) return 0;
+  return Math.min(Math.max(state.goal.savedAmount / state.goal.targetAmount, 0), 1);
+}
+
+/** Живые цифры бюджета для промпта ИИ-помощника. */
+export function selectBudgetBlock(state: AppState, locale: Locale = 'ru'): string {
+  const profile = getProfile(state.profileId);
+  const snapshot = summarizeOperations(profile.operations);
+  const topCategories = (Object.entries(snapshot.byCategory) as [string, number][])
+    .filter(([category, value]) => category !== 'income' && value > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([category, value]) => `${CATEGORY_TEXT[category as Category]?.[locale] ?? category} — ${formatMoney(value)}`)
+    .join(', ');
+
+  return [
+    translate(locale, 'prompt.budget.lines', {
+      income: formatMoney(snapshot.income),
+      expenses: formatMoney(snapshot.expenses),
+      surplus: formatMoney(snapshot.surplus),
+      subs: formatMoney(snapshot.subscriptions),
+    }),
+    topCategories
+      ? translate(locale, 'prompt.budget.top', { list: topCategories })
+      : '',
+  ]
+    .filter(Boolean)
+    .join('. ');
+}
+
+/** Текст про текущую цель — чтобы ИИ считал, а не фантазировал. */
+export function selectGoalBlock(state: AppState, locale: Locale = 'ru'): string {
+  const plan = buildGoalPlan(state.goal, getProfile(state.profileId).operations, locale);
+  const percent =
+    state.goal.targetAmount > 0
+      ? Math.round((state.goal.savedAmount / state.goal.targetAmount) * 100)
+      : 0;
+  return translate(locale, 'prompt.goalBlock', {
+    title: state.goal.title,
+    amount: formatMoney(state.goal.targetAmount),
+    weeks: state.goal.weeks,
+    saved: formatMoney(state.goal.savedAmount),
+    percent,
+    weekly: formatMoney(plan.weeklyAmount),
+    remaining: formatMoney(plan.remaining),
+  }) + (plan.realistic
+    ? `. ${translate(locale, 'prompt.goalRealistic')}`
+    : `. ${translate(locale, 'prompt.goalUnrealistic', { warning: plan.warning ?? '' })}`);
+}
+
+/** История диалога в формате для LLM (без служебного приветствия). */
+export function selectChatHistory(
+  state: AppState,
+  locale: Locale = 'ru'
+): { role: 'user' | 'assistant'; text: string }[] {
+  return state.chat
+    .filter((message) => message.id !== 'hello' && message.text.trim().length > 0)
+    .slice(-8)
+    .map((message) => ({
+      role: message.role,
+      text: message.imageUri
+        ? `${message.text} ${translate(locale, 'fallback.attachedPhoto')}`
+        : message.text,
+    }));
+}
