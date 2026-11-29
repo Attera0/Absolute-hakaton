@@ -12,7 +12,6 @@ import {
 import { TEEN_FROM_AGE } from '@/src/types';
 import {
   ageGroupFor,
-  MAX_AGE,
   MIN_AGE,
   type AgeGroup,
   type AvatarId,
@@ -27,7 +26,7 @@ import {
  */
 export type Settings = {
   name: string;
-  /** Возраст из знакомства: от 1 до 17. null — ещё не спрашивали. */
+  /** Возраст из знакомства: от 1 года, без верхней границы. null — ещё не спрашивали. */
   age: number | null;
   /** Режим приложения. Выводится из возраста при знакомстве; в настройках его больше не переключают. */
   ageGroup: AgeGroup;
@@ -104,8 +103,8 @@ function sanitize(raw: unknown): Settings {
   if (!raw || typeof raw !== 'object') return DEFAULT_SETTINGS;
   const value = raw as Partial<Settings>;
   const age =
-    typeof value.age === 'number' && Number.isFinite(value.age)
-      ? Math.min(MAX_AGE, Math.max(MIN_AGE, Math.round(value.age)))
+    typeof value.age === 'number' && Number.isFinite(value.age) && value.age >= MIN_AGE
+      ? Math.round(value.age)
       : null;
   // Возраст и режим приводятся друг к другу через update(); при загрузке
   // проверяем сохранённый режим. Для профилей без возраста режима нет —

@@ -3,12 +3,13 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { AgePicker } from '@/components/AgePicker';
 import { BrandMark, Screen, PrimaryButton, GhostButton } from '@/components/ui';
 import { UserAvatar } from '@/components/UserAvatar';
+import { Image } from 'react-native';
 import { PinEntry } from '@/components/PinEntry';
 import { pinHashOf, useSettings, verifyPin, nextPinSalt } from '@/src/providers/SettingsProvider';
 import { useTheme } from '@/src/providers/ThemeProvider';
 import { useT } from '@/src/providers/LocaleProvider';
 import { useAppStore } from '@/src/store/useAppStore';
-import { ageGroupFor, MAX_AGE, type AgeGroup } from '@/src/types';
+import { ageGroupFor, type AgeGroup } from '@/src/types';
 
 /*
  * Этапы знакомства: имя → возраст → ПИН-код → подтверждение.
@@ -63,12 +64,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
   };
 
   const group: AgeGroup | null = age !== null ? ageGroupFor(age) : null;
-  // Верхняя граница — строго до 18: взрослым продолжить регистрацию нельзя.
-  const tooOld = age !== null && age >= MAX_AGE + 1;
-  const ageValid = age !== null && !tooOld;
+  // Возраст валиден, если это положительное число (от 1 года, без верхней границы).
+  const ageValid = age !== null && age >= 1;
 
   const applyAge = (value: number) => {
-    if (value >= MAX_AGE + 1) return;
+    if (value < 1) return;
     const nextGroup = ageGroupFor(value);
     // Смена группы просто переключает сценарий и стартовую цель; сама по
     // себе она не сбрасывает профиль — прогресс уроков остаётся.
@@ -102,12 +102,25 @@ export function AuthGate({ children }: { children: ReactNode }) {
         </>
       ) : (
         <>
-          <View style={styles.brandRow}>
-            <BrandMark size={72} />
-            <Text style={[styles.brandKicker, { color: palette.emeraldDark }]}>
-              {t('app.name')}
-            </Text>
-          </View>
+          {current === 'name' ? (
+            // На первом экране онбординга — иконка приложения с закруглёнными углами
+            <View style={styles.brandRow}>
+              <Image
+                source={require('@/assets/images/icon.png')}
+                style={styles.onboardIcon}
+              />
+              <Text style={[styles.brandKicker, { color: palette.emeraldDark }]}>
+                {t('app.name')}
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.brandRow}>
+              <BrandMark size={72} />
+              <Text style={[styles.brandKicker, { color: palette.emeraldDark }]}>
+                {t('app.name')}
+              </Text>
+            </View>
+          )}
           <Text style={[styles.lockTitle, { color: palette.ink }]}>{title}</Text>
         </>
       )}
@@ -121,11 +134,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         <>
           <Text style={{ color: palette.muted, textAlign: 'center' }}>{t('auth.onboardAgeHint')}</Text>
           <AgePicker value={age} onChange={setAge} />
-          {tooOld ? (
-            <Text style={{ color: palette.danger, textAlign: 'center', fontWeight: '600' }}>
-              {t('auth.onboardAgeTooOld')}
-            </Text>
-          ) : age !== null && group ? (
+          {age !== null && group ? (
             <Text style={{ color: palette.emeraldDark, textAlign: 'center', fontWeight: '700' }}>
               {t('auth.onboardAgeGroupInfo', {
                 age,
@@ -180,6 +189,11 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 1.8,
     textTransform: 'uppercase',
+  },
+  onboardIcon: {
+    width: 80,
+    height: 80,
+    borderRadius: 22,
   },
   lockBadge: {
     alignSelf: 'center',

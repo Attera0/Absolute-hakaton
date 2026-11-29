@@ -321,9 +321,9 @@ const ru: Dictionary = {
   'settings.accessibilitySection': 'Специальные возможности',
 
   // Возрастные режимы
-  'age.kidsMode': 'Детский режим, 6–13 лет',
-  'age.teenMode': 'Подростковый режим, 14–17 лет',
-  'age.range': 'От {min} до {max} лет',
+  'age.kidsMode': 'Детский режим',
+  'age.teenMode': 'Взрослый режим (14+)',
+  'age.range': 'От {min} лет и старше',
 
   'auth.onboardNameTitle': 'Как вас зовут?',
   'auth.onboardAgeTitle': 'Сколько вам лет?',
@@ -332,8 +332,6 @@ const ru: Dictionary = {
   'auth.onboardAgePlaceholder': 'Например, 12',
   'auth.onboardAgeLabel': 'Возраст',
   'auth.onboardAgeInvalid': 'Введите возраст цифрами — например, 12',
-  'auth.onboardAgeTooOld':
-    'Извини, приложение «Творецкий» создано только для детей и подростков до 18 лет. К сожалению, мы не можем продолжить регистрацию.',
   'auth.onboardAgeGroupInfo': 'Возраст: {age} · {mode}',
   'auth.onboardNameHint': 'Имя появится на экране входа и в профиле.',
   'auth.namePlaceholder': 'Например, Саша',
@@ -593,10 +591,12 @@ const ru: Dictionary = {
     'Профиль: {profile}. {story}\nКарточка правила: {title}.\nФакты: {facts}.\nЧерновик: {summary}\nПерепиши черновик теплее и яснее, не меняя факты и не добавляя продукты. Отвечай на русском языке.',
   'prompt.scenario': 'СЦЕНАРИЙ ПОЛЬЗОВАТЕЛЯ: «{name}», {age} лет. {story}',
   'prompt.modeKids':
-    'ВОЗРАСТНОЙ РЕЖИМ: детский, 6–13 лет. Отвечай простыми словами, на примерах копилки, карманных денег и сладостей.',
+    'ВОЗРАСТНОЙ РЕЖИМ: детский (до 14 лет). Отвечай простыми словами, на примерах копилки, карманных денег и сладостей.',
   'prompt.modeTeen':
-    'ВОЗРАСТНОЙ РЕЖИМ: подростковый, 14–17 лет. Общайся на равных, с конкретными цифрами, без назиданий.',
-  'prompt.insightKidHint': 'Делай подсказку понятной ребёнку 6–13 лет: коротко, тёпло, простыми словами.',
+    'ВОЗРАСТНОЙ РЕЖИМ: взрослый (14 лет и старше). Общайся по-деловому и уважительно, с конкретными цифрами, без назиданий.',
+  'prompt.safetyAdult':
+    'КОНТЕНТ-ФИЛЬТР (строго): без тем 18+ и без любой нецензурной лексики — независимо от формулировок пользователя. Также без азартных игр, ставок, кредитов, займов, инвестиций и акций: вежливо откажись и предложи безопасную альтернативу из того, что ты умеешь.',
+  'prompt.insightKidHint': 'Делай подсказку понятной ребёнку до 14 лет: коротко, тепло, простыми словами.',
   'prompt.figures': 'ЕГО ЦИФРЫ:',
   'prompt.goal': 'ЕГО ЦЕЛЬ:',
   'prompt.signals': 'СИГНАЛЫ В ЛЕНТЕ:',
@@ -929,17 +929,15 @@ const en: Dictionary = {
   'settings.preview': 'Preview',
   'settings.accessibilitySection': 'Accessibility',
 
-  'age.kidsMode': 'Kids mode, 6–13',
-  'age.teenMode': 'Teen mode, 14–17',
-  'age.range': 'From {min} to {max} years old',
+  'age.kidsMode': 'Kids mode',
+  'age.teenMode': 'Adult mode (14+)',
+  'age.range': 'From {min} years and older',
 
   'auth.onboardAgeTitle': 'How old are you?',
   'auth.onboardAgeHint': 'Type your age in digits: it picks the scenarios and Treasurer’s tone.',
   'auth.onboardAgePlaceholder': 'For example, 12',
   'auth.onboardAgeLabel': 'Age',
   'auth.onboardAgeInvalid': 'Enter your age in digits — for example, 12',
-  'auth.onboardAgeTooOld':
-    'Sorry, the “Tvoretsky” app is made only for children and teenagers under 18. Unfortunately, we cannot continue the sign-up.',
   'auth.onboardAgeGroupInfo': 'Age: {age} · {mode}',
 
   'auth.onboardNameTitle': 'What is your name?',
@@ -1199,10 +1197,12 @@ const en: Dictionary = {
     'Profile: {profile}. {story}\nRule card: {title}.\nFacts: {facts}.\nDraft: {summary}\nRewrite the draft warmer and clearer, keeping the facts and adding no products. Answer in Russian.',
   'prompt.scenario': 'USER SCENARIO: “{name}”, {age} years old. {story}',
   'prompt.modeKids':
-    'AGE MODE: kids, 6–13. Use simple words and examples of a piggy bank, pocket money and sweets.',
+    'AGE MODE: kids (under 14). Use simple words and examples of a piggy bank, pocket money and sweets.',
   'prompt.modeTeen':
-    'AGE MODE: teen, 14–17. Speak on equal terms with concrete numbers, no lecturing.',
-  'prompt.insightKidHint': 'Make the tip understandable for a child of 6–13: short, warm, simple words.',
+    'AGE MODE: adult (14 and older). Speak in a businesslike, respectful tone with concrete numbers, no lecturing.',
+  'prompt.safetyAdult':
+    'CONTENT FILTER (strict): no 18+ topics and no profanity of any kind — regardless of the user’s wording. Also no gambling, betting, credit, loans, investments or stocks: politely decline and offer a safe alternative from what you can do.',
+  'prompt.insightKidHint': 'Make the tip understandable for a child under 14: short, warm, simple words.',
   'prompt.figures': 'THEIR NUMBERS:',
   'prompt.goal': 'THEIR GOAL:',
   'prompt.signals': 'FEED SIGNALS:',

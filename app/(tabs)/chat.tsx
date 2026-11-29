@@ -184,7 +184,7 @@ export default function ChatScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.screen}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 8 : 0}>
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <Mascot size={44} mood={busy ? 'think' : 'happy'} />

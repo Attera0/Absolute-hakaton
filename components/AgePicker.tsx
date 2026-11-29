@@ -1,20 +1,14 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { MAX_AGE, MIN_AGE } from '@/src/types';
+import { MIN_AGE } from '@/src/types';
 import { useTheme } from '@/src/providers/ThemeProvider';
 import { useT } from '@/src/providers/LocaleProvider';
 
 /**
- * Свободный ввод возраста цифрами: 1–17. Верхняя граница — строго до 18:
- * взрослым вход закрыт, приложение покажет вежливый отказ.
+ * Свободный ввод возраста цифрами: от 1 года, без верхней границы.
+ * Режим подбирается автоматически: до 14 — детский, 14 и старше — взрослый.
  */
-export function AgePicker({
-  value,
-  onChange,
-}: {
-  value: number | null;
-  onChange: (age: number | null) => void;
-}) {
+export function AgePicker({ value, onChange }: { value: number | null; onChange: (age: number | null) => void }) {
   const { palette } = useTheme();
   const { t } = useT();
 
@@ -29,11 +23,12 @@ export function AgePicker({
           accessibilityLabel={t('auth.onboardAgeLabel')}
           value={value === null ? '' : String(value)}
           onChangeText={(text) => {
-            const digits = text.replace(/\D/g, '').slice(0, 2);
+            // Только цифры, без ведущих нулей; до 3 знаков — до 999 лет.
+            const digits = text.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
             onChange(digits === '' ? null : Number(digits));
           }}
           keyboardType="number-pad"
-          maxLength={2}
+          maxLength={3}
           placeholder={t('auth.onboardAgePlaceholder')}
           placeholderTextColor={palette.muted}
           style={[styles.input, { color: palette.ink }]}
@@ -48,7 +43,7 @@ export function AgePicker({
         </Pressable>
       </View>
       <Text style={[styles.range, { color: palette.muted }]}>
-        {t('age.range', { min: MIN_AGE, max: MAX_AGE })}
+        {t('age.range', { min: MIN_AGE, max: '120' })}
       </Text>
     </View>
   );
