@@ -239,8 +239,9 @@ const protanopiaPalette: Palette = {
   emerald: '#2563EB',
   emeraldDark: '#1D4ED8',
   emeraldSoft: '#DBEAFE',
-  indigo: '#D97706',
-  indigoDark: '#B45309',
+  // Оранжевый затемнён: читается на белом и всех Soft-заливках (4.5+).
+  indigo: '#9A3E06',
+  indigoDark: '#92400E',
   indigoSoft: '#FDE68A',
   gold: '#7C3AED',
   goldSoft: '#EDE9FE',
@@ -263,8 +264,8 @@ const deuteranopiaPalette: Palette = {
   emerald: '#1D4ED8',
   emeraldDark: '#1E3A8A',
   emeraldSoft: '#DBEAFE',
-  indigo: '#B45309',
-  indigoDark: '#92400E',
+  indigo: '#92400E',
+  indigoDark: '#7C2D12',
   indigoSoft: '#FDE68A',
   gold: '#6D28D9',
   goldSoft: '#EDE9FE',
@@ -303,6 +304,74 @@ const tritanopiaPalette: Palette = {
   heroInkSoft: 'rgba(255,255,255,0.75)',
 };
 
+/**
+ * Акценты для дальтоников в тёмных темах. Светлые наборы выше создавались под
+ * светлый фон: на тёмных карточках они дают провал контраста (у тританопии
+ * danger #0F172A на paper #171A22 — 1.03:1, текст «Отключить вход» невидим).
+ * Здесь все текстовые акценты — светлые и яркие, минимум WCAG AA 4.5:1
+ * на paper, surface и всех Soft-заливках трёх тёмных тем.
+ */
+const protanopiaDark: Palette = {
+  ...darkPalette,
+  // Текст на заливках emerald/indigo — почти чёрный (контраст ~7+).
+  onAccent: '#04121F',
+  primaryText: '#04121F',
+  emerald: '#4DA3FF',
+  emeraldDark: '#8CC5FF',
+  emeraldSoft: '#12233B',
+  indigo: '#FFB84D',
+  indigoDark: '#FFCF85',
+  indigoSoft: '#3A2A0E',
+  gold: '#C4A2FF',
+  goldSoft: '#261B42',
+  amberInk: '#DCC7FF',
+  danger: '#FF8A9B',
+  dangerSoft: '#3B1620',
+  dangerLine: '#6E2B3C',
+  badge: '#4DA3FF',
+};
+
+const deuteranopiaDark: Palette = {
+  ...darkPalette,
+  onAccent: '#04121F',
+  primaryText: '#04121F',
+  emerald: '#5CA9FF',
+  emeraldDark: '#93C7FF',
+  emeraldSoft: '#12233B',
+  indigo: '#FFC06A',
+  indigoDark: '#FFD494',
+  indigoSoft: '#3A2A0E',
+  gold: '#B69CFF',
+  goldSoft: '#261B42',
+  amberInk: '#D4C2FF',
+  danger: '#FF8A9B',
+  dangerSoft: '#3B1620',
+  dangerLine: '#6E2B3C',
+  badge: '#5CA9FF',
+};
+
+const tritanopiaDark: Palette = {
+  ...darkPalette,
+  // «Плюс/минус» различаются светлотой: яркий коралл против светло-кремового.
+  onAccent: '#2A0A10',
+  primaryText: '#2A0A10',
+  emerald: '#FF6B7A',
+  emeraldDark: '#FF96A2',
+  emeraldSoft: '#3B1620',
+  indigo: '#4CE0D2',
+  indigoDark: '#7FEDE2',
+  indigoSoft: '#0E3330',
+  gold: '#B49CFF',
+  goldSoft: '#261B42',
+  amberInk: '#D6C7FF',
+  // danger светлый кремовый: на тёмном фоне читается как обычный текст,
+  // на dangerSoft — контраст 12.8:1.
+  danger: '#FFE6E6',
+  dangerSoft: '#3B1620',
+  dangerLine: '#8A4A52',
+  badge: '#FF6B7A',
+};
+
 const THEMES: Record<ThemeId, Palette> = {
   light: lightPalette,
   dark: darkPalette,
@@ -316,6 +385,16 @@ const COLOR_MODES: Record<Exclude<ColorMode, 'default'>, Palette> = {
   deuteranopia: deuteranopiaPalette,
   tritanopia: tritanopiaPalette,
 };
+
+/** Тёмные варианты акцентов для дальтоников: ключ — цветовой режим. */
+const COLOR_MODES_DARK: Record<Exclude<ColorMode, 'default'>, Palette> = {
+  protanopia: protanopiaDark,
+  deuteranopia: deuteranopiaDark,
+  tritanopia: tritanopiaDark,
+};
+
+/** Темы, к которым применяются тёмные наборы акцентов. */
+const DARK_THEMES: ReadonlySet<ThemeId> = new Set<ThemeId>(['dark', 'cyber', 'terminal']);
 
 export function paletteFor(theme: ThemeId, colorMode: ColorMode): Palette {
   const base = THEMES[theme] ?? lightPalette;
@@ -333,28 +412,40 @@ function withBorder(p: Palette): Palette {
 
 function pickAccents(base: Palette, theme: ThemeId, colorMode: ColorMode): Palette {
   if (colorMode === 'default') return base;
-  const adjusted = COLOR_MODES[colorMode] ?? protanopiaPalette;
+  const darkTheme = DARK_THEMES.has(theme);
+  // Тёмные темы берут акценты из отдельного светлого набора: исходные
+  // палитры дальтоников создавались под светлый фон и на тёмных карточках
+  // сливались с ним (см. комментарий к COLOR_MODES_DARK).
+  const adjusted = darkTheme
+    ? (COLOR_MODES_DARK[colorMode] ?? protanopiaDark)
+    : (COLOR_MODES[colorMode] ?? protanopiaPalette);
   // Темы остаются узнаваемыми: альтернативная палитра задаёт акценты,
   // а фон и текст берём из выбранной темы.
   return {
     ...base,
     emerald: adjusted.emerald,
     emeraldDark: adjusted.emeraldDark,
-    emeraldSoft: theme === 'light' || theme === 'matcha' ? adjusted.emeraldSoft : base.emeraldSoft,
+    emeraldSoft: adjusted.emeraldSoft,
     indigo: adjusted.indigo,
     indigoDark: adjusted.indigoDark,
-    indigoSoft: theme === 'light' || theme === 'matcha' ? adjusted.indigoSoft : base.indigoSoft,
+    indigoSoft: adjusted.indigoSoft,
     gold: adjusted.gold,
-    goldSoft: theme === 'light' || theme === 'matcha' ? adjusted.goldSoft : base.goldSoft,
+    goldSoft: adjusted.goldSoft,
     amberInk: adjusted.amberInk,
     danger: adjusted.danger,
-    dangerSoft: theme === 'light' || theme === 'matcha' ? adjusted.dangerSoft : base.dangerSoft,
+    dangerSoft: adjusted.dangerSoft,
     dangerLine: adjusted.dangerLine,
     badge: adjusted.badge,
-    heroFrom: adjusted.heroFrom ?? base.heroFrom,
-    heroTo: adjusted.heroTo ?? base.heroTo,
-    heroInk: adjusted.heroInk ?? base.heroInk,
-    heroInkSoft: adjusted.heroInkSoft ?? base.heroInkSoft,
+    // Цвет текста/иконок на заливках emerald/indigo: в режимах дальтоников
+    // заливки меняются, поэтому и «чернила» на них — из того же набора.
+    onAccent: adjusted.onAccent,
+    primaryText: adjusted.primaryText,
+    // Hero тёмных тем и так тёмный с белым текстом — оставляем родной
+    // градиент темы, чтобы «Киберпанк» и «Терминал» оставались узнаваемыми.
+    heroFrom: darkTheme ? base.heroFrom : (adjusted.heroFrom ?? base.heroFrom),
+    heroTo: darkTheme ? base.heroTo : (adjusted.heroTo ?? base.heroTo),
+    heroInk: darkTheme ? base.heroInk : (adjusted.heroInk ?? base.heroInk),
+    heroInkSoft: darkTheme ? base.heroInkSoft : (adjusted.heroInkSoft ?? base.heroInkSoft),
   };
 }
 
