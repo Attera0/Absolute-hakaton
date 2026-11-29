@@ -18,6 +18,7 @@ import { CATEGORY_TEXT } from '@/src/data/categories';
 import { getProfile, profilesFor } from '@/src/data/profiles';
 import { summarizeOperations } from '@/src/engine/aggregates';
 import { formatDate, formatMoney } from '@/src/lib/format';
+import { formatBirthDisplay } from '@/src/lib/birthDate';
 import { useAppStore } from '@/src/store/useAppStore';
 import type { Category } from '@/src/types';
 import { UserAvatar } from '@/components/UserAvatar';
@@ -89,6 +90,12 @@ export default function ProfileScreen() {
           {t('profile.age', { age: settings.age ?? profile.age })} ·{' '}
           {locale === 'en' ? profile.taglineEn : profile.tagline}
         </Text>
+        {settings.birthDate ? (
+          <Text style={styles.birthLine}>
+            {t('profile.birthDate', { date: formatBirthDisplay(settings.birthDate) })} ·{' '}
+            {modeLabel}
+          </Text>
+        ) : null}
 
         <View style={styles.metricRow}>
           <View style={styles.metricCell}>
@@ -238,6 +245,11 @@ const makeStyles = (palette: Palette) =>
       fontSize: 12,
       color: palette.muted,
       fontWeight: '600',
+    },
+    birthLine: {
+      fontSize: 12,
+      color: palette.heroInkSoft,
+      opacity: 0.9,
     },
     hero: {
       backgroundColor: palette.heroFrom,

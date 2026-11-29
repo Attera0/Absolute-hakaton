@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { AgePicker } from '@/components/AgePicker';
 import { BrandMark, Screen, PrimaryButton, GhostButton } from '@/components/ui';
 import { UserAvatar } from '@/components/UserAvatar';
 import { Image } from 'react-native';
@@ -10,6 +9,7 @@ import { useTheme } from '@/src/providers/ThemeProvider';
 import { useT } from '@/src/providers/LocaleProvider';
 import { useAppStore } from '@/src/store/useAppStore';
 import { ageGroupFor, type AgeGroup } from '@/src/types';
+import { maskBirthDigits, parseBirthDate } from '@/src/lib/birthDate';
 
 /*
  * Этапы знакомства: имя → возраст → ПИН-код → подтверждение.
@@ -37,7 +37,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const [unlocked, setUnlocked] = useState(false);
   const [stage, setStage] = useState<Stage>('name');
   const [name, setName] = useState('');
-  const [age, setAge] = useState<number | null>(null);
+  const [birthInput, setBirthInput] = useState('');
   const [firstPin, setFirstPin] = useState('');
   const [reset, setReset] = useState(false);
 
@@ -45,8 +45,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
   if (settings.onboarded && (unlocked || !settings.pinHash)) return children;
 
   const onboarding = !settings.onboarded;
-  // Без возраста (профиль из старой версии) спрашиваем только его, без ПИН.
-  const askAge = !onboarding && settings.age === null;
+  // Без даты рождения (профиль из старой версии) спрашиваем только её, без ПИН.
+  const askAge = !onboarding && settings.birthDate === null;
   const ordered: readonly Stage[] = onboarding ? STAGES : askAge ? AGE_ONLY : PIN_ONLY;
   const current = ordered.includes(stage) ? stage : ordered[0];
   const title = onboarding ? t(TITLES[current]) : t('auth.lockGreeting', { name: settings.name });
@@ -63,17 +63,17 @@ export function AuthGate({ children }: { children: ReactNode }) {
     if (previous) setStage(previous);
   };
 
+  // Дата рождения валидна, если календарно корректна и возраст 1–80 лет.
+  const birth = parseBirthDate(birthInput);
+  const age = birth.ok ? birth.age : null;
   const group: AgeGroup | null = age !== null ? ageGroupFor(age) : null;
-  // Возраст валиден, если это положительное число (от 1 года, без верхней границы).
-  const ageValid = age !== null && age >= 1;
 
-  const applyAge = (value: number) => {
-    if (value < 1) return;
+  const applyBirthDate = (iso: string, value: number) => {
     const nextGroup = ageGroupFor(value);
     // Смена группы просто переключает сценарий и стартовую цель; сама по
     // себе она не сбрасывает профиль — прогресс уроков остаётся.
     if (nextGroup !== settings.ageGroup) setAgeGroup(nextGroup);
-    update({ age: value });
+    update({ birthDate: iso });
     if (onboarding) goNext();
   };
 
@@ -133,8 +133,36 @@ export function AuthGate({ children }: { children: ReactNode }) {
       {showAge ? (
         <>
           <Text style={{ color: palette.muted, textAlign: 'center' }}>{t('auth.onboardAgeHint')}</Text>
-          <AgePicker value={age} onChange={setAge} />
-          {age !== null && group ? (
+          <View
+            style={[
+              styles.birthField,
+              { borderColor: palette.line, backgroundColor: palette.surface },
+            ]}>
+            <TextInput
+              accessibilityLabel={t('auth.onboardAgeLabel')}
+              value={birthInput}
+              onChangeText={(text) => setBirthInput(maskBirthDigits(text))}
+              keyboardType="number-pad"
+              maxLength={10}
+              placeholder={t('auth.birthPlaceholder')}
+              placeholderTextColor={palette.muted}
+              style={[styles.birthInput, { color: palette.ink }]}
+            />
+            {birthInput.length > 0 ? (
+              <Text
+                accessibilityRole="button"
+                accessibilityLabel={t('keypad.delete')}
+                onPress={() => setBirthInput('')}
+                style={{ color: palette.muted, paddingHorizontal: 16, fontSize: 20 }}>
+                ⌫
+              </Text>
+            ) : null}
+          </View>
+          {birthInput.length > 0 && !birth.ok ? (
+            <Text style={{ color: palette.danger, textAlign: 'center', fontWeight: '600' }}>
+              {t('auth.birthInvalid')}
+            </Text>
+          ) : age !== null && group ? (
             <Text style={{ color: palette.emeraldDark, textAlign: 'center', fontWeight: '700' }}>
               {t('auth.onboardAgeGroupInfo', {
                 age,
@@ -144,8 +172,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
           ) : null}
           <PrimaryButton
             title={onboarding ? t('common.continue') : t('common.save')}
-            disabled={!ageValid}
-            onPress={() => { if (ageValid && age !== null) applyAge(age); }}
+            disabled={!birth.ok}
+            onPress={() => { if (birth.ok) applyBirthDate(birth.iso, birth.age); }}
           />
         </>
       ) : onboarding && current === 'name' ? (
@@ -170,7 +198,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         <Text style={[styles.forgotText, { color: palette.ink }]}>{t('auth.forgotConfirm')}</Text>
         <PrimaryButton title={t('settings.resetVault')} tone="danger" onPress={() => {
           useAppStore.setState(useAppStore.getInitialState());
-          setUnlocked(false); setStage('name'); setName(''); setAge(null); setReset(false);
+          setUnlocked(false); setStage('name'); setName(''); setBirthInput(''); setReset(false);
           void resetProfile();
         }} />
         <GhostButton title={t('common.cancel')} onPress={() => setReset(false)} />
@@ -227,6 +255,21 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     textAlign: 'center',
     letterSpacing: -0.5,
+  },
+  birthField: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 18,
+    borderWidth: 1,
+    width: '100%',
+    maxWidth: 320,
+    alignSelf: 'center',
+  },
+  birthInput: {
+    flex: 1,
+    fontSize: 24,
+    fontWeight: '800',
+    padding: 18,
   },
   forgotText: {
     textAlign: 'center',

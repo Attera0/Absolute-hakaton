@@ -9,10 +9,9 @@ import {
   type ReactNode,
 } from 'react';
 
-import { TEEN_FROM_AGE } from '@/src/types';
+import { currentAge } from '@/src/lib/birthDate';
 import {
   ageGroupFor,
-  MIN_AGE,
   type AgeGroup,
   type AvatarId,
   type ColorMode,
@@ -26,7 +25,9 @@ import {
  */
 export type Settings = {
   name: string;
-  /** Возраст из знакомства: от 1 года, без верхней границы. null — ещё не спрашивали. */
+  /** Дата рождения (ISO YYYY-MM-DD). null — ещё не спрашивали. */
+  birthDate: string | null;
+  /** Вычисляется динамически из birthDate на текущую дату. */
   age: number | null;
   /** Режим приложения. Выводится из возраста при знакомстве; в настройках его больше не переключают. */
   ageGroup: AgeGroup;
@@ -43,6 +44,7 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
   name: '',
+  birthDate: null,
   age: null,
   ageGroup: 'teen',
   avatarId: 'hoodie',
@@ -102,16 +104,18 @@ function pick<T extends string>(value: unknown, allowed: T[], fallback: T): T {
 function sanitize(raw: unknown): Settings {
   if (!raw || typeof raw !== 'object') return DEFAULT_SETTINGS;
   const value = raw as Partial<Settings>;
-  const age =
-    typeof value.age === 'number' && Number.isFinite(value.age) && value.age >= MIN_AGE
-      ? Math.round(value.age)
+  const birthDate =
+    typeof value.birthDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.birthDate)
+      ? value.birthDate
       : null;
+  const age = birthDate ? currentAge(birthDate) : null;
   // Возраст и режим приводятся друг к другу через update(); при загрузке
   // проверяем сохранённый режим. Для профилей без возраста режима нет —
   // такие настройки попадают в подростковый.
   const ageGroup: AgeGroup = pick(value.ageGroup, AGE_GROUPS, ageGroupFor(age));
   return {
     name: typeof value.name === 'string' ? value.name.slice(0, 40) : '',
+    birthDate,
     age,
     ageGroup,
     avatarId: pick(value.avatarId, AVATARS, 'hoodie'),
@@ -166,16 +170,14 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     (patch: Partial<Settings>) => {
       setSettings((prev) => {
         const next = { ...prev, ...patch };
-        // Новый возраст всегда пересчитывает режим. Режим без возраста больше
-        // нигде не выбирается вручную, но подстраховка остаётся: держим возраст
-        // внутри своей группы.
-        if (patch.age !== undefined && patch.age !== null) {
-          next.ageGroup = ageGroupFor(patch.age);
-        } else if (patch.ageGroup !== undefined && patch.age === undefined) {
-          next.age =
-            next.ageGroup === 'kids'
-              ? Math.min(next.age ?? 10, TEEN_FROM_AGE - 1)
-              : Math.max(next.age ?? 15, TEEN_FROM_AGE);
+        // Дата рождения всегда пересчитывает возраст и режим динамически.
+        if (patch.birthDate !== undefined) {
+          next.age = patch.birthDate ? currentAge(patch.birthDate) : null;
+          next.ageGroup = ageGroupFor(next.age);
+        } else if (patch.ageGroup !== undefined && patch.birthDate === undefined) {
+          // Подстраховка: режим без даты рождения — сохраняем возраст внутри группы.
+          next.birthDate = prev.birthDate;
+          next.age = prev.age;
         }
         persist(next);
         return next;
