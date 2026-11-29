@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { BrandMark, Screen, PrimaryButton, GhostButton } from '@/components/ui';
+import { Screen, PrimaryButton, GhostButton } from '@/components/ui';
 import { UserAvatar } from '@/components/UserAvatar';
 import { Image } from 'react-native';
 import { PinEntry } from '@/components/PinEntry';
@@ -102,25 +102,16 @@ export function AuthGate({ children }: { children: ReactNode }) {
         </>
       ) : (
         <>
-          {current === 'name' ? (
-            // На первом экране онбординга — иконка приложения с закруглёнными углами
-            <View style={styles.brandRow}>
-              <Image
-                source={require('@/assets/images/icon.png')}
-                style={styles.onboardIcon}
-              />
-              <Text style={[styles.brandKicker, { color: palette.emeraldDark }]}>
-                {t('app.name')}
-              </Text>
-            </View>
-          ) : (
-            <View style={styles.brandRow}>
-              <BrandMark size={72} />
-              <Text style={[styles.brandKicker, { color: palette.emeraldDark }]}>
-                {t('app.name')}
-              </Text>
-            </View>
-          )}
+          {/* Шапка онбординга: иконка приложения с закруглёнными углами + название */}
+          <View style={styles.brandRow}>
+            <Image
+              source={require('@/assets/images/icon.png')}
+              style={styles.onboardIcon}
+            />
+            <Text style={[styles.brandKicker, { color: palette.emeraldDark }]}>
+              {t('app.name')}
+            </Text>
+          </View>
           <Text style={[styles.lockTitle, { color: palette.ink }]}>{title}</Text>
         </>
       )}
@@ -219,8 +210,8 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   onboardIcon: {
-    width: 80,
-    height: 80,
+    width: 84,
+    height: 84,
     borderRadius: 22,
   },
   lockBadge: {

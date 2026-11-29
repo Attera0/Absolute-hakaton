@@ -194,33 +194,6 @@ export function GhostButton({
   );
 }
 
-/** Бренд-марка: круг radius = size * 0.32, фон heroFrom, буква «Т» heroInk. */
-export function BrandMark({ size = 40 }: { size?: number }) {
-  const { palette } = useTheme();
-  const r = size * 0.32;
-  return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: r,
-        backgroundColor: palette.heroFrom,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}>
-      <Text
-        style={{
-          fontSize: size * 0.48,
-          fontWeight: '800',
-          color: palette.heroInk,
-          lineHeight: size * 0.5,
-        }}>
-        Т
-      </Text>
-    </View>
-  );
-}
-
 /**
  * Аватарка «Казначея»: объёмный 2.5D-монстрик-дворецкий на графитовом диске.
  * Рисуется через react-native-svg, масштабируется от size (28…72).
