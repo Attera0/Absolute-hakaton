@@ -1,16 +1,19 @@
 /**
  * Клиент провайдера KLINCH с vision-поддержкой.
- * Expo подставляет EXPO_PUBLIC_* в process.env во время сборки бандла,
- * поэтому читаем через globalThis (совместимо с вебом и нативом).
+ * EXPO_PUBLIC_* вшиваются Metro в релизный бандл ТОЛЬКО при статическом
+ * (литеральном) обращении process.env.EXPO_PUBLIC_* — динамическое чтение
+ * process.env[key] работает в dev, но в release/preview-сборке даёт undefined
+ * и приложение уходит в «Локальный режим». Поэтому снимок окружения делаем
+ * литерально (совместимо с нативом и вебом).
  */
 const DEFAULT_BASE = 'https://ru.klinch.cloud/v1';
-const DEFAULT_MODEL = 'qwen3-max';
-const DEFAULT_FALLBACK_MODEL_1 = 'grok-4.7';
-const DEFAULT_FALLBACK_MODEL_2 = 'deepseek-flash';
+const DEFAULT_MODEL = 'claude-haiku-5.5';
+const DEFAULT_FALLBACK_MODEL_1 = 'gpt-6-luna';
+const DEFAULT_FALLBACK_MODEL_2 = 'qwen3-max';
 /** Каскад: основная → запасная → быстрый текстовый резерв. */
-const MODEL_TIMEOUTS_MS = [15_000, 15_000, 10_000] as const;
-/** Таймауты с фото (vision): 40s на основную (qwen3-max), 30s на запасную (grok-4.7), 10s на текстовый резерв. */
-const MODEL_TIMEOUTS_VISION_MS = [40_000, 30_000, 10_000] as const;
+const MODEL_TIMEOUTS_MS = [45_000, 45_000, 30_000] as const;
+/** Таймауты с фото (vision): 45с на основную, 45с на запасную, 30с на текстовый резерв. */
+const MODEL_TIMEOUTS_VISION_MS = [45_000, 45_000, 30_000] as const;
 /** Только одна попытка per model — ошибка → переход к следующей модели каскада. */
 const MAX_RETRIES = 1;
 /** Пауза перед повтором после обрыва сети или ошибок 502/503/504. */
@@ -21,16 +24,24 @@ function delay(ms: number): Promise<void> {
 }
 
 function readEnv(key: string): string | undefined {
-  const fromProcess = (
-    globalThis as { process?: { env?: Record<string, string | undefined> } }
-  ).process?.env?.[key];
-  if (fromProcess) return fromProcess;
-
-  // На вебе Expo иногда оставляет значения в globalThis.__expoEnvHints.
-  const hints = (globalThis as { __expoEnvHints?: Record<string, string | undefined> })
-    .__expoEnvHints;
-  return hints?.[key];
+  // Доступ по ключу из снимка, а не по process.env[key]: Metro инлайнит
+  // только литеральные process.env.EXPO_PUBLIC_* обращения (см. ENV ниже).
+  const snapshot = ENV as Record<string, string | undefined>;
+  return snapshot[key];
 }
+
+/**
+ * Статический снимок окружения. Каждая переменная читается литеральным
+ * process.env.EXPO_PUBLIC_* — именно так Metro вшивает их в release-бандл.
+ * Добавление новой переменной = добавить строку сюда.
+ */
+const ENV = {
+  EXPO_PUBLIC_KLINCH_API_KEY: process.env.EXPO_PUBLIC_KLINCH_API_KEY,
+  EXPO_PUBLIC_KLINCH_BASE_URL: process.env.EXPO_PUBLIC_KLINCH_BASE_URL,
+  EXPO_PUBLIC_KLINCH_MODEL: process.env.EXPO_PUBLIC_KLINCH_MODEL,
+  EXPO_PUBLIC_KLINCH_FALLBACK_MODEL_1: process.env.EXPO_PUBLIC_KLINCH_FALLBACK_MODEL_1,
+  EXPO_PUBLIC_KLINCH_FALLBACK_MODEL_2: process.env.EXPO_PUBLIC_KLINCH_FALLBACK_MODEL_2,
+} as const;
 
 function readApiKey(): string | undefined {
   const raw = readEnv('EXPO_PUBLIC_KLINCH_API_KEY')?.trim();

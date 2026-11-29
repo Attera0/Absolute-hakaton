@@ -64,9 +64,9 @@ npx expo lint      # линтер
 ```
 EXPO_PUBLIC_KLINCH_API_KEY=<ключ>
 EXPO_PUBLIC_KLINCH_BASE_URL=https://ru.klinch.cloud/v1
-EXPO_PUBLIC_KLINCH_MODEL=qwen3-max
-EXPO_PUBLIC_KLINCH_FALLBACK_MODEL_1=grok-4.7
-EXPO_PUBLIC_KLINCH_FALLBACK_MODEL_2=deepseek-flash
+EXPO_PUBLIC_KLINCH_MODEL=claude-haiku-5.5
+EXPO_PUBLIC_KLINCH_FALLBACK_MODEL_1=gpt-6-luna
+EXPO_PUBLIC_KLINCH_FALLBACK_MODEL_2=qwen3-max
 ```
 
 Шаблон — в `.env.example`. Без ключа чат работает в офлайн-режиме (заготовленные безопасные ответы).

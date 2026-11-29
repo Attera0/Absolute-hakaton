@@ -99,11 +99,11 @@ export default function ChatScreen() {
       if (result.canceled || !result.assets?.length) return;
       const asset = result.assets[0];
 
-      // Compress before sending to the LLM: resize to 800 px wide, JPEG 0.5 quality (~80–120 KB).
+      // Compress before sending to the LLM: resize to 800 px wide, JPEG 0.35 quality (~40–80 KB).
       const compressed = await ImageManipulator.manipulateAsync(
         asset.uri,
         [{ resize: { width: 800 } }],
-        { compress: 0.5, format: ImageManipulator.SaveFormat.JPEG, base64: true }
+        { compress: 0.35, format: ImageManipulator.SaveFormat.JPEG, base64: true }
       );
       if (!compressed.base64) return;
 

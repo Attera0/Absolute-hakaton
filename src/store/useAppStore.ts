@@ -314,7 +314,7 @@ export function selectChatHistory(
 ): { role: 'user' | 'assistant'; text: string }[] {
   return state.chat
     .filter((message) => message.id !== 'hello' && message.text.trim().length > 0)
-    .slice(-8)
+    .slice(-6)
     .map((message) => ({
       role: message.role,
       text: message.imageUri

@@ -19,7 +19,10 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -54,15 +57,15 @@
         }
       },
       "eas": {
-        "projectId": "c4a278fc-a87b-41dc-8419-ca5af69ec1d6"
+        "projectId": "5e072389-7d4b-4852-bb7e-910a286adb97"
       }
     },
-    "owner": "attera0s-team",
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "updates": {
       "url": "https://u.expo.dev/c4a278fc-a87b-41dc-8419-ca5af69ec1d6"
-    }
+    },
+    "owner": "attera0"
   }
 }
