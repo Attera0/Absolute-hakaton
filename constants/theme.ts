@@ -156,7 +156,7 @@ const cyberPalette: Palette = {
   heroInkSoft: 'rgba(242,234,255,0.70)',
 };
 
-/** «Матча и лаванда» — спокойный утренний чай. */
+/** «Мята и лаванда» — спокойный утренний чай. */
 const matchaPalette: Palette = {
   bg: '#F5F1E6',
   paper: '#FFFCF3',
