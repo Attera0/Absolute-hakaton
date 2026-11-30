@@ -8,6 +8,7 @@ import {
   Easing,
   Image,
   KeyboardAvoidingView,
+  NativeModules,
   Platform,
   Pressable,
   ScrollView,
@@ -20,7 +21,6 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GhostButton, Mascot, Pill, TypingDots } from '@/components/ui';
-import { ExpoSpeechRecognitionModule } from 'expo-speech-recognition';
 import { cardShadow, type Palette, radius } from '@/constants/theme';
 import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 import { useT } from '@/src/providers/LocaleProvider';
@@ -86,15 +86,33 @@ export default function ChatScreen() {
     return `${chatIdRef.current}`;
   };
 
-  // Голосовой ввод: проверяем наличие нативного модуля ExpoSpeechRecognition
-  // тихо — без каких-либо подсказок. Если модуль недоступен, кнопка
+  // Голосовой ввод: загружаем нативный модуль ExpoSpeechRecognition
+  // динамически — в Expo Go модуль не зарегистрирован, и статический импорт
+  // падал бы с Cannot find native module. Если модуль недоступен, кнопка
   // микрофона просто не рендерится.
+  const speechModuleRef = useRef<{
+    start?: (opts: { lang: string; interimResults: boolean; continuous: boolean }) => void;
+    stop?: () => void;
+    requestPermissionsAsync?: () => Promise<{ granted: boolean }>;
+    addListener?: (event: string, cb: (e: { isFinal: boolean; results: { transcript: string }[] }) => void) => { remove: () => void };
+  } | null>(null);
+
   useEffect(() => {
     (async () => {
       try {
-        // requireNativeModule всегда возвращает объект, даже когда нативный
-        // модуль отсутствует, поэтому проверяем реальный метод start.
-        if (typeof ExpoSpeechRecognitionModule.start === 'function') {
+        // Проверяем, зарегистрирован ли нативный модуль (в Expo Go — нет).
+        const native = NativeModules.ExpoSpeechRecognition;
+        if (!native) return;
+        // Динамическая загрузка только когда нативная часть реально есть.
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const mod = (await require('expo-speech-recognition')) as {
+          start?: (opts: { lang: string; interimResults: boolean; continuous: boolean }) => void;
+          stop?: () => void;
+          requestPermissionsAsync?: () => Promise<{ granted: boolean }>;
+          addListener?: (event: string, cb: (e: { isFinal: boolean; results: { transcript: string }[] }) => void) => { remove: () => void };
+        };
+        if (typeof mod.start === 'function') {
+          speechModuleRef.current = mod;
           setSpeechAvailable(true);
         }
       } catch {
@@ -107,9 +125,11 @@ export default function ChatScreen() {
 
   const startRecording = async () => {
     if (busy || recording) return;
+    const mod = speechModuleRef.current;
+    if (!mod) return;
     try {
-      const granted = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
-      if (!granted.granted) return;
+      const granted = await mod.requestPermissionsAsync?.();
+      if (!granted?.granted) return;
       setRecording(true);
       const anim = pulseAnim.current;
       anim.setValue(0);
@@ -129,7 +149,7 @@ export default function ChatScreen() {
           }),
         ])
       ).start();
-      ExpoSpeechRecognitionModule.start({
+      mod.start?.({
         lang: speechLang,
         interimResults: true,
         continuous: false,
@@ -140,8 +160,9 @@ export default function ChatScreen() {
   };
 
   const stopRecording = () => {
+    const mod = speechModuleRef.current;
     try {
-      ExpoSpeechRecognitionModule.stop();
+      mod?.stop?.();
     } catch {
       // Игнорируем — запись уже могла завершиться.
     }
@@ -161,7 +182,9 @@ export default function ChatScreen() {
 
   useEffect(() => {
     if (!speechAvailable) return;
-    const sub = ExpoSpeechRecognitionModule.addListener('result', onSpeechResult);
+    const mod = speechModuleRef.current;
+    if (!mod || !mod.addListener) return;
+    const sub = mod.addListener('result', onSpeechResult);
     return () => {
       sub.remove();
     };
