@@ -10,7 +10,6 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_KLINCH_API_KEY": "",
         "EXPO_PUBLIC_KLINCH_BASE_URL": "https://ru.klinch.cloud/v1",
         "EXPO_PUBLIC_KLINCH_MODEL": "claude-haiku-5.5",
         "EXPO_PUBLIC_KLINCH_FALLBACK_MODEL_1": "gpt-6-luna",
