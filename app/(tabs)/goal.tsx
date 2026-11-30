@@ -18,7 +18,7 @@ import {
 import { GoalIfSimulator } from '@/components/GoalIfSimulator';
 import { GoalShareCard } from '@/components/GoalShareCard';
 import { type Palette, radius } from '@/constants/theme';
-import { useTheme } from '@/src/providers/ThemeProvider';
+import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 import { getProfile } from '@/src/data/profiles';
 import { buildGoalPlan } from '@/src/engine/goalPlan';
 import { splitContribution } from '@/src/engine/goalIf';
@@ -51,9 +51,9 @@ function digits(value: string): string {
 }
 
 export default function GoalScreen() {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
   const { t, locale } = useT();
-  const styles = makeStyles(palette);
+  const styles = useMemo(() => scaleStyles(makeStyles(palette), large), [palette, large]);
   const profileId = useAppStore((s) => s.profileId);
   const goal = useAppStore((s) => s.goal);
   const setGoal = useAppStore((s) => s.setGoal);

@@ -1,11 +1,10 @@
-import { useState, type ReactNode } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { useMemo, useState, type ReactNode } from 'react';
+import { StyleSheet, Image, Text, TextInput, View } from 'react-native';
 import { Screen, PrimaryButton, GhostButton } from '@/components/ui';
 import { UserAvatar } from '@/components/UserAvatar';
-import { Image } from 'react-native';
 import { PinEntry } from '@/components/PinEntry';
 import { pinHashOf, useSettings, verifyPin, nextPinSalt } from '@/src/providers/SettingsProvider';
-import { useTheme } from '@/src/providers/ThemeProvider';
+import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 import { useT } from '@/src/providers/LocaleProvider';
 import { useAppStore } from '@/src/store/useAppStore';
 import { ageGroupFor, type AgeGroup } from '@/src/types';
@@ -31,7 +30,8 @@ const TITLES: Record<Stage, string> = {
 
 export function AuthGate({ children }: { children: ReactNode }) {
   const { settings, hydrated, update, resetProfile } = useSettings();
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
+  const st = useMemo(() => scaleStyles(styles, large), [large]);
   const { t } = useT();
   const setAgeGroup = useAppStore((s) => s.setAgeGroup);
   const [unlocked, setUnlocked] = useState(false);
@@ -85,34 +85,34 @@ export function AuthGate({ children }: { children: ReactNode }) {
       {showLock ? (
         <>
           {/* Бейдж приложения над аватаркой: контрастный и в светлой, и в тёмной теме. */}
-          <View style={[styles.lockBadge, { backgroundColor: palette.emerald }]}>
-            <Text style={[styles.lockBadgeText, { color: palette.onAccent }]}>
+          <View style={[st.lockBadge, { backgroundColor: palette.emerald }]}>
+            <Text style={[st.lockBadgeText, { color: palette.onAccent }]}>
               {t('app.name')}
             </Text>
           </View>
           {/* Круглая аватарка 80×80 по центру: акцентная рамка + мягкая тень. */}
           <View
             style={[
-              styles.lockAvatar,
+              st.lockAvatar,
               { borderColor: palette.emerald, backgroundColor: palette.surface, shadowColor: palette.shadow },
             ]}>
             <UserAvatar size={80} />
           </View>
-          <Text style={[styles.lockTitle, { color: palette.ink }]}>{title}</Text>
+          <Text style={[st.lockTitle, { color: palette.ink }]}>{title}</Text>
         </>
       ) : (
         <>
           {/* Шапка онбординга: иконка приложения с закруглёнными углами + название */}
-          <View style={styles.brandRow}>
+          <View style={st.brandRow}>
             <Image
               source={require('@/assets/images/icon.png')}
-              style={styles.onboardIcon}
+              style={st.onboardIcon}
             />
             <Text style={[styles.brandKicker, { color: palette.emeraldDark }]}>
               {t('app.name')}
             </Text>
           </View>
-          <Text style={[styles.lockTitle, { color: palette.ink }]}>{title}</Text>
+          <Text style={[st.lockTitle, { color: palette.ink }]}>{title}</Text>
         </>
       )}
       {(onboarding || showAge) && (
@@ -126,7 +126,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
           <Text style={{ color: palette.muted, textAlign: 'center' }}>{t('auth.onboardAgeHint')}</Text>
           <View
             style={[
-              styles.birthField,
+              st.birthField,
               { borderColor: palette.line, backgroundColor: palette.surface },
             ]}>
             <TextInput
@@ -137,7 +137,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
               maxLength={10}
               placeholder={t('auth.birthPlaceholder')}
               placeholderTextColor={palette.muted}
-              style={[styles.birthInput, { color: palette.ink }]}
+              style={[st.birthInput, { color: palette.ink }]}
             />
             {birthInput.length > 0 ? (
               <Text
@@ -186,7 +186,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       {onboarding && ordered.indexOf(current) > 0 && <GhostButton title={t('common.back')} onPress={goBack} />}
       {showLock && <GhostButton title={t('auth.forgot')} onPress={() => setReset(true)} />}
       {reset && <>
-        <Text style={[styles.forgotText, { color: palette.ink }]}>{t('auth.forgotConfirm')}</Text>
+        <Text style={[st.forgotText, { color: palette.ink }]}>{t('auth.forgotConfirm')}</Text>
         <PrimaryButton title={t('settings.resetVault')} tone="danger" onPress={() => {
           useAppStore.setState(useAppStore.getInitialState());
           setUnlocked(false); setStage('name'); setName(''); setBirthInput(''); setReset(false);

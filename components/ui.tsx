@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import {
   Animated,
   Easing,
@@ -21,8 +21,8 @@ import { useRouter } from 'expo-router';
 
 import { UserAvatarArt } from '@/components/UserAvatarArt';
 import type { AvatarId } from '@/src/types';
-import { radius, shadowFor, type Palette, type } from '@/constants/theme';
-import { useTheme } from '@/src/providers/ThemeProvider';
+import { radius, shadowFor, typeScale, type Palette } from '@/constants/theme';
+import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 import { useSettings } from '@/src/providers/SettingsProvider';
 import { useT } from '@/src/providers/LocaleProvider';
 
@@ -57,6 +57,9 @@ export function Card({
   hero?: boolean;
 }) {
   const { palette } = useTheme();
+  const { settings } = useSettings();
+  const large = settings.visuallyImpaired;
+  const s = scaleStyles(styles, large);
   const borderColor =
     accent === 'emerald'
       ? palette.emerald
@@ -66,14 +69,16 @@ export function Card({
           ? palette.gold
           : accent === 'danger'
             ? palette.danger
-            : palette.line;
+            : large
+              ? palette.border
+              : palette.line;
 
   return (
     <View
       style={[
-        hero ? styles.cardHero : styles.card,
+        hero ? s.cardHero : s.card,
         { backgroundColor: palette.paper, borderColor },
-        padded && styles.cardPadded,
+        padded && (hero ? s.cardHeroPad : s.cardPadded),
         hero ? {} : shadowFor(palette),
         style,
       ]}>
@@ -92,14 +97,15 @@ export function Pill({
   icon?: AppIconName;
   onDark?: boolean;
 }) {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
+  const st = useMemo(() => scaleStyles(styles, large), [large]);
   const colors = pillColors(palette)[tone];
   const textColor = onDark ? palette.heroInk : colors.text;
   const background = onDark ? 'rgba(255,255,255,0.12)' : colors.background;
   return (
-    <View style={[styles.pill, { backgroundColor: background }]}>
-      {icon ? <Ionicons name={icon} size={12} color={textColor} /> : null}
-      <Text style={[styles.pillText, { color: textColor }]}>{label}</Text>
+    <View style={[st.pill, { backgroundColor: background }]}>
+      {icon ? <Ionicons name={icon} size={large ? 15 : 12} color={textColor} /> : null}
+      <Text style={[st.pillText, { color: textColor }]}>{label}</Text>
     </View>
   );
 }
@@ -153,7 +159,8 @@ export function PrimaryButton({
   icon?: AppIconName;
   style?: StyleProp<ViewStyle>;
 }) {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
+  const st = useMemo(() => scaleStyles(styles, large), [large]);
   const backgroundColor =
     tone === 'indigo' ? palette.indigo : tone === 'danger' ? palette.danger : palette.emerald;
 
@@ -162,12 +169,12 @@ export function PrimaryButton({
       onPress={onPress}
       disabled={disabled}
       style={({ pressed }) => [
-        styles.button,
+        st.button,
         { backgroundColor, opacity: disabled ? 0.42 : pressed ? 0.84 : 1 },
         style,
       ]}>
-      {icon ? <Ionicons name={icon} size={18} color={palette.onAccent} /> : null}
-      <Text style={[styles.buttonText, { color: palette.onAccent }]}>{title}</Text>
+      {icon ? <Ionicons name={icon} size={large ? 22 : 18} color={palette.onAccent} /> : null}
+      <Text style={[st.buttonText, { color: palette.onAccent }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -183,15 +190,16 @@ export function GhostButton({
   tone?: 'indigo' | 'emerald' | 'danger';
   icon?: AppIconName;
 }) {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
+  const st = useMemo(() => scaleStyles(styles, large), [large]);
   const color =
     tone === 'danger' ? palette.danger : tone === 'emerald' ? palette.emeraldDark : palette.indigo;
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [styles.ghost, pressed && { opacity: 0.62 }]}>
-      {icon ? <Ionicons name={icon} size={16} color={color} /> : null}
-      <Text style={[styles.ghostText, { color }]}>{title}</Text>
+      style={({ pressed }) => [st.ghost, pressed && { opacity: 0.62 }]}>
+      {icon ? <Ionicons name={icon} size={large ? 20 : 16} color={color} /> : null}
+      <Text style={[st.ghostText, { color }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -321,16 +329,18 @@ export function AppHeader({
   subtitle?: string;
   accessory?: ReactNode;
 }) {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
   const { t } = useT();
   const { settings } = useSettings();
   const router = useRouter();
+  const st = useMemo(() => scaleStyles(styles, large), [large]);
+  const text = useMemo(() => typeScale(large), [large]);
   return (
-    <View style={styles.header}>
+    <View style={st.header}>
       <View style={styles.headerText}>
-        <Text style={[type.kicker, { color: palette.emeraldDark }]}>{t('app.name')}</Text>
-        <Text style={[type.h1, { color: palette.ink }]}>{title}</Text>
-        {subtitle ? <Text style={[type.bodySm, { color: palette.muted }]}>{subtitle}</Text> : null}
+        <Text style={[text.kicker, { color: palette.emeraldDark }]}>{t('app.name')}</Text>
+        <Text style={[text.h1, { color: palette.ink }]}>{title}</Text>
+        {subtitle ? <Text style={[text.bodySm, { color: palette.muted }]}>{subtitle}</Text> : null}
       </View>
       {accessory ?? (
         <HeaderAvatar
@@ -409,11 +419,12 @@ export function Screen({
 }
 
 export function SectionTitle({ title, hint }: { title: string; hint?: string }) {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
+  const text = useMemo(() => typeScale(large), [large]);
   return (
     <View style={styles.sectionRow}>
-      <Text style={[type.h3, { color: palette.ink }]}>{title}</Text>
-      {hint ? <Text style={[type.caption, { color: palette.muted }]}>{hint}</Text> : null}
+      <Text style={[text.h3, { color: palette.ink }]}>{title}</Text>
+      {hint ? <Text style={[text.caption, { color: palette.muted }]}>{hint}</Text> : null}
     </View>
   );
 }
@@ -431,7 +442,8 @@ export function StatTile({
   size?: 'md' | 'lg';
   onDark?: boolean;
 }) {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
+  const text = useMemo(() => typeScale(large), [large]);
   const color =
     tone === 'emerald'
       ? palette.emeraldDark
@@ -443,11 +455,12 @@ export function StatTile({
   // На тёмном hero жёлтая цифра — фирменный акцент Т-Банка (11.9:1 на графите).
   const textColor = onDark ? (tone === 'emerald' ? palette.emerald : palette.heroInk) : color;
   const labelColor = onDark ? palette.heroInkSoft : palette.muted;
-  const valueSize = size === 'lg' ? 30 : 16;
+  const baseValueSize = size === 'lg' ? 30 : 16;
+  const valueSize = large ? Math.round(baseValueSize * 1.25) : baseValueSize;
   return (
     <View style={styles.stat}>
-      <Text style={[type.caption, { color: labelColor }]}>{label}</Text>
-      <Text style={{ ...type.h1, fontSize: valueSize, lineHeight: valueSize + 4, color: textColor }}>
+      <Text style={[text.caption, { color: labelColor }]}>{label}</Text>
+      <Text style={{ ...text.h1, fontSize: valueSize, lineHeight: valueSize + 4, color: textColor }}>
         {value}
       </Text>
     </View>
@@ -467,21 +480,22 @@ export function Chip({
   icon?: AppIconName;
   tone?: 'emerald' | 'indigo';
 }) {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
+  const st = useMemo(() => scaleStyles(styles, large), [large]);
   const color = tone === 'indigo' ? palette.indigo : palette.emeraldDark;
   return (
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [
-        styles.chip,
+        st.chip,
         {
           borderColor: active ? color : palette.line,
           backgroundColor: active ? color : palette.paper,
         },
         pressed && { opacity: 0.72 },
       ]}>
-      {icon ? <Ionicons name={icon} size={15} color={active ? palette.onAccent : color} /> : null}
-      <Text style={[styles.chipText, { color: active ? palette.onAccent : palette.ink }]}>
+      {icon ? <Ionicons name={icon} size={large ? 19 : 15} color={active ? palette.onAccent : color} /> : null}
+      <Text style={[st.chipText, { color: active ? palette.onAccent : palette.ink }]}>
         {label}
       </Text>
     </Pressable>
@@ -497,7 +511,8 @@ export function IconBadge({
   tone?: 'emerald' | 'indigo' | 'gold' | 'danger';
   size?: number;
 }) {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
+  const side = large ? Math.round(size * 1.2) : size;
   const background =
     tone === 'indigo'
       ? palette.indigoSoft
@@ -518,9 +533,9 @@ export function IconBadge({
     <View
       style={[
         styles.iconBadge,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: background },
+        { width: side, height: side, borderRadius: side / 2, backgroundColor: background },
       ]}>
-      <Ionicons name={name} size={size * 0.48} color={color} />
+      <Ionicons name={name} size={side * 0.48} color={color} />
     </View>
   );
 }
@@ -540,21 +555,23 @@ export function SegmentedControl({
   selected: string;
   onChange: (value: string) => void;
 }) {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
+  const st = useMemo(() => scaleStyles(styles, large), [large]);
+  const text = useMemo(() => typeScale(large), [large]);
   return (
-    <View style={[styles.segmented, { backgroundColor: palette.surface }]}>
+    <View style={[st.segmented, { backgroundColor: palette.surface }]}>
       {segments.map((s) => (
         <Pressable
           key={s.value}
           onPress={() => onChange(s.value)}
           style={({ pressed }) => [
-            styles.segment,
+            st.segment,
             selected === s.value && { backgroundColor: palette.paper },
             pressed && { opacity: 0.72 },
           ]}>
           <Text
             style={[
-              type.bodySm,
+              text.bodySm,
               {
                 color:
                   selected === s.value ? palette.ink : palette.muted,
@@ -584,7 +601,8 @@ export function AvatarTile({
   active?: boolean;
   onPress?: () => void;
 }) {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
+  const side = large ? Math.round(size * 1.2) : size;
   return (
     <Pressable
       onPress={onPress}
@@ -592,8 +610,8 @@ export function AvatarTile({
       style={({ pressed }) => [
         styles.avatarTile,
         {
-          width: size,
-          height: size,
+          width: side,
+          height: side,
           borderRadius: radius.md,
           borderWidth: active ? 2.5 : 0,
           borderColor: palette.emerald,
@@ -603,7 +621,7 @@ export function AvatarTile({
           opacity: pressed ? 0.72 : 1,
         },
       ]}>
-      {art ?? <Text style={{ fontSize: size * 0.5 }}>{label}</Text>}
+      {art ?? <Text style={{ fontSize: side * 0.5 }}>{label}</Text>}
     </Pressable>
   );
 }
@@ -674,11 +692,14 @@ const styles = StyleSheet.create({
   },
   cardHero: {
     borderRadius: radius.xl,
-    padding: 22,
     gap: 12,
   },
   cardPadded: {
     padding: 18,
+    gap: 12,
+  },
+  cardHeroPad: {
+    padding: 22,
     gap: 12,
   },
   pill: {

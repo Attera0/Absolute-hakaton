@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Share, StyleSheet, Text, View } from 'react-native';
 
 import { Card, PrimaryButton } from '@/components/ui';
@@ -7,7 +7,7 @@ import { type Palette, radius } from '@/constants/theme';
 import { buildShareGoal } from '@/src/engine/goalIf';
 import { formatMoney } from '@/src/lib/format';
 import { useT } from '@/src/providers/LocaleProvider';
-import { useTheme } from '@/src/providers/ThemeProvider';
+import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 
 /** Карточка семейного вишлиста: сначала превью, затем системный Share API. */
 export function GoalShareCard({
@@ -21,9 +21,9 @@ export function GoalShareCard({
   targetAmount: number;
   remaining: number;
 }) {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
   const { t, locale } = useT();
-  const styles = makeStyles(palette);
+  const styles = useMemo(() => scaleStyles(makeStyles(palette), large), [palette, large]);
   const [shared, setShared] = useState(false);
   const copy = buildShareGoal(title, savedAmount, targetAmount, remaining, locale);
   const percent = targetAmount > 0 ? Math.round((Math.min(savedAmount, targetAmount) / targetAmount) * 100) : 0;

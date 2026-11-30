@@ -6,6 +6,7 @@ import 'react-native-reanimated';
 
 import { paletteFor } from '@/constants/theme';
 import { SettingsProvider, useSettings } from '@/src/providers/SettingsProvider';
+import { AccessibilityScale } from '@/src/providers/ThemeProvider';
 import { useT } from '@/src/providers/LocaleProvider';
 import { AuthGate } from '@/components/AuthGate';
 import { useAppStore } from '@/src/store/useAppStore';
@@ -21,6 +22,8 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   return (
     <SettingsProvider>
+      {/* Режим для слабовидящих: множитель текста обновляется до рендера screens. */}
+      <AccessibilityScale />
       <RootNavigation />
     </SettingsProvider>
   );
@@ -31,17 +34,24 @@ function RootNavigation() {
   const { t } = useT();
   const hydrateProgress = useAppStore((s) => s.hydrateProgress);
   const syncAgeGroup = useAppStore((s) => s.syncAgeGroup);
+  const setVisuallyImpaired = useAppStore((s) => s.setVisuallyImpaired);
 
   useEffect(() => {
     SplashScreen.hideAsync();
     hydrateProgress();
   }, [hydrateProgress]);
 
-  // Стор не сохраняет сценарий: после перезагрузки приводим его к
-  // сохранённому режиму (детский / подростковый).
+
+
+  // Стор не сохраняет сценарий: после перезапуска приводим его к
+  // сохранённому режиму (детский / подростковый), а зеркалу режима для
+  // слабовидящих в сторе — к сохранённой настройке.
   useEffect(() => {
-    if (hydrated) syncAgeGroup(settings.ageGroup);
-  }, [hydrated, settings.ageGroup, syncAgeGroup]);
+    if (hydrated) {
+      syncAgeGroup(settings.ageGroup);
+      setVisuallyImpaired(settings.visuallyImpaired);
+    }
+  }, [hydrated, settings.ageGroup, settings.visuallyImpaired, syncAgeGroup, setVisuallyImpaired]);
 
   const palette = useMemo(
     () => paletteFor(settings.theme, settings.colorMode),
@@ -72,7 +82,7 @@ function RootNavigation() {
             headerStyle: { backgroundColor: palette.bg },
             headerTintColor: palette.ink,
             headerShadowVisible: false,
-            headerTitleStyle: { fontWeight: '700', fontSize: 17 },
+            headerTitleStyle: { fontWeight: '700', fontSize: settings.visuallyImpaired ? 21 : 17 },
             contentStyle: { backgroundColor: palette.bg },
           }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

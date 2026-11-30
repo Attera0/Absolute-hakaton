@@ -13,10 +13,12 @@ function TabIcon({
   name,
   color,
   focused,
+  size,
 }: {
   name: IconName;
   color: ColorValue;
   focused: boolean;
+  size: number;
 }) {
   const { palette } = useTheme();
   const resolvedColor = typeof color === 'string' ? color : palette.subtle;
@@ -24,18 +26,21 @@ function TabIcon({
     <View
       style={[
         styles.iconWrap,
+        { width: size * 2.1, height: size * 1.43 },
         focused && { backgroundColor: palette.emeraldSoft },
       ]}>
-      <Ionicons name={name} size={21} color={focused ? palette.emeraldDark : resolvedColor} />
+      <Ionicons name={name} size={size} color={focused ? palette.emeraldDark : resolvedColor} />
     </View>
   );
 }
 
 export default function TabLayout() {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
   const { t } = useT();
   const insets = useSafeAreaInsets();
-  const tabBarHeight = 62 + insets.bottom;
+  // Табы растут вместе с текстом: в режиме для слабовидящих подпись и иконка крупнее.
+  const tabBarHeight = (large ? 78 : 62) + insets.bottom;
+  const tabIconSize = large ? 26 : 21;
 
   return (
     <Tabs
@@ -50,10 +55,10 @@ export default function TabLayout() {
           paddingBottom: insets.bottom + 6,
           backgroundColor: palette.paper,
           borderTopColor: palette.line,
-          borderTopWidth: StyleSheet.hairlineWidth,
+          borderTopWidth: large ? 2 : StyleSheet.hairlineWidth,
           elevation: 0,
         },
-        tabBarLabelStyle: styles.label,
+        tabBarLabelStyle: large ? styles.labelLarge : styles.label,
         tabBarItemStyle: styles.item,
         tabBarHideOnKeyboard: true,
       }}>
@@ -62,7 +67,7 @@ export default function TabLayout() {
         options={{
           title: t('tabs.feed'),
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon name="sparkles" color={color} focused={focused} />
+            <TabIcon name="sparkles" color={color} focused={focused} size={tabIconSize} />
           ),
         }}
       />
@@ -71,7 +76,7 @@ export default function TabLayout() {
         options={{
           title: t('tabs.goal'),
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon name="flag" color={color} focused={focused} />
+            <TabIcon name="flag" color={color} focused={focused} size={tabIconSize} />
           ),
         }}
       />
@@ -80,7 +85,7 @@ export default function TabLayout() {
         options={{
           title: t('tabs.learn'),
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon name="book" color={color} focused={focused} />
+            <TabIcon name="book" color={color} focused={focused} size={tabIconSize} />
           ),
         }}
       />
@@ -89,7 +94,7 @@ export default function TabLayout() {
         options={{
           title: t('tabs.chat'),
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon name="chatbubbles" color={color} focused={focused} />
+            <TabIcon name="chatbubbles" color={color} focused={focused} size={tabIconSize} />
           ),
         }}
       />
@@ -98,25 +103,29 @@ export default function TabLayout() {
         options={{
           title: t('tabs.profile'),
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon name="person" color={color} focused={focused} />
+            <TabIcon name="person" color={color} focused={focused} size={tabIconSize} />
           ),
         }}
       />
-      <Tabs.Screen name="settings" options={{ title: t('tabs.settings'), tabBarIcon: ({ color, focused }) => <TabIcon name="settings-outline" color={color} focused={focused} /> }} />
+      <Tabs.Screen name="settings" options={{ title: t('tabs.settings'), tabBarIcon: ({ color, focused }) => <TabIcon name="settings-outline" color={color} focused={focused} size={tabIconSize} /> }} />
     </Tabs>
   );
 }
 
+// Подписи табов не подчиняются defaultProps Text — задаём крупный вариант вручную.
 const styles = StyleSheet.create({
   iconWrap: {
-    width: 44,
-    height: 30,
-    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: 12,
   },
   label: {
     fontSize: 10,
+    fontWeight: '700',
+    marginTop: 2,
+  },
+  labelLarge: {
+    fontSize: 12.5,
     fontWeight: '700',
     marginTop: 2,
   },

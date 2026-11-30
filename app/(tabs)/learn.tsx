@@ -13,7 +13,7 @@ import {
   SectionTitle,
 } from '@/components/ui';
 import { type Palette } from '@/constants/theme';
-import { useTheme } from '@/src/providers/ThemeProvider';
+import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 import { getLessonText, lessonsFor } from '@/src/data/lessons';
 import { stepId } from '@/src/data/steps';
 import { getProfile } from '@/src/data/profiles';
@@ -24,9 +24,9 @@ import { ScamTrainer } from '@/components/ScamTrainer';
 import { QuickGames } from '@/components/QuickGames';
 
 export default function LearnScreen() {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
   const { t, locale } = useT();
-  const styles = makeStyles(palette);
+  const styles = useMemo(() => scaleStyles(makeStyles(palette), large), [palette, large]);
   const router = useRouter();
   const profileId = useAppStore((s) => s.profileId);
   const doneQuizzes = useAppStore((s) => s.doneQuizzes);

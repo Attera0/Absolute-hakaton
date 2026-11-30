@@ -20,8 +20,9 @@ import {
 } from '@/src/types';
 /**
  * Пользовательские настройки: имя, возраст и режим, аватар, тема, режим
- * дальтоников, язык и вход по ПИН-коду. Всё лежит в AsyncStorage —
- * приложение не ходит на сервер и не знает ничего о реальных картах и счетах.
+ * дальтоников, режим для слабовидящих, язык и вход по ПИН-коду. Всё лежит в
+ * AsyncStorage — приложение не ходит на сервер и не знает ничего о реальных
+ * картах и счетах.
  */
 export type Settings = {
   name: string;
@@ -35,6 +36,8 @@ export type Settings = {
   avatarUri: string | null;
   theme: ThemeId;
   colorMode: ColorMode;
+  /** Режим для слабовидящих: крупнее текст, выше кнопки, отступы и чётче рамки. */
+  visuallyImpaired: boolean;
   locale: Locale;
   /** Хэш ПИН-кода (salt:hash). null — вход по паролю отключён. */
   pinHash: string | null;
@@ -51,6 +54,7 @@ export const DEFAULT_SETTINGS: Settings = {
   avatarUri: null,
   theme: 'light',
   colorMode: 'default',
+  visuallyImpaired: false,
   locale: 'ru',
   pinHash: null,
   onboarded: false,
@@ -122,6 +126,7 @@ function sanitize(raw: unknown): Settings {
     avatarUri: typeof value.avatarUri === 'string' ? value.avatarUri : null,
     theme: pick(value.theme, THEMES, 'light'),
     colorMode: pick(value.colorMode, COLOR_MODES, 'default'),
+    visuallyImpaired: value.visuallyImpaired === true,
     locale: pick(value.locale, LOCALES, 'ru'),
     pinHash: typeof value.pinHash === 'string' && value.pinHash.includes(':') ? value.pinHash : null,
     onboarded: value.onboarded === true,

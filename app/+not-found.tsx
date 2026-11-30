@@ -1,21 +1,23 @@
 import { Link, Stack } from 'expo-router';
+import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { Text, View } from '@/components/Themed';
-import { useTheme } from '@/src/providers/ThemeProvider';
+import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 import { useT } from '@/src/providers/LocaleProvider';
 
 export default function NotFoundScreen() {
   const { t } = useT();
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
+  const st = useMemo(() => scaleStyles(styles, large), [large]);
   return (
     <>
       <Stack.Screen options={{ title: t('notFound.title') }} />
-      <View style={styles.container}>
-        <Text style={styles.title}>{t('notFound.text')}</Text>
+      <View style={st.container}>
+        <Text style={st.title}>{t('notFound.text')}</Text>
 
-        <Link href="/" style={styles.link}>
-          <Text style={[styles.linkText, { color: palette.emeraldDark }]}>
+        <Link href="/" style={st.link}>
+          <Text style={[st.linkText, { color: palette.emeraldDark }]}>
             {t('notFound.link')}
           </Text>
         </Link>

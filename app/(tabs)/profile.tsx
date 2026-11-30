@@ -13,7 +13,7 @@ import {
   SectionTitle,
 } from '@/components/ui';
 import { type Palette, radius } from '@/constants/theme';
-import { useTheme } from '@/src/providers/ThemeProvider';
+import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 import { CATEGORY_TEXT } from '@/src/data/categories';
 import { getProfile, profilesFor } from '@/src/data/profiles';
 import { summarizeOperations } from '@/src/engine/aggregates';
@@ -40,9 +40,9 @@ const CATEGORY_ICONS: Record<Category, AppIconName> = {
 };
 
 export default function ProfileScreen() {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
   const { t, locale } = useT();
-  const styles = makeStyles(palette);
+  const styles = useMemo(() => scaleStyles(makeStyles(palette), large), [palette, large]);
   const { settings } = useSettings();
   const profileId = useAppStore((s) => s.profileId);
   const setProfile = useAppStore((s) => s.setProfile);

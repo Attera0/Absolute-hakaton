@@ -7,7 +7,7 @@ import { Card, IconBadge, PrimaryButton, SectionTitle } from '@/components/ui';
 import { type Palette, radius } from '@/constants/theme';
 import { SCAM_CASES, SCAM_RULES, type ScamCase } from '@/src/data/scamCases';
 import { useT } from '@/src/providers/LocaleProvider';
-import { useTheme } from '@/src/providers/ThemeProvider';
+import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 
 function haptic(kind: 'light' | 'soft' | 'success' | 'danger') {
   if (Platform.OS === 'web') return;
@@ -33,9 +33,9 @@ function haptic(kind: 'light' | 'soft' | 'success' | 'danger') {
  * взрослых: схемы не выбирают возраст.
  */
 export function ScamTrainer() {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
   const { t, locale } = useT();
-  const styles = makeStyles(palette);
+  const styles = useMemo(() => scaleStyles(makeStyles(palette), large), [palette, large]);
 
   const [step, setStep] = useState(0);
   const [pickedId, setPickedId] = useState<string | null>(null);

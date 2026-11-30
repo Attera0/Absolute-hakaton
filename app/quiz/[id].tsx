@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
@@ -13,7 +13,7 @@ import {
   Screen,
 } from '@/components/ui';
 import { type Palette, radius } from '@/constants/theme';
-import { useTheme } from '@/src/providers/ThemeProvider';
+import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 import { getLesson } from '@/src/data/lessons';
 import { getQuiz } from '@/src/data/quizzes';
 import { useAppStore } from '@/src/store/useAppStore';
@@ -22,9 +22,9 @@ import { useT } from '@/src/providers/LocaleProvider';
 const LETTERS = ['A', 'B', 'C', 'D'];
 
 export default function QuizScreen() {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
   const { t, locale } = useT();
-  const styles = makeStyles(palette);
+  const styles = useMemo(() => scaleStyles(makeStyles(palette), large), [palette, large]);
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const quiz = getQuiz(id ?? '', locale);

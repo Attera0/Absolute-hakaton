@@ -50,6 +50,13 @@ export type AppState = {
   chat: ChatMessage[];
   insightTexts: Record<string, string>;
   insights: Insight[];
+  /**
+   * Зеркало настройки «Режим для слабовидящих». Источник истины и хранение —
+   * SettingsProvider (AsyncStorage); стор держит значение для подписчиков и
+   * получает его через setVisuallyImpaired.
+   */
+  visuallyImpaired: boolean;
+  setVisuallyImpaired: (value: boolean) => void;
   setProfile: (id: ProfileId) => void;
   /** Переключение детского/подросткового режима: сценарий и стартовая цель меняются вместе. */
   setAgeGroup: (ageGroup: AgeGroup) => void;
@@ -86,6 +93,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   chat: welcomeChat(),
   insightTexts: {},
   insights: insightsFor(DEFAULT_PROFILE_ID),
+  visuallyImpaired: false,
+
+  setVisuallyImpaired: (value) => set({ visuallyImpaired: value }),
 
   /**
    * Смена профиля сбрасывает цель, историю взносов и выполненные шаги,

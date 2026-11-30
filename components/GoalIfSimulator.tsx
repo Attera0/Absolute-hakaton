@@ -8,7 +8,7 @@ import { type Palette, radius } from '@/constants/theme';
 import { buildGoalIf, ifPresets } from '@/src/engine/goalIf';
 import { formatDate, formatMoney } from '@/src/lib/format';
 import { useT } from '@/src/providers/LocaleProvider';
-import { useTheme } from '@/src/providers/ThemeProvider';
+import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 
 /** Потолок своей суммы в день: защита от случайных длинных чисел. */
 const MAX_CUSTOM_EXTRA = 100_000;
@@ -33,9 +33,9 @@ export function GoalIfSimulator({
   remaining: number;
   weeklyAmount: number;
 }) {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
   const { t, locale } = useT();
-  const styles = makeStyles(palette);
+  const styles = useMemo(() => scaleStyles(makeStyles(palette), large), [palette, large]);
   const [extra, setExtra] = useState(0);
   // Своя сумма: текст поля отдельно от числа, чтобы можно было стереть всё.
   const [customText, setCustomText] = useState('');

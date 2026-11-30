@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
@@ -14,7 +14,7 @@ import {
   StatTile,
 } from '@/components/ui';
 import { type Palette, shadowFor } from '@/constants/theme';
-import { useTheme } from '@/src/providers/ThemeProvider';
+import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 import { useT } from '@/src/providers/LocaleProvider';
 import { getProfile } from '@/src/data/profiles';
 import { summarizeOperations } from '@/src/engine/aggregates';
@@ -23,9 +23,9 @@ import { formatMoney } from '@/src/lib/format';
 import { useAppStore } from '@/src/store/useAppStore';
 
 export default function FeedScreen() {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
   const { t, locale } = useT();
-  const styles = makeStyles(palette);
+  const styles = useMemo(() => scaleStyles(makeStyles(palette), large), [palette, large]);
   const profileId = useAppStore((state) => state.profileId);
   const doneActions = useAppStore((state) => state.doneActions);
   const toggleAction = useAppStore((state) => state.toggleAction);

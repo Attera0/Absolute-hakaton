@@ -21,7 +21,7 @@ import {
 } from '@/src/data/steps';
 import { useSlideTransition, useRefOnce } from '@/src/hooks/useSlideTransition';
 import { useT } from '@/src/providers/LocaleProvider';
-import { useTheme } from '@/src/providers/ThemeProvider';
+import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 import { useAppStore } from '@/src/store/useAppStore';
 
 type TFunction = (key: string, params?: Record<string, string | number>) => string;
@@ -45,12 +45,12 @@ function haptic(kind: 'light' | 'success' | 'soft') {
 }
 
 export default function LessonScreen() {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
   const { t, locale } = useT();
   const { id } = useLocalSearchParams<{ id: string }>();
   const lesson = getLesson(id ?? '', locale);
 
-  if (!lesson) return <NotFound palette={palette} t={t} />;
+  if (!lesson) return <NotFound palette={palette} t={t} large={large} />;
 
   return (
     <LessonStories
@@ -59,6 +59,7 @@ export default function LessonScreen() {
       palette={palette}
       t={t}
       locale={locale}
+      large={large}
     />
   );
 }
@@ -68,15 +69,17 @@ function LessonStories({
   palette,
   t,
   locale,
+  large,
 }: {
   lesson: LessonCopy;
   palette: Palette;
   t: TFunction;
   locale: 'ru' | 'en';
+  large: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const styles = useMemo(() => makeStyles(palette), [palette]);
+  const styles = useMemo(() => scaleStyles(makeStyles(palette), large), [palette, large]);
   // Страховка как в Screen: insets.top может прийти нулевым до замера.
   const statusHeight = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
   const topPad = Math.max(insets.top, statusHeight) + 8;
@@ -1232,10 +1235,10 @@ function SavingsWidget({
   );
 }
 
-function NotFound({ palette, t }: { palette: Palette; t: TFunction }) {
+function NotFound({ palette, t, large }: { palette: Palette; t: TFunction; large: boolean }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const styles = useMemo(() => makeStyles(palette), [palette]);
+  const styles = useMemo(() => scaleStyles(makeStyles(palette), large), [palette, large]);
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 24 }]}>
       <View style={styles.notFound}>

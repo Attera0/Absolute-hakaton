@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Card, Mascot, PrimaryButton, SectionTitle } from '@/components/ui';
@@ -17,7 +17,7 @@ import {
 import { getProfile } from '@/src/data/profiles';
 import { useAppStore } from '@/src/store/useAppStore';
 import { useT } from '@/src/providers/LocaleProvider';
-import { useTheme } from '@/src/providers/ThemeProvider';
+import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 
 /** Перемешивает копию массива (Фишер—Йетс), не трогая исходный банк. */
 function shuffle<T>(items: readonly T[]): T[] {
@@ -65,9 +65,9 @@ function haptic(kind: 'light' | 'soft' | 'success' | 'danger') {
  * считает очки, оставшееся время и говорит вердикт.
  */
 function MythBlitz() {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
   const { t, locale } = useT();
-  const styles = makeStyles(palette);
+  const styles = useMemo(() => scaleStyles(makeStyles(palette), large), [palette, large]);
 
   const [phase, setPhase] = useState<'idle' | 'run' | 'done'>('idle');
   const [step, setStep] = useState(0);
@@ -329,9 +329,9 @@ function MythBlitz() {
  * в рублях против дорогого варианта.
  */
 function PriceBattle() {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
   const { t, locale } = useT();
-  const styles = makeStyles(palette);
+  const styles = useMemo(() => scaleStyles(makeStyles(palette), large), [palette, large]);
 
   const [step, setStep] = useState(0);
   const [pickedId, setPickedId] = useState<string | null>(null);

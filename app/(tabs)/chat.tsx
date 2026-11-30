@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import * as Network from 'expo-network';
-import { useRef, useState, type ComponentRef } from 'react';
+import { useRef, useState, type ComponentRef, useMemo } from 'react';
 import {
   Image,
   KeyboardAvoidingView,
@@ -19,7 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GhostButton, Mascot, Pill, TypingDots } from '@/components/ui';
 import { cardShadow, type Palette, radius } from '@/constants/theme';
-import { useTheme } from '@/src/providers/ThemeProvider';
+import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 import { useT } from '@/src/providers/LocaleProvider';
 import { useSettings } from '@/src/providers/SettingsProvider';
 import { getProfile } from '@/src/data/profiles';
@@ -47,10 +47,10 @@ type Attachment = {
 };
 
 export default function ChatScreen() {
-  const { palette } = useTheme();
+  const { palette, large } = useTheme();
   const { t, locale } = useT();
   const { settings } = useSettings();
-  const styles = makeStyles(palette);
+  const styles = useMemo(() => scaleStyles(makeStyles(palette), large), [palette, large]);
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 

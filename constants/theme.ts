@@ -1,4 +1,12 @@
+import type { TextStyle } from 'react-native';
+
 import type { ColorMode, ThemeId } from '@/src/types';
+
+/** Масштаб режима для слабовидящих: текст и контролы растут на 25%. */
+export const ACCESSIBLE_SCALE = 1.25;
+
+/** Толщина рамок карточек и полей в режиме для слабовидящих. */
+export const ACCESSIBLE_BORDER_WIDTH = 2;
 
 /**
  * Палитра приложения. Все цвета интерфейса живут здесь: темы и режимы
@@ -542,4 +550,23 @@ export const type = {
   caption: { fontSize: 12, lineHeight: 17, fontWeight: '600' as const },
   micro: { fontSize: 11, lineHeight: 15, fontWeight: '700' as const },
   kicker: { fontSize: 11, lineHeight: 14, fontWeight: '800' as const, letterSpacing: 1.8, textTransform: 'uppercase' },
-} as const;
+} as const satisfies Record<string, TextStyle>;
+
+/**
+ * Шкала типографики под режим для слабовидящих: те же роли, крупнее в 1.25.
+ * Экраны берут `typeScale(large)` вместо константы `type`, чтобы заголовки и
+ * абзацы росли вместе с остальным текстом.
+ */
+export function typeScale(large: boolean): typeof type {
+  if (!large) return type;
+  const out: Record<string, TextStyle> = {};
+  for (const role of Object.keys(type)) {
+    const base: TextStyle = type[role as keyof typeof type];
+    out[role] = {
+      ...base,
+      fontSize: Math.round((base.fontSize ?? 15) * ACCESSIBLE_SCALE),
+      lineHeight: Math.round((base.lineHeight ?? 21) * ACCESSIBLE_SCALE),
+    };
+  }
+  return out as typeof type;
+}

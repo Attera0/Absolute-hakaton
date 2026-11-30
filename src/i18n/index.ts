@@ -440,6 +440,12 @@ const ru: Dictionary = {
   'settings.avatar.crown': 'Корона',
   'settings.preview': 'Предпросмотр',
   'settings.accessibilitySection': 'Специальные возможности',
+  'settings.accessibilityHint': 'Тема, дальтонизм и крупный шрифт',
+  'settings.accessibilitySummary': '{theme} • {mode}',
+  'settings.viSection': 'Режим для слабовидящих',
+  'settings.viHint': 'Крупнее текст и кнопки, чёткие рамки',
+  'settings.viOn': 'Включён',
+  'settings.viOff': 'Выключен',
 
   // Возрастные режимы
   'age.kidsMode': 'Детский режим',
@@ -1172,6 +1178,12 @@ const en: Dictionary = {
   'settings.avatar.crown': 'Crown',
   'settings.preview': 'Preview',
   'settings.accessibilitySection': 'Accessibility',
+  'settings.accessibilityHint': 'Theme, color vision and large text',
+  'settings.accessibilitySummary': '{theme} • {mode}',
+  'settings.viSection': 'Visually impaired mode',
+  'settings.viHint': 'Larger text and buttons, crisp borders',
+  'settings.viOn': 'On',
+  'settings.viOff': 'Off',
 
   'age.kidsMode': 'Kids mode',
   'age.teenMode': 'Senior mode (14+)',
