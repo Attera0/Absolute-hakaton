@@ -44,6 +44,10 @@ export default function LearnScreen() {
   const passed = lessons.filter((lesson) => doneQuizzes.includes(lesson.quizId)).length;
   const progress = lessons.length === 0 ? 0 : passed / lessons.length;
 
+  const showLessons = filter === 'all' || filter === 'trainer' || filter === 'done';
+  const showGames = filter === 'all' || filter === 'mini';
+  const showScamTrainer = !kids && (filter === 'all' || filter === 'trainer' || filter === 'done');
+
   // Уроки по выбранному фильтру формата.
   const filtered = useMemo(() => {
     switch (filter) {
@@ -160,9 +164,16 @@ export default function LearnScreen() {
         />
       </View>
 
-      <SectionTitle title={t('learn.lessons')} hint={t('learn.lessonsHint')} />
+      {showLessons ? <SectionTitle title={t('learn.lessons')} hint={t('learn.lessonsHint')} /> : null}
 
-      {filtered.map((lesson, index) => {
+      {showLessons && filter === 'done' && filtered.length === 0 ? (
+        <Card accent="gold" style={styles.emptyCard}>
+          <Ionicons name="checkmark-done-outline" size={24} color={palette.amberInk} />
+          <Text style={styles.emptyText}>Пока нет пройденных уроков</Text>
+        </Card>
+      ) : null}
+
+      {showLessons ? filtered.map((lesson, index) => {
         const quiz = getQuizForLesson(lesson.id, locale);
         const done = doneQuizzes.includes(lesson.quizId);
         const text = getLessonText(lesson.id, locale) ?? lesson;
@@ -216,9 +227,9 @@ export default function LearnScreen() {
             </Card>
           </Pressable>
         );
-      })}
+      }) : null}
 
-      <Card accent="indigo">
+      {showLessons ? <Card accent="indigo">
         <View style={styles.footerHead}>
           <Ionicons name="information-circle-outline" size={18} color={palette.indigo} />
           <Text style={styles.footerTitle}>{t('learn.rulesTitle')}</Text>
@@ -229,13 +240,13 @@ export default function LearnScreen() {
           onPress={() => router.push(`/lesson/${lessons[0]?.id ?? 'budget-503020'}`)}
           icon="book-outline"
         />
-      </Card>
+      </Card> : null}
 
       {/* Быстрые мини-игры: блиц «Правда или миф» и «Битва ценников». */}
-      <QuickGames />
+      {showGames ? <QuickGames /> : null}
 
       {/* Тренажёр «Анти-мошенник»: кейсы для подростков и взрослых. */}
-      {kids ? null : <ScamTrainer />}
+      {showScamTrainer ? <ScamTrainer /> : null}
     </Screen>
   );
 }
@@ -304,6 +315,17 @@ const makeStyles = (palette: Palette) =>
       fontWeight: '800',
       color: palette.heroInk,
       letterSpacing: -0.2,
+    },
+    emptyCard: {
+      alignItems: 'center',
+      gap: 8,
+      paddingVertical: 20,
+    },
+    emptyText: {
+      color: palette.muted,
+      fontSize: 14,
+      fontWeight: '700',
+      textAlign: 'center',
     },
     lessonCard: {
       gap: 12,
