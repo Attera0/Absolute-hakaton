@@ -9,6 +9,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -141,7 +142,7 @@ export default function ChatScreen() {
 
     try {
       const profile = getProfile(profileId);
-      const insights = insightsForProfile(profile);
+      const insights = insightsForProfile(profile, locale);
       const extras = {
         budgetBlock: selectBudgetBlock(snapshot, locale),
         goalBlock: selectGoalBlock(snapshot, locale),
@@ -186,7 +187,7 @@ export default function ChatScreen() {
       style={styles.screen}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 8 : 0}>
-      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0) + 12 }]}>
         <Mascot size={44} mood={busy ? 'think' : 'happy'} />
         <View style={styles.headerText}>
           <Text style={styles.kicker} numberOfLines={1}>

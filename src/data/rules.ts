@@ -90,7 +90,7 @@ export const INSIGHT_RULES: InsightRule[] = [
     summary: (ctx, locale) =>
       locale === 'ru'
         ? `За 7 дней ${ctx.impulseCountLast7} ${plural(ctx.impulseCountLast7, { one: 'трата', few: 'траты', many: 'трат' }, { one: 'impulse buy', many: 'impulse buys' }, locale)} из категорий «кафе», «покупки» и «развлечения» на ${formatMoney(ctx.impulseSumLast7, locale)}. Один домашний ужин уже сдвигает цель.`
-        : `In 7 days: ${ctx.impulseCountLast7} ${plural(ctx.impulseCountLast7, { one: 'traта', few: 'траты', many: 'трат' }, { one: 'impulse buy', many: 'impulse buys' }, locale)} purchases in cafés, shopping and fun for ${formatMoney(ctx.impulseSumLast7, locale)}. One home dinner already moves the goal.`,
+        : `In 7 days: ${ctx.impulseCountLast7} ${plural(ctx.impulseCountLast7, { one: 'трата', few: 'траты', many: 'трат' }, { one: 'impulse buy', many: 'impulse buys' }, locale)} purchases in cafés, shopping and fun for ${formatMoney(ctx.impulseSumLast7, locale)}. One home dinner already moves the goal.`,
     facts: (ctx, locale) => [
       { label: { ru: 'Импульсивных трат', en: 'Impulse buys' }, value: { ru: String(ctx.impulseCountLast7), en: String(ctx.impulseCountLast7) } },
       { label: { ru: 'Сумма за 7 дней', en: 'Sum for 7 days' }, value: { ru: formatMoney(ctx.impulseSumLast7, locale), en: formatMoney(ctx.impulseSumLast7, locale) } },

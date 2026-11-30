@@ -37,7 +37,7 @@ export default function QuizScreen() {
 
   if (!quiz) {
     return (
-      <Screen safeTop={false}>
+      <Screen>
         <Card>
           <Text style={styles.body}>{t('quiz.notFound')}</Text>
           <PrimaryButton title={t('quiz.toLessons')} onPress={() => router.replace('/learn')} />
@@ -80,7 +80,7 @@ export default function QuizScreen() {
   if (finished) {
     const percent = Math.round((score / total) * 100);
     return (
-      <Screen safeTop={false}>
+      <Screen>
         <Card accent={passed ? 'emerald' : 'gold'} style={styles.resultCard}>
           <IconBadge
             name={passed ? 'trophy' : 'refresh-circle-outline'}
@@ -119,7 +119,7 @@ export default function QuizScreen() {
   }
 
   return (
-    <Screen safeTop={false}>
+    <Screen>
       <View style={styles.quizHead}>
         <Pill label={t('quiz.question', { index: index + 1, total })} tone="indigo" icon="help-circle-outline" />
         <Text style={styles.quizTitle}>{quiz.title}</Text>

@@ -37,7 +37,7 @@ export default function FeedScreen() {
   const [openWhy, setOpenWhy] = useState<Record<string, boolean>>({});
 
   const profile = getProfile(profileId);
-  const insights = insightsForProfile(profile);
+  const insights = insightsForProfile(profile, locale);
   const snapshot = summarizeOperations(profile.operations);
 
   useEffect(() => {

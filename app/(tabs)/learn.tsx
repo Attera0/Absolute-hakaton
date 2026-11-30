@@ -87,7 +87,7 @@ export default function LearnScreen() {
       <SectionTitle title={t('learn.lessons')} hint={t('learn.lessonsHint')} />
 
       {lessons.map((lesson, index) => {
-        const quiz = getQuizForLesson(lesson.id);
+        const quiz = getQuizForLesson(lesson.id, locale);
         const done = doneQuizzes.includes(lesson.quizId);
         const text = getLessonText(lesson.id, locale) ?? lesson;
 

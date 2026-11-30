@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Mascot, PrimaryButton, type AppIconName } from '@/components/ui';
@@ -76,7 +76,9 @@ function LessonStories({
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const styles = useMemo(() => makeStyles(palette), [palette]);
-
+  // Страховка как в Screen: insets.top может прийти нулевым до замера.
+  const statusHeight = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
+  const topPad = Math.max(insets.top, statusHeight) + 8;
   const doneSteps = useAppStore((s) => s.doneSteps);
   const doneQuizzes = useAppStore((s) => s.doneQuizzes);
   const completeStep = useAppStore((s) => s.completeStep);
@@ -174,7 +176,7 @@ function LessonStories({
   return (
     <View style={styles.screen}>
       {/* —— Верхняя панель сторис —— */}
-      <View style={[styles.topBar, { paddingTop: insets.top + 8 }]}>
+      <View style={[styles.topBar, { paddingTop: topPad }]}>
         <View style={styles.bars} accessibilityRole="progressbar" accessibilityLabel={t('lesson.story.progress')}>
           {steps.map((item, index) => {
             const past = index < current;

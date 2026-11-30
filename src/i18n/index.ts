@@ -935,8 +935,10 @@ const en: Dictionary = {
   'age.teenMode': 'Senior mode (14+)',
   'age.range': 'From {min} years and older',
 
-  'auth.onboardAgeTitle': 'Date of birth',  'auth.onboardAgeHint': 'Type your date of birth in digits (ДД.ММ.ГГГГ): it picks the scenarios and Treasurer’s tone.',
-  'auth.birthPlaceholder': 'ДД.ММ.ГГГГ',
+  'auth.onboardAgeTitle': 'Date of birth',
+  'auth.onboardAgeHint':
+    'Type your date of birth in digits (DD.MM.YYYY): it picks the scenarios and the Treasurer’s tone.',
+  'auth.birthPlaceholder': 'DD.MM.YYYY',
   'auth.birthInvalid': 'Enter a valid date of birth (age from 1 to 80 years)',
   'auth.onboardAgePlaceholder': 'For example, 15.05.2010',
   'auth.onboardAgeLabel': 'Date of birth',
@@ -1197,7 +1199,7 @@ const en: Dictionary = {
     'A scooter is a great goal! Send me the price and I will count how many weeks it takes and how much to save each week.',
 
   'prompt.insightRewrite':
-    'Profile: {profile}. {story}\nRule card: {title}.\nFacts: {facts}.\nDraft: {summary}\nRewrite the draft warmer and clearer, keeping the facts and adding no products. Answer in Russian.',
+    'Profile: {profile}. {story}\nRule card: {title}.\nFacts: {facts}.\nDraft: {summary}\nRewrite the draft warmer and clearer, keeping the facts and adding no products. Answer in English.',
   'prompt.scenario': 'USER SCENARIO: “{name}”, {age} years old. {story}',
   'prompt.modeKids':
     'AGE MODE: kids (under 14). Use simple words and examples of a piggy bank, pocket money and sweets.',

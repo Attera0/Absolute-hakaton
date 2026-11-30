@@ -47,7 +47,10 @@ export default function GoalScreen() {
 
   const profile = getProfile(profileId);
   const kids = profile.ageGroup === 'kids';
-  const plan = useMemo(() => buildGoalPlan(goal, profile.operations), [goal, profile]);
+  const plan = useMemo(
+    () => buildGoalPlan(goal, profile.operations, locale),
+    [goal, profile, locale]
+  );
   const progress = goal.targetAmount <= 0 ? 0 : goal.savedAmount / goal.targetAmount;
 
   // Используем goal напрямую как controlled values — синхронизация через key

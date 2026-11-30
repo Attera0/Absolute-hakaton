@@ -4,8 +4,10 @@ import {
   Animated,
   Easing,
   Image,
+  Platform,
   Pressable,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   View,
@@ -385,12 +387,17 @@ export function Screen({
 }: ScrollViewProps & { safeTop?: boolean }) {
   const insets = useSafeAreaInsets();
   const { palette } = useTheme();
+  // insets.top бывает нулевым до первого замера SafeAreaProvider (и в
+  // экспо-вебе). StatusBar.currentHeight на Android известен всегда, поэтому
+  // страхует верхний отступ, чтобы контент не залезал под статус-бар.
+  const statusHeight = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
+  const topPad = safeTop ? Math.max(insets.top, statusHeight) + 12 : 12;
   return (
     <ScrollView
       style={[styles.screen, { backgroundColor: palette.bg }, style]}
       contentContainerStyle={[
         styles.screenContent,
-        { paddingTop: safeTop ? insets.top + 12 : 12 },
+        { paddingTop: topPad },
         contentContainerStyle,
       ]}
       showsVerticalScrollIndicator={false}
