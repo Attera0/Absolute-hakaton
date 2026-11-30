@@ -44,9 +44,16 @@ export default function LearnScreen() {
   const passed = lessons.filter((lesson) => doneQuizzes.includes(lesson.quizId)).length;
   const progress = lessons.length === 0 ? 0 : passed / lessons.length;
 
+  const scamCompleted = doneSteps.includes('trainer:scam');
+  const allLessonsCompleted = lessons.length > 0 && passed === lessons.length;
   const showLessons = filter === 'all' || filter === 'trainer' || filter === 'done';
   const showGames = filter === 'all' || filter === 'mini';
-  const showScamTrainer = !kids && (filter === 'all' || filter === 'trainer' || filter === 'done');
+  const showScamTrainer = !kids && (
+    filter === 'all' ||
+    filter === 'trainer' ||
+    (filter === 'done' && (scamCompleted || allLessonsCompleted))
+  );
+  const showRules = filter !== 'done';
 
   // Уроки по выбранному фильтру формата.
   const filtered = useMemo(() => {
@@ -229,7 +236,7 @@ export default function LearnScreen() {
         );
       }) : null}
 
-      {showLessons ? <Card accent="indigo">
+      {showRules && showLessons ? <Card accent="indigo">
         <View style={styles.footerHead}>
           <Ionicons name="information-circle-outline" size={18} color={palette.indigo} />
           <Text style={styles.footerTitle}>{t('learn.rulesTitle')}</Text>
