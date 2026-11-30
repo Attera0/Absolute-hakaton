@@ -75,6 +75,7 @@ export default function FeedScreen() {
           label={t('feed.stats.surplus')}
           value={formatMoney(snapshot.surplus, locale)}
           size="lg"
+          tone="emerald"
           onDark
         />
 

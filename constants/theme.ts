@@ -34,8 +34,10 @@ export type Palette = {
   dangerLine: string;
   white: string;
   shadow: string;
-  /** Цвет контента (текста и иконок) на цветных заливках. */
+  /** Цвет контента (текста и иконок) на жёлтых заливках. */
   onAccent: string;
+  /** Цвет контента на синих заливках (вторичный акцент). */
+  onIndigo: string;
   /** Главная кнопка рисуется контуром: цвет текста на accentSoft. */
   primaryText: string;
   /** Основная заливка поверхности «гласс». */
@@ -54,71 +56,78 @@ export type Palette = {
 };
 
 const lightPalette: Palette = {
-  bg: '#F6F8FA',
+  bg: '#F6F7F8',
   paper: '#FFFFFF',
-  surface: '#F8FAFC',
-  ink: '#111827',
-  muted: '#6B7280',
-  subtle: '#9CA3AF',
-  line: '#E5E7EB',
+  surface: '#F2F3F5',
+  ink: '#1E1E1E',
+  muted: '#5A5F66',
+  subtle: '#8A9099',
+  line: '#E6E8EB',
   border: '#000000',
-  emerald: '#10B981',
-  emeraldDark: '#059669',
-  emeraldSoft: '#D1FAE5',
-  indigo: '#4F46E5',
-  indigoDark: '#4338CA',
-  indigoSoft: '#E0E7FF',
-  gold: '#F59E0B',
-  goldSoft: '#FEF3C7',
-  amberInk: '#92400E',
-  danger: '#DC2626',
-  dangerSoft: '#FEE2E2',
-  dangerLine: '#FECACA',
+  // Главный акцент — жёлтый Т-Банка: кнопки, табы, свой пузырь чата.
+  // Текст на нём — графит, а не белый (белый на жёлтом не читается).
+  emerald: '#FFDD2D',
+  emeraldDark: '#6B5200',
+  emeraldSoft: '#FFF6CC',
+  // Вторичный акцент — синий: ссылки, иконки, подписи, статус «ок».
+  indigo: '#1A61C9',
+  indigoDark: '#114FA8',
+  indigoSoft: '#E3ECFB',
+  gold: '#F5C518',
+  goldSoft: '#FFEF9E',
+  amberInk: '#6B5200',
+  danger: '#C02626',
+  dangerSoft: '#FCE7E7',
+  dangerLine: '#F2C7C7',
   white: '#FFFFFF',
-  shadow: '#0F172A',
-  onAccent: '#04231A',
-  primaryText: '#FFFFFF',
-  glass: 'rgba(255, 255, 255, 0.86)',
+  shadow: '#1E2229',
+  onAccent: '#1E1E1E',
+  onIndigo: '#FFFFFF',
+  primaryText: '#1E1E1E',
+  glass: 'rgba(255, 255, 255, 0.88)',
   statusBar: 'dark',
-  badge: '#10B981',
-  heroFrom: '#0B3B2E',
-  heroTo: '#134E3A',
+  badge: '#1A61C9',
+  // Верхняя карточка-баланс: графит Т-Банка, белый и жёлтый текст.
+  heroFrom: '#1E2229',
+  heroTo: '#2A2F38',
   heroInk: '#FFFFFF',
-  heroInkSoft: 'rgba(255,255,255,0.72)',
+  heroInkSoft: 'rgba(255,255,255,0.76)',
 };
 
 const darkPalette: Palette = {
-  bg: '#0F1117',
-  paper: '#171A22',
-  surface: '#1F2330',
-  ink: '#F3F5F9',
-  muted: '#A5ADBF',
-  subtle: '#8A93A6',
-  line: '#2A2F3D',
+  bg: '#121316',
+  paper: '#1C1E24',
+  surface: '#24272E',
+  ink: '#ECEEF1',
+  muted: '#A3AAB6',
+  subtle: '#8B93A1',
+  line: '#2E323A',
   border: '#000000',
-  emerald: '#2BD4A0',
-  emeraldDark: '#5EEBBE',
-  emeraldSoft: '#16362D',
-  indigo: '#8E8BFF',
-  indigoDark: '#ABA8FF',
-  indigoSoft: '#25214D',
-  gold: '#FBBF24',
-  goldSoft: '#3A2E12',
-  amberInk: '#FCD34D',
-  danger: '#FF7A7A',
+  // Тёмная тема: жёлтый — акцент кнопок, светлый синий — статусы и ссылки.
+  emerald: '#FFDD2D',
+  emeraldDark: '#FFE566',
+  emeraldSoft: '#3A3005',
+  indigo: '#428BF9',
+  indigoDark: '#8AB4FF',
+  indigoSoft: '#20304A',
+  gold: '#FFD54A',
+  goldSoft: '#3A3005',
+  amberInk: '#FFE680',
+  danger: '#FF8A8A',
   dangerSoft: '#3B1D21',
-  dangerLine: '#4F262B',
+  dangerLine: '#5A2A30',
   white: '#FFFFFF',
   shadow: '#000000',
-  onAccent: '#06110D',
-  primaryText: '#06110D',
-  glass: 'rgba(23, 26, 34, 0.9)',
+  onAccent: '#1E1E1E',
+  onIndigo: '#1E1E1E',
+  primaryText: '#1E1E1E',
+  glass: 'rgba(28, 30, 36, 0.92)',
   statusBar: 'light',
-  badge: '#2BD4A0',
-  heroFrom: '#0F2A24',
-  heroTo: '#16453A',
-  heroInk: '#F3F5F9',
-  heroInkSoft: 'rgba(243,245,249,0.70)',
+  badge: '#8AB4FF',
+  heroFrom: '#050506',
+  heroTo: '#1B1D22',
+  heroInk: '#F4F5F7',
+  heroInkSoft: 'rgba(244,245,247,0.72)',
 };
 
 /** «Киберпанк / Неон» — ночной город и электрический розовый. */
@@ -146,6 +155,7 @@ const cyberPalette: Palette = {
   white: '#FFFFFF',
   shadow: '#000000',
   onAccent: '#05000F',
+  onIndigo: '#05000F',
   primaryText: '#05000F',
   glass: 'rgba(18, 12, 31, 0.9)',
   statusBar: 'light',
@@ -181,6 +191,7 @@ const matchaPalette: Palette = {
   white: '#FFFFFF',
   shadow: '#4A4231',
   onAccent: '#2E3A1C',
+  onIndigo: '#1A1030',
   primaryText: '#FFFFFF',
   glass: 'rgba(255, 252, 243, 0.88)',
   statusBar: 'dark',
@@ -216,6 +227,7 @@ const terminalPalette: Palette = {
   white: '#FFFFFF',
   shadow: '#000000',
   onAccent: '#04140A',
+  onIndigo: '#04140A',
   primaryText: '#04140A',
   glass: 'rgba(11, 19, 13, 0.92)',
   statusBar: 'light',
@@ -235,13 +247,14 @@ const protanopiaPalette: Palette = {
   ...lightPalette,
   // Синий акцент темнее изумруда: текст кнопок на нём — белый (контраст 5.2).
   onAccent: '#FFFFFF',
+  onIndigo: '#FFFFFF',
   primaryText: '#FFFFFF',
   emerald: '#2563EB',
   emeraldDark: '#1D4ED8',
   emeraldSoft: '#DBEAFE',
   // Оранжевый затемнён: читается на белом и всех Soft-заливках (4.5+).
   indigo: '#9A3E06',
-  indigoDark: '#92400E',
+  indigoDark: '#7C3206',
   indigoSoft: '#FDE68A',
   gold: '#7C3AED',
   goldSoft: '#EDE9FE',
@@ -260,12 +273,13 @@ const deuteranopiaPalette: Palette = {
   ...lightPalette,
   // Тёмно-синий акцент: белый текст (контраст ~6.7), см. protanopia.
   onAccent: '#FFFFFF',
+  onIndigo: '#FFFFFF',
   primaryText: '#FFFFFF',
   emerald: '#1D4ED8',
   emeraldDark: '#1E3A8A',
   emeraldSoft: '#DBEAFE',
-  indigo: '#92400E',
-  indigoDark: '#7C2D12',
+  indigo: '#8A3A05',
+  indigoDark: '#71300A',
   indigoSoft: '#FDE68A',
   gold: '#6D28D9',
   goldSoft: '#EDE9FE',
@@ -284,6 +298,7 @@ const tritanopiaPalette: Palette = {
   ...lightPalette,
   // Красный акцент: белый текст (контраст ~5.9), см. protanopia.
   onAccent: '#FFFFFF',
+  onIndigo: '#FFFFFF',
   primaryText: '#FFFFFF',
   emerald: '#B91C1C',
   emeraldDark: '#991B1B',
@@ -315,6 +330,7 @@ const protanopiaDark: Palette = {
   ...darkPalette,
   // Текст на заливках emerald/indigo — почти чёрный (контраст ~7+).
   onAccent: '#04121F',
+  onIndigo: '#04121F',
   primaryText: '#04121F',
   emerald: '#4DA3FF',
   emeraldDark: '#8CC5FF',
@@ -334,6 +350,7 @@ const protanopiaDark: Palette = {
 const deuteranopiaDark: Palette = {
   ...darkPalette,
   onAccent: '#04121F',
+  onIndigo: '#04121F',
   primaryText: '#04121F',
   emerald: '#5CA9FF',
   emeraldDark: '#93C7FF',
@@ -354,6 +371,7 @@ const tritanopiaDark: Palette = {
   ...darkPalette,
   // «Плюс/минус» различаются светлотой: яркий коралл против светло-кремового.
   onAccent: '#2A0A10',
+  onIndigo: '#04121F',
   primaryText: '#2A0A10',
   emerald: '#FF6B7A',
   emeraldDark: '#FF96A2',
@@ -439,6 +457,7 @@ function pickAccents(base: Palette, theme: ThemeId, colorMode: ColorMode): Palet
     // Цвет текста/иконок на заливках emerald/indigo: в режимах дальтоников
     // заливки меняются, поэтому и «чернила» на них — из того же набора.
     onAccent: adjusted.onAccent,
+    onIndigo: adjusted.onIndigo,
     primaryText: adjusted.primaryText,
     // Hero тёмных тем и так тёмный с белым текстом — оставляем родной
     // градиент темы, чтобы «Киберпанк» и «Терминал» оставались узнаваемыми.

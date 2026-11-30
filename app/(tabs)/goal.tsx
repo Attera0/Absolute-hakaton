@@ -164,7 +164,7 @@ export default function GoalScreen() {
                 opacity: customDisabled ? 0.42 : pressed ? 0.84 : 1,
               },
             ]}>
-            <Text style={[styles.customButtonText, { color: palette.onAccent }]}>
+            <Text style={[styles.customButtonText, { color: palette.onIndigo }]}>
               {t('goal.customAdd')}
             </Text>
           </Pressable>

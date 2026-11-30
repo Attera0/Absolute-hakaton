@@ -1,6 +1,7 @@
-import { Text, TextInput, View, StyleSheet } from 'react-native';
+import { Text, TextInput, View, StyleSheet, Pressable } from 'react-native';
 import { useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { UserAvatarArt, useAvatarList } from '@/components/UserAvatarArt';
 import { PinEntry } from '@/components/PinEntry';
 import {
@@ -90,13 +91,20 @@ export default function SettingsScreen() {
               onPress={() => update({ avatarId: id, avatarUri: null })}
             />
           ))}
-          {/* Последняя плитка — загрузка своего фото. */}
-          <AvatarTile
-            label={t('settings.uploadPhoto')}
-            art={<Text style={{ fontSize: 26 }}>📷</Text>}
-            active={Boolean(settings.avatarUri)}
+          {/* Последняя плитка — загрузка своего фото, широкая, с подписью. */}
+          <Pressable
+            accessibilityLabel={t('settings.uploadPhoto')}
             onPress={pickPhoto}
-          />
+            style={({ pressed }) => [
+              styles.uploadTile,
+              { borderColor: settings.avatarUri ? palette.emerald : 'transparent' },
+              pressed && { opacity: 0.72 },
+            ]}>
+            <View style={styles.uploadIcon}>
+              <Ionicons name="camera-outline" size={20} color={palette.ink} />
+            </View>
+            <Text style={styles.uploadText}>{t('settings.uploadPhoto')}</Text>
+          </Pressable>
         </View>
         {settings.avatarUri ? (
           <Text style={styles.resetPhoto} onPress={() => update({ avatarUri: null })}>
@@ -242,6 +250,35 @@ const makeStyles = (palette: Palette) =>
       flexDirection: 'row',
       flexWrap: 'wrap',
       gap: 10,
+    },
+    uploadTile: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      alignSelf: 'flex-start',
+      minHeight: 56,
+      borderRadius: radius.md,
+      borderWidth: 2.5,
+      backgroundColor: palette.surface,
+      paddingHorizontal: 14,
+      paddingRight: 18,
+      shadowOpacity: 0.18,
+      shadowRadius: 8,
+      shadowOffset: { width: 0, height: 3 },
+      elevation: 2,
+    },
+    uploadIcon: {
+      width: 34,
+      height: 34,
+      borderRadius: 17,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: palette.paper,
+    },
+    uploadText: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: palette.ink,
     },
     resetPhoto: {
       fontSize: 13,

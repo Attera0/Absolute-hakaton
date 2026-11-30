@@ -433,7 +433,8 @@ export function StatTile({
         : tone === 'danger'
           ? palette.danger
           : palette.ink;
-  const textColor = onDark ? palette.heroInk : color;
+  // На тёмном hero жёлтая цифра — фирменный акцент Т-Банка (11.9:1 на графите).
+  const textColor = onDark ? (tone === 'emerald' ? palette.emerald : palette.heroInk) : color;
   const labelColor = onDark ? palette.heroInkSoft : palette.muted;
   const valueSize = size === 'lg' ? 30 : 16;
   return (

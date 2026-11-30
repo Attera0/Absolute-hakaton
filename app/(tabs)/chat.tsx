@@ -245,17 +245,7 @@ export default function ChatScreen() {
           return (
             <View key={message.id} style={[styles.messageRow, mine && styles.messageRowMine]}>
               {!mine ? <Mascot size={28} /> : null}
-              <View
-                style={[
-                  styles.bubble,
-                  mine ? styles.bubbleMine : message.blocked ? styles.bubbleBlocked : styles.bubbleBot,
-                ]}>
-                {message.blocked ? (
-                  <View style={styles.blockedLabel}>
-                    <Ionicons name="lock-closed" size={11} color={palette.danger} />
-                    <Text style={styles.blockedText}>{t('chat.blockedLabel')}</Text>
-                  </View>
-                ) : null}
+              <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleBot]}>
                 {message.imageUri ? (
                   <Image source={{ uri: message.imageUri }} style={styles.bubbleImage} />
                 ) : null}
@@ -465,24 +455,6 @@ const makeStyles = (palette: Palette) => StyleSheet.create({
     borderColor: palette.line,
     borderBottomLeftRadius: 6,
     ...cardShadow,
-  },
-  bubbleBlocked: {
-    backgroundColor: palette.dangerSoft,
-    borderWidth: 1,
-    borderColor: palette.dangerLine,
-    borderBottomLeftRadius: 6,
-  },
-  blockedLabel: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  blockedText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: palette.danger,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
   },
   messageText: {
     fontSize: 14,
