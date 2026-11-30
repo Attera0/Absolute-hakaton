@@ -1,4 +1,4 @@
-import type { LessonCopy, QuizCopy } from '@/src/data/types';
+import type { LessonCopy, QuizCopy, WidgetCopy } from '@/src/data/types';
 
 export type RoadStepKind = 'theory' | 'case' | 'test' | 'final';
 
@@ -9,6 +9,8 @@ export type RoadStep = {
   icon: string;
   /** Параграфы теории для модалки (уже локализованные). */
   paragraphs: string[];
+  /** Интерактивный мини-тренажёр на слайде (ползунок, сортировка, выбор). */
+  widget?: WidgetCopy;
   /** Вопрос для проверки (берём из квиза). */
   question?: {
     prompt: string;
@@ -44,10 +46,13 @@ function chunkEvenly<T>(arr: T[], parts: number): T[][] {
 export function buildSteps(lesson: LessonCopy, quiz?: QuizCopy): RoadStep[] {
   const bodyChunks = chunkEvenly(lesson.body, 3);
   const questions = quiz?.questions ?? [];
+  const widgets = lesson.widgets ?? [];
 
   const steps: RoadStep[] = KIND_ORDER.map((kind, i) => {
     const meta = KIND_META[kind];
     const paragraphs = bodyChunks[i] ?? [];
+    // Один виджет на урок: показываем на слайде «Разбор кейса» (index 1).
+    const widget = i === 1 ? widgets[0] : undefined;
 
     if (kind === 'final') {
       return {
@@ -66,6 +71,7 @@ export function buildSteps(lesson: LessonCopy, quiz?: QuizCopy): RoadStep[] {
       titleKey: meta.titleKey,
       icon: meta.icon,
       paragraphs,
+      widget,
       question: questions[i]
         ? {
             prompt: questions[i].prompt,
