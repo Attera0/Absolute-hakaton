@@ -17,6 +17,20 @@ function format(value: number): string {
     .replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
 
+/**
+ * Английские разборы для игры «нужное или хотелка» урока 50/30/20:
+ * русские тексты живут прямо в ru-виджете, переводы — здесь, чтобы не
+ * дублировать структуру карточек.
+ */
+const EN_BASKET: Record<string, { why: string }> = {
+  b1: { why: 'Without the pass you cannot get to school — this is the base, always in the budget.' },
+  b2: { why: 'A skin changes the picture, not the day. Impulse: 24-hour pause first, decision after.' },
+  b3: { why: 'Food every day is a need. Such spending is planned first.' },
+  b4: { why: 'Late delivery is a classic impulse: hunger + scrolling = minus 1,100 ₽.' },
+  b5: { why: 'The first coffee is a habit, the fourth is an impulse. A coffee cap saves 2–3K a month.' },
+  b6: { why: 'It ran out — so it is needed now. A need takes priority over wants.' },
+};
+
 export const LESSON_TEXTS: LessonText[] = [
   {
     ru: {
@@ -122,6 +136,29 @@ export const LESSON_TEXTS: LessonText[] = [
               ? 'Верно разложено! Обязательные остаются в бюджете всегда, импульс — тот, что режут первым, если у цели есть срок.'
               : 'Sorted! Needs stay in the budget no matter what; impulse is the first thing to cut when the goal has a deadline.',
         },
+        {
+          kind: 'week-budget',
+          id: 'w-rpg-week',
+          title: 'Симулятор: бюджет недели',
+          scene: 'Неделя с 2 500 ₽ на всё. Цель — 3 000 ₽ в копилке к концу месяца. Отметь, что сделаешь на этой неделе.',
+          choices: [
+            { id: 'w1', label: 'Взять еду из дома вместо доставки', amount: 350, why: 'Контейнер из дома вместо 450 ₽ доставки — самая дешёвая экономия недели.' },
+            { id: 'w2', label: 'Поехать на такси «всего один раз»', amount: -450, why: 'Одно такси = две поездки на автобусе. Импульс съедает экономию еды из дома.' },
+            { id: 'w3', label: 'Отменить подписку, которую не смотрел', amount: 399, why: 'Подписка без просмотра — чистый минус. Отмена ничего не стоит.' },
+            { id: 'w4', label: 'Заказать ещё один стрим в моменте', amount: -399, why: 'Второй стрим поверх первого — двойная плата за одно желание.' },
+          ],
+          scaleTitle: 'Копилка за 4 недели',
+          goal: 3000,
+          start: 0,
+          verdict: (total, locale) =>
+            locale === 'ru'
+              ? total >= 3000
+                ? `В копилке ${format(total)} ₽ — цель месяца закрыта. Каждое решение недели работает на неё.`
+                : `В копилке ${format(total)} ₽ из 3 000 ₽. Убери одно «−» из недели — и цель ближе.`
+              : total >= 3000
+                ? `${format(total)} ₽ in the jar — the month goal is closed. Every week decision works for it.`
+                : `${format(total)} ₽ of 3,000 ₽. Drop one “−” from the week and the goal is closer.`,
+        },
       ],
     },
     en: {
@@ -158,6 +195,29 @@ export const LESSON_TEXTS: LessonText[] = [
             locale === 'ru'
               ? 'Верно разложено! Обязательные остаются в бюджете всегда, импульс — тот, что режут первым, если у цели есть срок.'
               : 'Sorted! Needs stay in the budget no matter what; impulse is the first thing to cut when the goal has a deadline.',
+        },
+        {
+          kind: 'week-budget',
+          id: 'w-rpg-week',
+          title: 'Simulator: the weekly budget',
+          scene: 'A week with 2,500 ₽ for everything. The goal — 3,000 ₽ in the jar by the end of the month. Tick what you will do this week.',
+          choices: [
+            { id: 'w1', label: 'Take food from home instead of ordering in', amount: 350, why: 'A container from home instead of a 450 ₽ delivery is the cheapest saving of the week.' },
+            { id: 'w2', label: 'Take a taxi “just this once”', amount: -450, why: 'One taxi = two bus rides. The impulse eats the whole food saving.' },
+            { id: 'w3', label: 'Cancel the subscription you never watch', amount: 399, why: 'An unwatched subscription is a pure minus. Cancelling costs nothing.' },
+            { id: 'w4', label: 'Add another streaming service on the spot', amount: -399, why: 'A second stream on top of the first — double payment for one want.' },
+          ],
+          scaleTitle: 'Jar in 4 weeks',
+          goal: 3000,
+          start: 0,
+          verdict: (total, locale) =>
+            locale === 'ru'
+              ? total >= 3000
+                ? `В копилке ${format(total)} ₽ — цель месяца закрыта. Каждое решение недели работает на неё.`
+                : `В копилке ${format(total)} ₽ из 3 000 ₽. Убери одно «−» из недели — и цель ближе.`
+              : total >= 3000
+                ? `${format(total)} ₽ in the jar — the month goal is closed. Every week decision works for it.`
+                : `${format(total)} ₽ of 3,000 ₽. Drop one “−” from the week and the goal is closer.`,
         },
       ],
     },
@@ -339,6 +399,63 @@ export const LESSON_TEXTS: LessonText[] = [
               ? 'Запас 20% — точка опоры: с ним цель копится сама, а пропорцию легко ужать до 10%, когда нужды подрастут.'
               : 'The 20% savings line is the anchor: with it the goal funds itself, and the frame can shrink to 10% when needs grow.',
         },
+        {
+          kind: 'basket',
+          id: 'w-budget-basket',
+          title: 'Игра: нужное или хотелка?',
+          items: [
+            {
+              id: 'b1',
+              label: 'Проездной на месяц',
+              price: 1200,
+              essential: true,
+              why: 'Без проездного не попасть на учёбу — это база, она всегда в бюджете.',
+            },
+            {
+              id: 'b2',
+              label: 'Новый скин в игре',
+              price: 890,
+              essential: false,
+              why: 'Скин меняет картинку, но не меняет день. Импульс: сначала пауза 24 часа, потом решение.',
+            },
+            {
+              id: 'b3',
+              label: 'Обед в столовой',
+              price: 250,
+              essential: true,
+              why: 'Еда каждый день — нужда. Такие траты планируют первыми.',
+            },
+            {
+              id: 'b4',
+              label: 'Доставка роллов в 23:40',
+              price: 1100,
+              essential: false,
+              why: 'Ночная доставка — классический импульс: голод + скролл = минус 1 100 ₽.',
+            },
+            {
+              id: 'b5',
+              label: 'Кофе «взбодриться» в четвёртый раз за день',
+              price: 300,
+              essential: false,
+              why: 'Первый кофе — привычка, четвёртый — импульс. Лимит на кофе спасает 2–3 тыс. в месяц.',
+            },
+            {
+              id: 'b6',
+              label: 'Шампунь взамен закончившегося',
+              price: 450,
+              essential: true,
+              why: 'Закончился — значит нужен сейчас. Это нужда, у неё приоритет над хотелками.',
+            },
+          ],
+          essentialLabel: 'Обязательное',
+          impulseLabel: 'Импульсивное',
+          explain: (item, locale) =>
+            locale === 'ru' ? item.why : EN_BASKET[item.id]?.why ?? item.why,
+          done: (score, total, locale) =>
+            locale === 'ru'
+              ? `Верно ${score} из ${total}! Обязательное — база бюджета, хотелка — та, что режется первой, когда у цели есть срок.`
+              : `Correct ${score} of ${total}! Needs are the base of the budget; a want is the first thing to cut when the goal has a deadline.`,
+        },
       ],
     },
     en: {
@@ -370,6 +487,62 @@ export const LESSON_TEXTS: LessonText[] = [
             locale === 'ru'
               ? 'Запас 20% — точка опоры: с ним цель копится сама, а пропорцию легко ужать до 10%, когда нужды подрастут.'
               : 'The 20% savings line is the anchor: with it the goal funds itself, and the frame can shrink to 10% when needs grow.',
+        },
+        {
+          kind: 'basket',
+          id: 'w-budget-basket',
+          title: 'Game: need or want?',
+          items: [
+            {
+              id: 'b1',
+              label: 'Monthly transit pass',
+              price: 1200,
+              essential: true,
+              why: 'Without the pass you cannot get to school — this is the base, always in the budget.',
+            },
+            {
+              id: 'b2',
+              label: 'A new game skin',
+              price: 890,
+              essential: false,
+              why: 'A skin changes the picture, not the day. Impulse: 24-hour pause first, decision after.',
+            },
+            {
+              id: 'b3',
+              label: 'Lunch at the canteen',
+              price: 250,
+              essential: true,
+              why: 'Food every day is a need. Such spending is planned first.',
+            },
+            {
+              id: 'b4',
+              label: 'Late-night roll delivery at 11:40 p.m.',
+              price: 1100,
+              essential: false,
+              why: 'Late delivery is a classic impulse: hunger + scrolling = minus 1,100 ₽.',
+            },
+            {
+              id: 'b5',
+              label: 'A fourth “wake-up” coffee of the day',
+              price: 300,
+              essential: false,
+              why: 'The first coffee is a habit, the fourth is an impulse. A coffee cap saves 2–3K a month.',
+            },
+            {
+              id: 'b6',
+              label: 'Shampoo to replace the empty bottle',
+              price: 450,
+              essential: true,
+              why: 'It ran out — so it is needed now. A need takes priority over wants.',
+            },
+          ],
+          essentialLabel: 'A need',
+          impulseLabel: 'An impulse',
+          explain: (item) => item.why,
+          done: (_score, _total, locale) =>
+            locale === 'ru'
+              ? 'Верно! Обязательное — база бюджета, хотелка — та, что режется первой, когда у цели есть срок.'
+              : `Correct! Needs are the base of the budget; a want is the first thing to cut when the goal has a deadline.`,
         },
       ],
     },
@@ -613,6 +786,20 @@ export const LESSON_TEXTS: LessonText[] = [
               ? 'Накопление идёт в твою сторону: вещь достаётся той же ценой, но без будущих платежей и без спешки.'
               : 'Saving works in your favour: the same price, no future payments and no rush.',
         },
+        {
+          kind: 'savings',
+          id: 'w-credit-savings-calc',
+          title: 'Калькулятор: сколько отложишь к сроку',
+          dailyLabel: 'Откладывать в день',
+          dailyStep: 50,
+          dailyTicks: 8,
+          weeksLabel: 'Недель до цели',
+          weeksTicks: 8,
+          verdict: (total, daily, weeks, locale) =>
+            locale === 'ru'
+              ? `${format(total)} ₽ в копилке: ${format(daily)} ₽ в день × ${weeks} нед. Телефон за 24 000 ₽ соберётся на ${Math.floor(total / 24000 * 100)}%.`
+              : `${format(total)} ₽ in the jar: ${format(daily)} ₽ a day × ${weeks} weeks. The 24,000 ₽ phone is ${Math.floor((total / 24000) * 100)}% funded.`,
+        },
       ],
     },
     en: {
@@ -644,6 +831,20 @@ export const LESSON_TEXTS: LessonText[] = [
             locale === 'ru'
               ? 'Накопление идёт в твою сторону: вещь достаётся той же ценой, но без будущих платежей и без спешки.'
               : 'Saving works in your favour: the same price, no future payments and no rush.',
+        },
+        {
+          kind: 'savings',
+          id: 'w-credit-savings-calc',
+          title: 'Calculator: how much you will have by the deadline',
+          dailyLabel: 'Save per day',
+          dailyStep: 50,
+          dailyTicks: 8,
+          weeksLabel: 'Weeks to the goal',
+          weeksTicks: 8,
+          verdict: (total, daily, weeks, locale) =>
+            locale === 'ru'
+              ? `${format(total)} ₽ в копилке: ${format(daily)} ₽ в день × ${weeks} нед. Телефон за 24 000 ₽ соберётся на ${Math.floor(total / 24000 * 100)}%.`
+              : `${format(total)} ₽ in the jar: ${format(daily)} ₽ a day × ${weeks} weeks. The 24,000 ₽ phone is ${Math.floor((total / 24000) * 100)}% funded.`,
         },
       ],
     },

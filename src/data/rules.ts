@@ -82,14 +82,14 @@ export const INSIGHT_RULES: InsightRule[] = [
     lessonId: 'budget-503020',
     action: {
       id: 'cafe-home-night',
-      title: { ru: 'Один ужин дома вместо доставки на этой неделе', en: 'Cook one dinner at home instead of ordering this week' },
+      title: { ru: 'Приготовить ужин дома вместо доставки на этой неделе', en: 'Cook dinner at home instead of ordering delivery this week' },
     },
     priority: 16,
     when: (ctx) => ctx.impulseCountLast7 >= 3,
     summary: (ctx, locale) =>
       locale === 'ru'
-        ? `За 7 дней ${ctx.impulseCountLast7} ${plural(ctx.impulseCountLast7, { one: 'трата', few: 'траты', many: 'трат' }, { one: 'impulse buy', many: 'impulse buys' }, locale)} из категорий «кафе», «покупки» и «развлечения» на ${formatMoney(ctx.impulseSumLast7, locale)}. Один домашний ужин уже сдвигает цель.`
-        : `In 7 days: ${ctx.impulseCountLast7} ${plural(ctx.impulseCountLast7, { one: 'трата', few: 'траты', many: 'трат' }, { one: 'impulse buy', many: 'impulse buys' }, locale)} purchases in cafés, shopping and fun for ${formatMoney(ctx.impulseSumLast7, locale)}. One home dinner already moves the goal.`,
+        ? `За 7 дней ${ctx.impulseCountLast7} ${plural(ctx.impulseCountLast7, { one: 'трата', few: 'траты', many: 'трат' }, { one: 'impulse buy', many: 'impulse buys' }, locale)} из категорий «кафе», «покупки» и «развлечения» на ${formatMoney(ctx.impulseSumLast7, locale)}. Домашний ужин вместо доставки вернёт в цель 500–700 ₽ уже за неделю.`
+        : `In 7 days: ${ctx.impulseCountLast7} ${plural(ctx.impulseCountLast7, { one: 'трата', few: 'траты', many: 'трат' }, { one: 'impulse buy', many: 'impulse buys' }, locale)} purchases in cafés, shopping and fun for ${formatMoney(ctx.impulseSumLast7, locale)}. Home dinner instead of delivery returns 500–700 ₽ to the goal in a single week.`,
     facts: (ctx, locale) => [
       { label: { ru: 'Импульсивных трат', en: 'Impulse buys' }, value: { ru: String(ctx.impulseCountLast7), en: String(ctx.impulseCountLast7) } },
       { label: { ru: 'Сумма за 7 дней', en: 'Sum for 7 days' }, value: { ru: formatMoney(ctx.impulseSumLast7, locale), en: formatMoney(ctx.impulseSumLast7, locale) } },
@@ -347,23 +347,23 @@ export const INSIGHT_RULES: InsightRule[] = [
   },
   {
     id: 'weekly-booster',
-    title: { ru: 'Взнос растёт от маленьких бонусов', en: 'The top-up grows with small boosters' },
+    title: { ru: 'Взнос в цель растёт от одной привычки', en: 'One habit change grows the top-up' },
     lessonId: 'safety-pillow',
     action: {
       id: 'booster-promise',
-      title: { ru: 'Выбрать один недельный бустер и направить его в цель', en: 'Pick one weekly booster and route it to the goal' },
+      title: { ru: 'Выбрать одно правило экономии на неделю и перевести сэкономленное в цель', en: 'Pick one saving rule for a week and move what you saved into the goal' },
     },
     priority: 13,
     profiles: ['student', 'impulsive'],
     when: (ctx) => ctx.cafeLast7 >= 900 || ctx.smallOpsSum >= 1200,
     summary: (ctx, locale) =>
       locale === 'ru'
-        ? `За последнюю неделю кафе и мелочи взяли ${formatMoney(ctx.cafeLast7 + ctx.smallOpsSum, locale)}. Один «бустер» в неделю — без такси, без доставки или без перекусов — уже ускоряет цель на неделю-полторы.`
-        : `Café and small buys took ${formatMoney(ctx.cafeLast7 + ctx.smallOpsSum, locale)} last week. One weekly booster — no taxi, no delivery or no snacks — already speeds the goal up by a week and a half.`,
+        ? `За последнюю неделю кафе и мелочи взяли ${formatMoney(ctx.cafeLast7 + ctx.smallOpsSum, locale)}. Отказ от одной привычки на 7 дней — например, без такси, доставки или перекусов — ускоряет цель на неделю-полторы.`
+        : `Café and small buys took ${formatMoney(ctx.cafeLast7 + ctx.smallOpsSum, locale)} last week. Dropping one habit for 7 days — no taxi, no delivery or no snacks — speeds the goal up by a week and a half.`,
     facts: (ctx, locale) => [
       { label: { ru: 'Кафе за 7 дней', en: 'Cafés in 7 days' }, value: { ru: formatMoney(ctx.cafeLast7, locale), en: formatMoney(ctx.cafeLast7, locale) } },
       { label: { ru: 'Мелочи за период', en: 'Small buys this period' }, value: { ru: formatMoney(ctx.smallOpsSum, locale), en: formatMoney(ctx.smallOpsSum, locale) } },
-      { label: { ru: 'Один бустер =', en: 'One booster =' }, value: { ru: formatMoney(Math.round((ctx.cafeLast7 + ctx.smallOpsSum) / 2), locale), en: formatMoney(Math.round((ctx.cafeLast7 + ctx.smallOpsSum) / 2), locale) } },
+      { label: { ru: 'Одно правило =', en: 'One rule =' }, value: { ru: formatMoney(Math.round((ctx.cafeLast7 + ctx.smallOpsSum) / 2), locale), en: formatMoney(Math.round((ctx.cafeLast7 + ctx.smallOpsSum) / 2), locale) } },
     ],
   },
 ];

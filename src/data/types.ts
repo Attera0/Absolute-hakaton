@@ -48,7 +48,7 @@ export type CategoriesText = {
 };
 
 /** Дискриминант интерактивного мини-тренажёра на слайде урока. */
-export type WidgetKind = 'slider' | 'sort' | 'trader';
+export type WidgetKind = 'slider' | 'sort' | 'trader' | 'basket' | 'week-budget' | 'savings';
 
 export type WidgetItemCopy = { id: string; label: string };
 
@@ -56,7 +56,10 @@ export type WidgetItemCopy = { id: string; label: string };
  * Мини-тренажёр внутри урока:
  * - slider: потяни ползунок — посмотри накопление по формуле урока;
  * - sort: разложи траты по двум корзинам (обязательные / импульсивные);
- * - trader: выбери стратегию в мини-кейсе и сразу увидь разбор.
+ * - trader: выбери стратегию в мини-кейсе и сразу увидь разбор;
+ * - basket: быстрая игра «Нужное или хотелка» — карточки покупок по очереди;
+ * - week-budget: симулятор «Бюджет недели» — выбирай решения, шкала цели растёт;
+ * - savings: калькулятор-ползунок «дневная экономия × недели = копилка».
  */
 export type WidgetCopy =
   | {
@@ -102,4 +105,62 @@ export type WidgetCopy =
       valueLabel: (value: number, locale: Locale) => string;
       /** Разбор выбора: спокойный план против импульса. */
       verdict: (ok: boolean, locale: Locale) => string;
+    }
+  | {
+      /** Быстрая игра «Нужное или хотелка»: карточки покупок по очереди. */
+      kind: 'basket';
+      id: string;
+      title: string;
+      /** Покупка одной строкой, например «Проездной на месяц — 1 200 ₽». */
+      items: { id: string; label: string; price: number; essential: boolean; why: string }[];
+      /** Кнопка «Обязательное». */
+      essentialLabel: string;
+      /** Кнопка «Импульсивное». */
+      impulseLabel: string;
+      /** Разбор после ответа. */
+      explain: (item: { id: string; label: string; essential: boolean; why: string }, locale: Locale) => string;
+      /** Итог после всех карточек. */
+      done: (score: number, total: number, locale: Locale) => string;
+    }
+  | {
+      /** Симулятор «Бюджет недели»: решения + шкала цели. */
+      kind: 'week-budget';
+      id: string;
+      title: string;
+      /** Ситуация одной строкой. */
+      scene: string;
+      /** Решения недели: «+350 ₽» экономит, «−450 ₽» тратит. */
+      choices: {
+        id: string;
+        label: string;
+        amount: number;
+        /** Разбор этого решения. */
+        why: string;
+      }[];
+      /** Заголовок шкалы, например «Копилка за 4 недели». */
+      scaleTitle: string;
+      /** Цель шкалы: сколько нужно накопить, чтобы шкала заполнилась. */
+      goal: number;
+      /** Стартовая сумма в копилке. */
+      start: number;
+      /** Итоговая подпись для выбранного набора решений. */
+      verdict: (total: number, locale: Locale) => string;
+    }
+  | {
+      /** Калькулятор-ползунок «дневная экономия × недели = копилка». */
+      kind: 'savings';
+      id: string;
+      title: string;
+      /** Подпись первого ползунка. */
+      dailyLabel: string;
+      /** Шаг первого ползунка, ₽ в день. */
+      dailyStep: number;
+      /** Максимум первого ползунка в шагах. */
+      dailyTicks: number;
+      /** Подпись второго ползунка. */
+      weeksLabel: string;
+      /** Максимум второго ползунка в шагах. */
+      weeksTicks: number;
+      /** Итог: «{total} за {weeks} нед. — это {item}». */
+      verdict: (total: number, days: number, weeks: number, locale: Locale) => string;
     };

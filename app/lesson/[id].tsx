@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Mascot, PrimaryButton, type AppIconName } from '@/components/ui';
 import { type Palette, radius, shadowFor } from '@/constants/theme';
 import { getLesson, lessonsFor } from '@/src/data/lessons';
+import { formatMoney } from '@/src/lib/format';
 import type { LessonCopy, WidgetCopy } from '@/src/data/types';
 import { getQuizForLesson } from '@/src/data/quizzes';
 import {
@@ -380,15 +381,16 @@ function StepBody({
         ))
       )}
 
-      {step.widget ? (
+      {step.widgets?.map((widget) => (
         <LessonWidget
-          widget={step.widget}
+          key={widget.id}
+          widget={widget}
           palette={palette}
           styles={styles}
           t={t}
           locale={locale}
         />
-      ) : null}
+      ))}
 
       {question ? (
         <View style={styles.questionBlock}>
@@ -495,10 +497,13 @@ function StepBody({
 }
 
 /**
- * Мини-тренажёр внутри слайда «Разбор кейса»:
+ * Мини-тренажёры внутри слайда «Разбор кейса»:
  * - slider: шаговый ползунок — тап по делениям, формула пересчитывает накопление;
  * - sort: разложи покупки по корзинам (тап по предмету → тап по корзине);
- * - trader: выбор стратегии в кейсе — ползунок суммы против бюджета с мгновенным разбором.
+ * - trader: выбор стратегии в кейсе — ползунок суммы против бюджета с мгновенным разбором;
+ * - basket: игра «Нужное или хотелка» — карточки покупок по очереди, очки и разбор;
+ * - week-budget: симулятор «Бюджет недели» — решения кнопками, шкала цели в реальном времени;
+ * - savings: калькулятор-ползунок — дневная экономия × недели = итог в копилке.
  */
 function LessonWidget({
   widget,
@@ -518,6 +523,15 @@ function LessonWidget({
   }
   if (widget.kind === 'sort') {
     return <SortWidget widget={widget} palette={palette} styles={styles} t={t} locale={locale} />;
+  }
+  if (widget.kind === 'basket') {
+    return <BasketWidget widget={widget} palette={palette} styles={styles} t={t} locale={locale} />;
+  }
+  if (widget.kind === 'week-budget') {
+    return <WeekBudgetWidget widget={widget} palette={palette} styles={styles} t={t} locale={locale} />;
+  }
+  if (widget.kind === 'savings') {
+    return <SavingsWidget widget={widget} palette={palette} styles={styles} t={t} locale={locale} />;
   }
   return <TraderWidget widget={widget} palette={palette} styles={styles} t={t} locale={locale} />;
 }
@@ -743,6 +757,277 @@ function TraderWidget({
           {widget.verdict(ok, locale)}
         </Text>
       </View>
+    </View>
+  );
+}
+
+/** Игра «Нужное или хотелка»: карточки покупок по очереди, очки и мгновенный разбор. */
+function BasketWidget({
+  widget,
+  palette,
+  styles,
+  t,
+  locale,
+}: {
+  widget: Extract<WidgetCopy, { kind: 'basket' }>;
+  palette: Palette;
+  styles: AppStyles;
+  t: TFunction;
+  locale: 'ru' | 'en';
+}) {
+  const [round, setRound] = useState(0);
+  const [score, setScore] = useState(0);
+  const [picked, setPicked] = useState<boolean | null>(null);
+  const done = round >= widget.items.length;
+  const item = widget.items[round];
+
+  const answer = (essential: boolean) => {
+    if (picked !== null || !item) return;
+    const correct = essential === item.essential;
+    if (correct) setScore((value) => value + 1);
+    setPicked(correct);
+    haptic(correct ? 'success' : 'light');
+  };
+
+  const next = () => {
+    setPicked(null);
+    setRound((value) => value + 1);
+    haptic('soft');
+  };
+
+  const replay = () => {
+    setRound(0);
+    setScore(0);
+    setPicked(null);
+  };
+
+  return (
+    <View style={[styles.widget, { borderColor: palette.border, backgroundColor: palette.surface }]}>
+      <Text style={styles.widgetTitle}>{widget.title}</Text>
+      {done ? (
+        <View style={[styles.widgetDone, { backgroundColor: palette.goldSoft }]}>
+          <Mascot size={30} mood={score === widget.items.length ? 'wow' : 'happy'} />
+          <Text style={[styles.widgetDoneText, { color: palette.amberInk }]}>
+            {widget.done(score, widget.items.length, locale)}
+          </Text>
+          <Pressable
+            onPress={replay}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.weekChoice, { borderColor: palette.gold }, pressed && styles.widgetItemPressed]}>
+            <Ionicons name="refresh" size={16} color={palette.amberInk} />
+            <Text style={[styles.widgetItemText, { color: palette.amberInk }]}>
+              {t('widget.basket.again')}
+            </Text>
+          </Pressable>
+        </View>
+      ) : (
+        <>
+          <View style={styles.widgetScaleRow}>
+            <Text style={[styles.widgetScaleText, { color: palette.muted }]}>
+              {round + 1} / {widget.items.length}
+            </Text>
+            <Text style={[styles.widgetScaleText, { color: palette.amberInk }]}>
+              {t('widget.basket.score', { score })}
+            </Text>
+          </View>
+          <View
+            style={[
+              styles.basketCard,
+              {
+                borderColor:
+                  picked === null ? palette.gold : picked ? palette.emerald : palette.danger,
+              },
+            ]}>
+            <Text style={styles.basketCardLabel}>{item.label}</Text>
+            <Text style={styles.basketCardPrice}>
+              {formatMoney(item.price, locale)}
+            </Text>
+          </View>
+          {picked === null ? (
+            <View style={styles.widgetBins}>
+              <Pressable
+                onPress={() => answer(true)}
+                accessibilityRole="button"
+                accessibilityLabel={widget.essentialLabel}
+                style={({ pressed }) => [
+                  styles.widgetBin,
+                  { borderColor: palette.gold },
+                  pressed && styles.widgetBinPressed,
+                ]}>
+                <Text style={[styles.widgetBinText, { color: palette.amberInk }]}>
+                  {widget.essentialLabel}
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => answer(false)}
+                accessibilityRole="button"
+                accessibilityLabel={widget.impulseLabel}
+                style={({ pressed }) => [
+                  styles.widgetBin,
+                  { borderColor: palette.gold },
+                  pressed && styles.widgetBinPressed,
+                ]}>
+                <Text style={[styles.widgetBinText, { color: palette.amberInk }]}>
+                  {widget.impulseLabel}
+                </Text>
+              </Pressable>
+            </View>
+          ) : (
+            <>
+              <View style={[styles.widgetDone, { backgroundColor: picked ? palette.emeraldSoft : palette.dangerSoft }]}>
+                <Mascot size={30} mood={picked ? 'wow' : 'think'} />
+                <Text
+                  style={[
+                    styles.widgetDoneText,
+                    { color: picked ? palette.emeraldDark : palette.danger },
+                  ]}>
+                  {widget.explain(item, locale)}
+                </Text>
+              </View>
+              <PrimaryButton title={t('widget.basket.next')} onPress={next} />
+            </>
+          )}
+        </>
+      )}
+    </View>
+  );
+}
+
+/** Симулятор «Бюджет недели»: решения кнопками, шкала цели заполняется в реальном времени. */
+function WeekBudgetWidget({
+  widget,
+  palette,
+  styles,
+  locale,
+}: {
+  widget: Extract<WidgetCopy, { kind: 'week-budget' }>;
+  palette: Palette;
+  styles: AppStyles;
+  t: TFunction;
+  locale: 'ru' | 'en';
+}) {
+  const [picked, setPicked] = useState<Record<string, boolean>>({});
+  const total = widget.choices.reduce(
+    (sum, choice) => sum + (picked[choice.id] ? choice.amount : 0),
+    widget.start,
+  );
+  const progress = Math.max(0, Math.min(1, total / widget.goal));
+  const touched = Object.values(picked).some(Boolean);
+
+  return (
+    <View style={[styles.widget, { borderColor: palette.border, backgroundColor: palette.surface }]}>
+      <Text style={styles.widgetTitle}>{widget.title}</Text>
+      <Text style={styles.widgetScene}>{widget.scene}</Text>
+      <View style={styles.widgetScaleRow}>
+        <Text style={[styles.widgetScaleText, { color: palette.muted }]}>{widget.scaleTitle}</Text>
+        <Text style={[styles.widgetValue, { color: palette.amberInk }]}>
+          {formatMoney(total, locale)}
+        </Text>
+      </View>
+      <View style={styles.widgetTrack}>
+        <View
+          style={[
+            styles.widgetFill,
+            { backgroundColor: palette.gold, width: `${progress * 100}%` },
+          ]}
+        />
+      </View>
+      <View style={styles.widgetStack}>
+        {widget.choices.map((choice) => {
+          const on = Boolean(picked[choice.id]);
+          return (
+            <Pressable
+              key={choice.id}
+              onPress={() => {
+                setPicked((prev) => ({ ...prev, [choice.id]: !prev[choice.id] }));
+                haptic('light');
+              }}
+              accessibilityRole="button"
+              accessibilityState={{ selected: on }}
+              style={({ pressed }) => [
+                styles.weekChoice,
+                { borderColor: on ? palette.gold : palette.border },
+                on && { backgroundColor: palette.goldSoft },
+                pressed && styles.widgetItemPressed,
+              ]}>
+              <Text style={[styles.widgetItemText, { color: palette.ink }]}>
+                {choice.label} {choice.amount >= 0 ? '+' : '−'}
+                {formatMoney(Math.abs(choice.amount), locale)}
+              </Text>
+              {on ? <Ionicons name="checkmark-circle" size={16} color={palette.amberInk} /> : null}
+            </Pressable>
+          );
+        })}
+      </View>
+      {touched ? (
+        <View style={[styles.widgetDone, { backgroundColor: palette.goldSoft }]}>
+          <Mascot size={30} mood={progress >= 1 ? 'wow' : 'happy'} />
+          <Text style={[styles.widgetDoneText, { color: palette.amberInk }]}>
+            {widget.verdict(total, locale)}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** Калькулятор-ползунок: дневная экономия × недели = итог в копилке. */
+function SavingsWidget({
+  widget,
+  palette,
+  styles,
+  locale,
+}: {
+  widget: Extract<WidgetCopy, { kind: 'savings' }>;
+  palette: Palette;
+  styles: AppStyles;
+  t: TFunction;
+  locale: 'ru' | 'en';
+}) {
+  const [dailyIndex, setDailyIndex] = useState(2);
+  const [weeksIndex, setWeeksIndex] = useState(3);
+  const daily = (dailyIndex + 1) * widget.dailyStep;
+  const weeks = weeksIndex + 1;
+  const total = daily * weeks * 7;
+
+  const ticksRow = (
+    count: number,
+    value: number,
+    setValue: (next: number) => void,
+  ) => (
+    <View style={styles.widgetTicksRow}>
+      {Array.from({ length: count }, (_, index) => (
+        <Pressable
+          key={index}
+          onPress={() => {
+            setValue(index);
+            haptic('light');
+          }}
+          accessibilityRole="adjustable"
+          accessibilityLabel={String(index + 1)}
+          style={[
+            styles.widgetTicksItem,
+            { backgroundColor: index <= value ? palette.gold : palette.border },
+          ]}
+        />
+      ))}
+    </View>
+  );
+
+  return (
+    <View style={[styles.widget, { borderColor: palette.border, backgroundColor: palette.surface }]}>
+      <Text style={styles.widgetTitle}>{widget.title}</Text>
+      <Text style={[styles.widgetValue, { color: palette.amberInk }]}>
+        {widget.verdict(total, daily, weeks, locale)}
+      </Text>
+      <Text style={[styles.widgetScaleText, { color: palette.muted }]}>
+        {widget.dailyLabel}: {formatMoney(daily, locale)}
+      </Text>
+      {ticksRow(widget.dailyTicks, dailyIndex, setDailyIndex)}
+      <Text style={[styles.widgetScaleText, { color: palette.muted }]}>
+        {widget.weeksLabel}: {weeks}
+      </Text>
+      {ticksRow(widget.weeksTicks, weeksIndex, setWeeksIndex)}
     </View>
   );
 }
@@ -1139,6 +1424,44 @@ const makeStyles = (palette: Palette) => {
       fontSize: 14,
       lineHeight: 20,
       color: palette.ink,
+    },
+    widgetTicksRow: {
+      flexDirection: 'row',
+      gap: 4,
+      height: 10,
+    },
+    widgetTicksItem: {
+      flex: 1,
+      borderRadius: 3,
+    },
+    basketCard: {
+      alignItems: 'center',
+      gap: 6,
+      padding: 16,
+      borderRadius: radius.md,
+      borderWidth: 1.5,
+      backgroundColor: palette.paper,
+    },
+    basketCardLabel: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: palette.ink,
+      textAlign: 'center',
+    },
+    basketCardPrice: {
+      fontSize: 22,
+      fontWeight: '800',
+      color: palette.amberInk,
+    },
+    weekChoice: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+      borderRadius: radius.sm,
+      borderWidth: 1.5,
+      backgroundColor: palette.paper,
     },
   });
 };

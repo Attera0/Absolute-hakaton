@@ -128,6 +128,11 @@ const ru: Dictionary = {
   'lesson.startQuiz': 'Пройти задание',
   'lesson.footnote': 'Урок объясняет привычку, а не продаёт продукт.',
 
+  // Виджеты уроков
+  'widget.basket.score': 'Очки: {score}',
+  'widget.basket.next': 'Следующая покупка',
+  'widget.basket.again': 'Пройти ещё раз',
+
   // Stories-формат прохождения урока
   'lesson.story.step': 'Шаг {index} из {total}',
   'lesson.story.headline.theory': 'Суть',
@@ -738,6 +743,11 @@ const en: Dictionary = {
   'lesson.retake': 'Retake',
   'lesson.startQuiz': 'Start the test',
   'lesson.footnote': 'A lesson explains a habit — it does not sell a product.',
+
+  // Lesson widgets
+  'widget.basket.score': 'Score: {score}',
+  'widget.basket.next': 'Next purchase',
+  'widget.basket.again': 'Play again',
 
   // Stories lesson flow
   'lesson.story.step': 'Step {index} of {total}',
