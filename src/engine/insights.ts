@@ -47,7 +47,7 @@ export function buildInsightContext(operations: Operation[]): InsightRuleContext
 }
 
 function toInsight(rule: InsightRule, ctx: InsightRuleContext, profileId: ProfileId, locale: Locale): Insight {
-  const profileBoost = rule.profiles?.includes(profileId) ? 3 : 0;
+  const profileBoost = rule.profiles?.includes(profileId) ? 6 : 0;
   return {
     id: rule.id,
     title: rule.title[locale],
@@ -60,30 +60,31 @@ function toInsight(rule: InsightRule, ctx: InsightRuleContext, profileId: Profil
 }
 
 /**
- * Отбирает 3–5 приоритетных карточек: сначала правила, которые сработали
- * по цифрам профиля, затем базовые карточки-навыки, если их меньше трёх.
+ * Отбирает до пяти карточек: сначала правила, которые сработали по цифрам
+ * профиля (с приоритетом карточек этого профиля), затем базовые
+ * карточки-навыки, если по цифрам набралось меньше трёх подсказок.
  */
 export function buildInsights(profile: Profile, operations: Operation[], locale: Locale = 'ru'): Insight[] {
   const ctx = buildInsightContext(operations);
-  const byId = new Map<string, Insight>();
   // Детские сценарии получают свои подсказки: те же цифры, но слова
   // копилки и карманных денег вместо подушек и зарплат. В их наборе уже
-  // есть базовая карточка, поэтому fallback-правила взрослым и остаются.
+  // есть базовая карточка, поэтому fallback-правила остаются только взрослым.
   const kids = profile.ageGroup === 'kids';
-  const rules = kids ? KIDS_INSIGHT_RULES : [...INSIGHT_RULES, ...FALLBACK_INSIGHT_RULES];
+  const rules = kids ? KIDS_INSIGHT_RULES : INSIGHT_RULES;
 
-  for (const rule of rules) {
-    if (byId.size >= 5) break;
-    if (!rule.when(ctx)) continue;
-    // Fallback-правила подставляются, только если не хватает трёх карточек.
-    const isFallback = FALLBACK_INSIGHT_RULES.includes(rule);
-    if (isFallback && byId.size >= 3) break;
-    if (!byId.has(rule.id)) byId.set(rule.id, toInsight(rule, ctx, profile.id, locale));
+  const matched = rules
+    .filter((rule) => rule.when(ctx))
+    .map((rule) => toInsight(rule, ctx, profile.id, locale));
+
+  // Fallback-карточки добавляются, только если набралось меньше трёх подсказок.
+  if (!kids) {
+    for (const rule of FALLBACK_INSIGHT_RULES) {
+      if (matched.length >= 3) break;
+      matched.push(toInsight(rule, ctx, profile.id, locale));
+    }
   }
 
-  return [...byId.values()]
-    .sort((a, b) => b.priority - a.priority)
-    .slice(0, 5);
+  return matched.sort((a, b) => b.priority - a.priority).slice(0, 5);
 }
 
 export function insightsForProfile(profile: Profile, locale: Locale = 'ru'): Insight[] {

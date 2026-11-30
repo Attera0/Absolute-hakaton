@@ -84,8 +84,7 @@ export const INSIGHT_RULES: InsightRule[] = [
       id: 'cafe-home-night',
       title: { ru: 'Один ужин дома вместо доставки на этой неделе', en: 'Cook one dinner at home instead of ordering this week' },
     },
-    priority: 13,
-    profiles: ['impulsive', 'student'],
+    priority: 16,
     when: (ctx) => ctx.impulseCountLast7 >= 3,
     summary: (ctx, locale) =>
       locale === 'ru'
@@ -145,11 +144,10 @@ export const INSIGHT_RULES: InsightRule[] = [
     lessonId: 'safety-pillow',
     action: {
       id: 'buffer-transfer',
-      title: { ru: 'Отложить 5% следующего учебного дохода в цель', en: 'Save 5% of the next training income toward the goal' },
+      title: { ru: 'Записать вчерашние траты — увидеть, куда уходит остаток', en: 'Write down yesterday’s spending — see where the rest goes' },
     },
     priority: 16,
-    profiles: ['student', 'impulsive'],
-    when: (ctx) => ctx.income > 0 && (ctx.expenseRatio >= 85 || ctx.surplus < ctx.income * 0.1),
+    when: (ctx) => ctx.income > 0 && (ctx.expenseRatio >= 65 || ctx.surplus < ctx.income * 0.2),
     summary: (ctx, locale) =>
       locale === 'ru'
         ? `Расходы ≈ ${ctx.expenseRatio}% дохода, свободными остаются ${formatMoney(Math.max(ctx.surplus, 0), locale)}. Подушка на месяц ещё не собрана.`
@@ -261,6 +259,111 @@ export const INSIGHT_RULES: InsightRule[] = [
     facts: (ctx, locale) => [
       { label: { ru: 'Переводы', en: 'Transfers' }, value: { ru: formatMoney(ctx.transferTotal, locale), en: formatMoney(ctx.transferTotal, locale) } },
       { label: { ru: 'Доля расходов', en: 'Share of expenses' }, value: { ru: `${share(ctx.transferTotal, ctx.expenses)}%`, en: `${share(ctx.transferTotal, ctx.expenses)}%` } },
+    ],
+  },
+  {
+    id: 'impulse-24h',
+    title: { ru: 'Правило 24 часов против «надо сейчас»', en: 'The 24-hour rule against “need it now”' },
+    lessonId: 'budget-503020',
+    action: {
+      id: 'impulse-cap-week',
+      title: { ru: 'Поставить лимит: 2 импульсивные покупки на неделю', en: 'Set a cap: 2 impulse buys per week' },
+    },
+    priority: 16,
+    profiles: ['impulsive'],
+    when: (ctx) => ctx.impulseCountLast7 >= 2 || ctx.shoppingWithin3DaysOfIncome >= 2000,
+    summary: (ctx, locale) =>
+      locale === 'ru'
+        ? `За 7 дней ${ctx.impulseCountLast7} ${plural(ctx.impulseCountLast7, { one: 'спонтанная покупка', few: 'спонтанные покупки', many: 'спонтанных покупок' }, { one: 'spontaneous buy', many: 'spontaneous buys' }, locale)} на ${formatMoney(ctx.impulseSumLast7, locale)}. «Хотелка» ждёт сутки в корзине: переспал — и половина желаний ушла сама.`
+        : `In 7 days: ${ctx.impulseCountLast7} ${plural(ctx.impulseCountLast7, { one: 'спонтанная покупка', few: 'спонтанные покупки', many: 'спонтанных покупок' }, { one: 'spontaneous buy', many: 'spontaneous buys' }, locale)} for ${formatMoney(ctx.impulseSumLast7, locale)}. A “want” waits 24 hours in the cart: sleep on it and half the wishes vanish on their own.`,
+    facts: (ctx, locale) => [
+      { label: { ru: 'Импульсов за 7 дней', en: 'Impulse buys in 7 days' }, value: { ru: String(ctx.impulseCountLast7), en: String(ctx.impulseCountLast7) } },
+      { label: { ru: 'Сумма импульсов', en: 'Impulse total' }, value: { ru: formatMoney(ctx.impulseSumLast7, locale), en: formatMoney(ctx.impulseSumLast7, locale) } },
+      { label: { ru: 'Если лимит 2/нед.', en: 'With a 2/week cap' }, value: { ru: formatMoney(Math.round(ctx.impulseSumLast7 * 0.3), locale), en: formatMoney(Math.round(ctx.impulseSumLast7 * 0.3), locale) } },
+    ],
+  },
+  {
+    id: 'student-income-split',
+    title: { ru: 'Стипендия и подработка приходят вразнобой', en: 'Scholarship and side gigs arrive out of step' },
+    lessonId: 'safety-pillow',
+    action: {
+      id: 'split-on-arrival',
+      title: { ru: 'Сразу разделить каждый доход: 70% жить, 20% цель, 10% запас', en: 'Split each income on arrival: 70% live, 20% goal, 10% reserve' },
+    },
+    priority: 16,
+    profiles: ['student'],
+    when: (ctx) => ctx.activeIncomeWeeks >= 2 && ctx.income > 0,
+    summary: (ctx, locale) =>
+      locale === 'ru'
+        ? `Доход приходит ${ctx.activeIncomeWeeks} ${plural(ctx.activeIncomeWeeks, { one: 'неделю', few: 'недели', many: 'недель' }, { one: 'week', many: 'weeks' }, locale)} из пяти — легко спутать «пришло» с «моё». Делите каждый приход сразу: 70% на жизнь, 20% в цель, 10% в подушку.`
+        : `Income arrives in ${ctx.activeIncomeWeeks} of 5 weeks — it is easy to mix up “arrived” with “mine”. Split every payout at once: 70% to live on, 20% to the goal, 10% to the pillow.`,
+    facts: (ctx, locale) => [
+      { label: { ru: 'Доход сценария', en: 'Scenario income' }, value: { ru: formatMoney(ctx.income, locale), en: formatMoney(ctx.income, locale) } },
+      { label: { ru: '20% в цель', en: '20% to the goal' }, value: { ru: formatMoney(Math.round(ctx.income * 0.2), locale), en: formatMoney(Math.round(ctx.income * 0.2), locale) } },
+      { label: { ru: '10% в подушку', en: '10% to the pillow' }, value: { ru: formatMoney(Math.round(ctx.income * 0.1), locale), en: formatMoney(Math.round(ctx.income * 0.1), locale) } },
+    ],
+  },
+  {
+    id: 'cash-gap-week',
+    title: { ru: 'Неделя до стипендии — зона риска', en: 'The week before the scholarship is the risky one' },
+    lessonId: 'safety-pillow',
+    action: {
+      id: 'cash-gap-fund',
+      title: { ru: 'В удачную неделю отложить 500 ₽ на «тонкую» неделю', en: 'Use a good week: set aside 500 ₽ for the thin week' },
+    },
+    priority: 14,
+    profiles: ['student'],
+    when: (ctx) => ctx.volatility >= 0.25 || ctx.smallOpsCount >= 6,
+    summary: (ctx, locale) =>
+      locale === 'ru'
+        ? `Мелких трат за период: ${ctx.smallOpsCount} на ${formatMoney(ctx.smallOpsSum, locale)} — к концу периода они и съедают остаток. Отложенные в удачную неделю 500 ₽ спасают последние дни до стипендии.`
+        : `Small charges this period: ${ctx.smallOpsCount} for ${formatMoney(ctx.smallOpsSum, locale)} — they eat the remainder by the end. 500 ₽ set aside in a good week rescues the last days before the scholarship.`,
+    facts: (ctx, locale) => [
+      { label: { ru: 'Мелких списаний', en: 'Small charges' }, value: { ru: String(ctx.smallOpsCount), en: String(ctx.smallOpsCount) } },
+      { label: { ru: 'Сумма мелочей', en: 'Small-buy total' }, value: { ru: formatMoney(ctx.smallOpsSum, locale), en: formatMoney(ctx.smallOpsSum, locale) } },
+      { label: { ru: 'Запас на тонкую неделю', en: 'Thin-week fund' }, value: { ru: '500 ₽', en: '500 ₽' } },
+    ],
+  },
+  {
+    id: 'round-up-goal',
+    title: { ru: 'Каждая покупка чуть-чуть приближает цель', en: 'Every purchase nudges the goal a little' },
+    lessonId: 'budget-503020',
+    action: {
+      id: 'round-up-week',
+      title: { ru: 'Округлять траты до сотни — разницу в цель', en: 'Round every spend up to 100 — the change goes to the goal' },
+    },
+    priority: 15,
+    profiles: ['student', 'impulsive'],
+    when: (ctx) => ctx.smallOpsCount >= 4,
+    summary: (ctx, locale) =>
+      locale === 'ru'
+        ? `Мелких покупок за период: ${ctx.smallOpsCount}. Если округлять каждую до сотни, разница за месяц складывается в заметный взнос в цель без новых ограничений.`
+        : `Small purchases this period: ${ctx.smallOpsCount}. Round each up to 100 and the change piles into a real goal top-up over a month — with no new limits.`,
+    facts: (ctx, locale) => [
+      { label: { ru: 'Мелких покупок', en: 'Small purchases' }, value: { ru: String(ctx.smallOpsCount), en: String(ctx.smallOpsCount) } },
+      { label: { ru: 'Мелочи стоят', en: 'Small buys cost' }, value: { ru: formatMoney(ctx.smallOpsSum, locale), en: formatMoney(ctx.smallOpsSum, locale) } },
+      { label: { ru: 'Округление в цель', en: 'Round-up to the goal' }, value: { ru: formatMoney(ctx.smallOpsCount * 50, locale), en: formatMoney(ctx.smallOpsCount * 50, locale) } },
+    ],
+  },
+  {
+    id: 'weekly-booster',
+    title: { ru: 'Взнос растёт от маленьких бонусов', en: 'The top-up grows with small boosters' },
+    lessonId: 'safety-pillow',
+    action: {
+      id: 'booster-promise',
+      title: { ru: 'Выбрать один недельный бустер и направить его в цель', en: 'Pick one weekly booster and route it to the goal' },
+    },
+    priority: 13,
+    profiles: ['student', 'impulsive'],
+    when: (ctx) => ctx.cafeLast7 >= 900 || ctx.smallOpsSum >= 1200,
+    summary: (ctx, locale) =>
+      locale === 'ru'
+        ? `За последнюю неделю кафе и мелочи взяли ${formatMoney(ctx.cafeLast7 + ctx.smallOpsSum, locale)}. Один «бустер» в неделю — без такси, без доставки или без перекусов — уже ускоряет цель на неделю-полторы.`
+        : `Café and small buys took ${formatMoney(ctx.cafeLast7 + ctx.smallOpsSum, locale)} last week. One weekly booster — no taxi, no delivery or no snacks — already speeds the goal up by a week and a half.`,
+    facts: (ctx, locale) => [
+      { label: { ru: 'Кафе за 7 дней', en: 'Cafés in 7 days' }, value: { ru: formatMoney(ctx.cafeLast7, locale), en: formatMoney(ctx.cafeLast7, locale) } },
+      { label: { ru: 'Мелочи за период', en: 'Small buys this period' }, value: { ru: formatMoney(ctx.smallOpsSum, locale), en: formatMoney(ctx.smallOpsSum, locale) } },
+      { label: { ru: 'Один бустер =', en: 'One booster =' }, value: { ru: formatMoney(Math.round((ctx.cafeLast7 + ctx.smallOpsSum) / 2), locale), en: formatMoney(Math.round((ctx.cafeLast7 + ctx.smallOpsSum) / 2), locale) } },
     ],
   },
 ];
