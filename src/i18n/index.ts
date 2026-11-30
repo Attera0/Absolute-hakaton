@@ -113,23 +113,6 @@ const ru: Dictionary = {
   'goalIf.customPlaceholder': 'Другая сумма, ₽',
   'goalIf.customHint': 'Введи любую сумму в день — дата и недели пересчитаются сразу.',
 
-  // Текст для «Семейного вишлиста» (системный Share)
-  'goalShare.shareHeadline': 'Привет! Я коплю на цель «{goal}» в приложении «Творецкий» —',
-  'goalShare.shareProgress':
-    'уже самостоятельно собрал {percent}% ({saved} из {target})! Осталось совсем немного: {remaining}.',
-  'goalShare.shareAsk':
-    'Если думаешь, что подарить мне на праздник — можешь поддержать мою копилку 🎯',
-  'goalShare.shareLink': 'Попробуй «Творецкий» сам: {url}',
-
-  // Карточка «поделиться прогрессом цели»
-  'goalShare.eyebrow': 'Семейный вишлист',
-  'goalShare.title': 'Поделиться прогрессом',
-  'goalShare.goalLabel': 'Моя цель',
-  'goalShare.unnamed': 'Моя цель',
-  'goalShare.button': 'Поделиться целью',
-  'goalShare.shared': 'Карточка отправлена',
-  'goalShare.note': '{amount} отложено своими силами. В приглашении нет реквизитов карты.',
-
   'learn.title': 'Учёба',
   'learn.subtitle':
     'Уроки из реальной жизни: первая зарплата, распродажи, поездки с друзьями. После каждого — мини-квиз с разбором.',
@@ -851,23 +834,6 @@ const en: Dictionary = {
   'goalIf.custom': 'Own amount',
   'goalIf.customPlaceholder': 'Other amount, ₽',
   'goalIf.customHint': 'Type any daily amount — the date and weeks update instantly.',
-
-  // Text for the family wishlist (system Share)
-  'goalShare.shareHeadline': 'Hi! I am saving for “{goal}” in the Tvorckiy app —',
-  'goalShare.shareProgress':
-    'and I have already saved {percent}% on my own ({saved} of {target})! Just a little left: {remaining}.',
-  'goalShare.shareAsk':
-    'If you are wondering what to give me for a holiday — you can top up my piggy bank 🎯',
-  'goalShare.shareLink': 'Try Tvorckiy yourself: {url}',
-
-  // Goal progress share card
-  'goalShare.eyebrow': 'Family wishlist',
-  'goalShare.title': 'Share your progress',
-  'goalShare.goalLabel': 'My goal',
-  'goalShare.unnamed': 'My goal',
-  'goalShare.button': 'Share the goal',
-  'goalShare.shared': 'Card sent',
-  'goalShare.note': '{amount} set aside on my own. The invite contains no card details.',
 
   'learn.title': 'Learn',
   'learn.subtitle': 'Lessons from real life: first salary, sales, weekend trips. Each one ends with a quiz.',
