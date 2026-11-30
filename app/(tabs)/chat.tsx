@@ -2,8 +2,10 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import * as Network from 'expo-network';
-import { useRef, useState, type ComponentRef, useMemo } from 'react';
+import { useRef, useState, type ComponentRef, useMemo, useEffect } from 'react';
 import {
+  Animated,
+  Easing,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -18,6 +20,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GhostButton, Mascot, Pill, TypingDots } from '@/components/ui';
+import { ExpoSpeechRecognitionModule } from 'expo-speech-recognition';
 import { cardShadow, type Palette, radius } from '@/constants/theme';
 import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 import { useT } from '@/src/providers/LocaleProvider';
@@ -67,11 +70,102 @@ export default function ChatScreen() {
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [attachment, setAttachment] = useState<Attachment | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [speechAvailable, setSpeechAvailable] = useState(false);
+  const pulseAnim = useRef(new Animated.Value(0));
+  // Pulse-индикатор записи: interpolate создаёт производное анимированное
+  // значение, не читая текущее значение ref.
+  // eslint-disable-next-line react-hooks/refs
+  const pulseOpacity = pulseAnim.current.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.6, 1],
+  });
   const chatIdRef = useRef(0);
   const chatId = () => {
     chatIdRef.current += 1;
     return `${chatIdRef.current}`;
   };
+
+  // Голосовой ввод: проверяем наличие нативного модуля ExpoSpeechRecognition
+  // тихо — без каких-либо подсказок. Если модуль недоступен, кнопка
+  // микрофона просто не рендерится.
+  useEffect(() => {
+    (async () => {
+      try {
+        // requireNativeModule всегда возвращает объект, даже когда нативный
+        // модуль отсутствует, поэтому проверяем реальный метод start.
+        if (typeof ExpoSpeechRecognitionModule.start === 'function') {
+          setSpeechAvailable(true);
+        }
+      } catch {
+        // Тихая недоступность — ни о чём не сообщаем пользователю.
+      }
+    })();
+  }, []);
+
+  const speechLang = useMemo(() => (locale === 'ru' ? 'ru-RU' : 'en-US'), [locale]);
+
+  const startRecording = async () => {
+    if (busy || recording) return;
+    try {
+      const granted = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+      if (!granted.granted) return;
+      setRecording(true);
+      const anim = pulseAnim.current;
+      anim.setValue(0);
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(anim, {
+            toValue: 1,
+            duration: 1200,
+            useNativeDriver: false,
+            easing: Easing.out(Easing.ease),
+          }),
+          Animated.timing(anim, {
+            toValue: 0,
+            duration: 1200,
+            useNativeDriver: false,
+            easing: Easing.out(Easing.ease),
+          }),
+        ])
+      ).start();
+      ExpoSpeechRecognitionModule.start({
+        lang: speechLang,
+        interimResults: true,
+        continuous: false,
+      });
+    } catch {
+      setRecording(false);
+    }
+  };
+
+  const stopRecording = () => {
+    try {
+      ExpoSpeechRecognitionModule.stop();
+    } catch {
+      // Игнорируем — запись уже могла завершиться.
+    }
+    setRecording(false);
+  };
+
+  const onSpeechResult = (result: {
+    isFinal: boolean;
+    results: { transcript: string }[];
+  }) => {
+    const transcript = result.results[0]?.transcript ?? '';
+    setDraft(transcript);
+    if (result.isFinal) {
+      setRecording(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!speechAvailable) return;
+    const sub = ExpoSpeechRecognitionModule.addListener('result', onSpeechResult);
+    return () => {
+      sub.remove();
+    };
+  }, [speechAvailable]);
 
   const pickImage = async (source: 'camera' | 'library') => {
     if (busy) return;
@@ -319,23 +413,50 @@ export default function ChatScreen() {
             placeholder={attachment ? t('chat.inputPhoto') : t('chat.input')}
             placeholderTextColor={palette.subtle}
             value={draft}
-            onChangeText={setDraft}
+            onChangeText={(text) => {
+              setDraft(text);
+              if (recording && text.trim().length > 0) stopRecording();
+            }}
             onSubmitEditing={() => send(draft)}
             returnKeyType="send"
             editable={!busy}
             maxLength={1000}
             multiline
           />
-          <Pressable
-            onPress={() => send(draft)}
-            disabled={!canSend}
-            style={({ pressed }) => [
-              styles.send,
-              !canSend && styles.sendDisabled,
-              pressed && { opacity: 0.8 },
-            ]}>
-            <Ionicons name="arrow-up" size={20} color={palette.onAccent} />
-          </Pressable>
+          {recording ? (
+            <Pressable onPress={stopRecording} style={({ pressed }) => [pressed && { opacity: 0.7 }]}>
+              <Animated.View
+                style={[
+                  styles.mic,
+                  styles.micActive,
+                  { opacity: pulseOpacity },
+                ]}>
+                <Ionicons name="mic" size={20} color={palette.onAccent} />
+              </Animated.View>
+            </Pressable>
+          ) : speechAvailable && draft.trim().length === 0 ? (
+            <Pressable
+              onPress={startRecording}
+              disabled={busy}
+              style={({ pressed }) => [
+                styles.mic,
+                pressed && { opacity: 0.7 },
+                busy && { opacity: 0.5 },
+              ]}>
+              <Ionicons name="mic-outline" size={20} color={palette.emeraldDark} />
+            </Pressable>
+          ) : (
+            <Pressable
+              onPress={() => send(draft)}
+              disabled={!canSend}
+              style={({ pressed }) => [
+                styles.send,
+                !canSend && styles.sendDisabled,
+                pressed && { opacity: 0.8 },
+              ]}>
+              <Ionicons name="arrow-up" size={20} color={palette.onAccent} />
+            </Pressable>
+          )}
         </View>
       </View>
     </KeyboardAvoidingView>
@@ -550,6 +671,16 @@ const makeStyles = (palette: Palette) => StyleSheet.create({
     borderRadius: 12,
     marginBottom: 4,
     backgroundColor: palette.line,
+  },
+  mic: {
+    width: 46,
+    height: 46,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  micActive: {
+    backgroundColor: palette.emerald,
   },
   send: {
     width: 46,

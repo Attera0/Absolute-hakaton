@@ -45,7 +45,8 @@
           "photosPermission": "Приложению нужен доступ к фото, чтобы вы могли отправить ценник на разбор.",
           "cameraPermission": "Приложению нужна камера, чтобы сфотографировать товар и цену."
         }
-      ]
+      ],
+      "expo-speech-recognition"
     ],
     "experiments": {
       "typedRoutes": true
