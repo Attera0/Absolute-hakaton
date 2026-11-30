@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Mascot, PrimaryButton, type AppIconName } from '@/components/ui';
 import { type Palette, radius, shadowFor } from '@/constants/theme';
 import { getLesson, lessonsFor } from '@/src/data/lessons';
-import type { LessonCopy } from '@/src/data/types';
+import type { LessonCopy, WidgetCopy } from '@/src/data/types';
 import { getQuizForLesson } from '@/src/data/quizzes';
 import {
   buildSteps,
@@ -240,6 +240,7 @@ function LessonStories({
               palette={palette}
               styles={styles}
               t={t}
+              locale={locale}
               picked={picked}
               answered={answeredOnSlide}
               onPick={pick}
@@ -317,6 +318,7 @@ function StepBody({
   palette,
   styles,
   t,
+  locale,
   picked,
   answered,
   onPick,
@@ -327,6 +329,7 @@ function StepBody({
   palette: Palette;
   styles: AppStyles;
   t: TFunction;
+  locale: 'ru' | 'en';
   picked: number | null;
   answered: boolean;
   onPick: (index: number) => void;
@@ -376,6 +379,16 @@ function StepBody({
           </Text>
         ))
       )}
+
+      {step.widget ? (
+        <LessonWidget
+          widget={step.widget}
+          palette={palette}
+          styles={styles}
+          t={t}
+          locale={locale}
+        />
+      ) : null}
 
       {question ? (
         <View style={styles.questionBlock}>
@@ -478,6 +491,259 @@ function StepBody({
         </View>
       ) : null}
     </ScrollView>
+  );
+}
+
+/**
+ * Мини-тренажёр внутри слайда «Разбор кейса»:
+ * - slider: шаговый ползунок — тап по делениям, формула пересчитывает накопление;
+ * - sort: разложи покупки по корзинам (тап по предмету → тап по корзине);
+ * - trader: выбор стратегии в кейсе — ползунок суммы против бюджета с мгновенным разбором.
+ */
+function LessonWidget({
+  widget,
+  palette,
+  styles,
+  t,
+  locale,
+}: {
+  widget: WidgetCopy;
+  palette: Palette;
+  styles: AppStyles;
+  t: TFunction;
+  locale: 'ru' | 'en';
+}) {
+  if (widget.kind === 'slider') {
+    return <SliderWidget widget={widget} palette={palette} styles={styles} t={t} locale={locale} />;
+  }
+  if (widget.kind === 'sort') {
+    return <SortWidget widget={widget} palette={palette} styles={styles} t={t} locale={locale} />;
+  }
+  return <TraderWidget widget={widget} palette={palette} styles={styles} t={t} locale={locale} />;
+}
+
+/** Шаговый ползунок: тап по делениям, значение идёт в формулу урока. */
+function SliderWidget({
+  widget,
+  palette,
+  styles,
+  locale,
+}: {
+  widget: Extract<WidgetCopy, { kind: 'slider' }>;
+  palette: Palette;
+  styles: AppStyles;
+  t: TFunction;
+  locale: 'ru' | 'en';
+}) {
+  const ticks = 8;
+  const [index, setIndex] = useState(1);
+  const value = (index + 1) * widget.step;
+  return (
+    <View style={[styles.widget, { borderColor: palette.border, backgroundColor: palette.surface }]}>
+      <Text style={styles.widgetTitle}>{widget.title}</Text>
+      <Text style={styles.widgetValue}>{widget.format(value, locale)}</Text>
+      <View style={styles.widgetTrack}>
+        <View
+          style={[
+            styles.widgetFill,
+            { backgroundColor: palette.indigo, width: `${((index + 1) / ticks) * 100}%` },
+          ]}
+        />
+        <View style={styles.widgetTicks}>
+          {Array.from({ length: ticks }, (_, i) => (
+            <Pressable
+              key={i}
+              onPress={() => {
+                setIndex(i);
+                haptic('light');
+              }}
+              accessibilityRole="adjustable"
+              accessibilityLabel={String(i + 1)}
+              style={styles.widgetTick}
+            />
+          ))}
+        </View>
+      </View>
+      <View style={styles.widgetScaleRow}>
+        <Text style={styles.widgetScaleText}>{widget.minLabel}</Text>
+        <Text style={styles.widgetScaleText}>{widget.maxLabel}</Text>
+      </View>
+      <Text style={styles.widgetHint}>{widget.hint(locale)}</Text>
+    </View>
+  );
+}
+
+/** Сортировка: тап по предмету, затем тап по корзине. Верно/неверно — сразу. */
+function SortWidget({
+  widget,
+  palette,
+  styles,
+  locale,
+}: {
+  widget: Extract<WidgetCopy, { kind: 'sort' }>;
+  palette: Palette;
+  styles: AppStyles;
+  t: TFunction;
+  locale: 'ru' | 'en';
+}) {
+  const [placed, setPlaced] = useState<Record<string, 'left' | 'right'>>({});
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [mistakes, setMistakes] = useState<string[]>([]);
+  const allPlaced = Object.keys(placed).length === widget.items.length;
+
+  const drop = (bin: 'left' | 'right') => {
+    if (!dragging || placed[dragging]) return;
+    const right = widget.answers[dragging] === bin;
+    if (right) {
+      setPlaced((prev) => ({ ...prev, [dragging]: bin }));
+      haptic('success');
+    } else {
+      setMistakes((prev) => (prev.includes(dragging) ? prev : [...prev, dragging]));
+      haptic('light');
+    }
+    setDragging(null);
+  };
+
+  return (
+    <View style={[styles.widget, { borderColor: palette.border, backgroundColor: palette.surface }]}>
+      <Text style={styles.widgetTitle}>{widget.title}</Text>
+      <View style={styles.widgetStack}>
+        {widget.items.map((item) => {
+          const bin = placed[item.id];
+          const failed = mistakes.includes(item.id);
+          const borderColor = bin
+            ? palette.emerald
+            : failed
+              ? palette.danger
+              : dragging === item.id
+                ? palette.indigo
+                : palette.border;
+          return (
+            <Pressable
+              key={item.id}
+              onPress={() => {
+                if (placed[item.id]) return;
+                setDragging(item.id === dragging ? null : item.id);
+                haptic('soft');
+              }}
+              disabled={Boolean(bin)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: dragging === item.id, disabled: Boolean(bin) }}
+              style={({ pressed }) => [
+                styles.widgetItem,
+                { borderColor },
+                bin && styles.widgetItemDone,
+                pressed && !bin && styles.widgetItemPressed,
+              ]}>
+              <Text style={[styles.widgetItemText, { color: bin ? palette.emeraldDark : palette.ink }]}>
+                {item.label}
+              </Text>
+              {bin ? (
+                <Ionicons
+                  name={bin === 'left' ? 'archive-outline' : 'flash-outline'}
+                  size={16}
+                  color={palette.emerald}
+                />
+                ) : null}
+            </Pressable>
+          );
+        })}
+      </View>
+      <View style={styles.widgetBins}>
+        {(['left', 'right'] as const).map((bin) => (
+          <Pressable
+            key={bin}
+            onPress={() => drop(bin)}
+            disabled={!dragging}
+            accessibilityRole="button"
+            accessibilityLabel={bin === 'left' ? widget.leftLabel : widget.rightLabel}
+            style={({ pressed }) => [
+              styles.widgetBin,
+              {
+                borderColor: dragging
+                  ? palette.indigo
+                  : palette.border,
+              },
+              pressed && dragging && styles.widgetBinPressed,
+            ]}>
+            <Text style={[styles.widgetBinText, { color: dragging ? palette.indigo : palette.muted }]}>
+              {bin === 'left' ? widget.leftLabel : widget.rightLabel}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+      {allPlaced ? (
+        <View style={[styles.widgetDone, { backgroundColor: palette.emeraldSoft }]}>
+          <Ionicons name="checkmark-circle" size={16} color={palette.emeraldDark} />
+          <Text style={[styles.widgetDoneText, { color: palette.emeraldDark }]}>
+            {widget.done(locale)}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** Выбор стратегии: ползунок суммы против бюджета кейса + мгновенный разбор. */
+function TraderWidget({
+  widget,
+  palette,
+  styles,
+  locale,
+}: {
+  widget: Extract<WidgetCopy, { kind: 'trader' }>;
+  palette: Palette;
+  styles: AppStyles;
+  t: TFunction;
+  locale: 'ru' | 'en';
+}) {
+  const ticks = 8;
+  const [index, setIndex] = useState(2);
+  const value = (index + 1) * widget.step;
+  const ok = value <= widget.budget;
+  return (
+    <View style={[styles.widget, { borderColor: palette.border, backgroundColor: palette.surface }]}>
+      <Text style={styles.widgetTitle}>{widget.title}</Text>
+      <Text style={styles.widgetScene}>{widget.scene}</Text>
+      <Text style={styles.widgetValue}>{widget.valueLabel(value, locale)}</Text>
+      <View style={styles.widgetTrack}>
+        <View
+          style={[
+            styles.widgetFill,
+            { backgroundColor: ok ? palette.emerald : palette.danger, width: `${((index + 1) / ticks) * 100}%` },
+          ]}
+        />
+        <View style={styles.widgetTicks}>
+          {Array.from({ length: ticks }, (_, i) => (
+            <Pressable
+              key={i}
+              onPress={() => {
+                setIndex(i);
+                haptic(ok === (i + 1) * widget.step <= widget.budget ? 'success' : 'light');
+              }}
+              accessibilityRole="adjustable"
+              accessibilityLabel={String(i + 1)}
+              style={styles.widgetTick}
+            />
+          ))}
+        </View>
+      </View>
+      <Text style={styles.widgetScaleText}>{widget.sliderLabel}</Text>
+      <View
+        style={[
+          styles.widgetDone,
+          { backgroundColor: ok ? palette.emeraldSoft : palette.goldSoft },
+        ]}>
+        <Mascot size={30} mood={ok ? 'wow' : 'think'} />
+        <Text
+          style={[
+            styles.widgetDoneText,
+            { color: ok ? palette.emeraldDark : palette.amberInk },
+          ]}>
+          {widget.verdict(ok, locale)}
+        </Text>
+      </View>
+    </View>
   );
 }
 
@@ -753,6 +1019,126 @@ const makeStyles = (palette: Palette) => {
       lineHeight: 15,
       textAlign: 'center',
       color: palette.muted,
+    },
+
+    /* Мини-тренажёры */
+    widget: {
+      marginTop: 4,
+      padding: 14,
+      borderRadius: radius.md,
+      borderWidth: 1.5,
+      gap: 10,
+    },
+    widgetTitle: {
+      fontSize: 14,
+      fontWeight: '800',
+      color: palette.ink,
+    },
+    widgetValue: {
+      fontSize: 16,
+      fontWeight: '800',
+      color: palette.indigo,
+    },
+    widgetTrack: {
+      height: 28,
+      borderRadius: 14,
+      backgroundColor: palette.paper,
+      borderWidth: 1,
+      borderColor: palette.line,
+      overflow: 'hidden',
+    },
+    widgetFill: {
+      height: '100%',
+      borderRadius: 14,
+    },
+    widgetTicks: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      flexDirection: 'row',
+      alignItems: 'stretch',
+    },
+    widgetTick: {
+      flex: 1,
+    },
+    widgetScaleRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+    },
+    widgetScaleText: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: palette.muted,
+    },
+    widgetHint: {
+      fontSize: 12.5,
+      lineHeight: 18,
+      color: palette.muted,
+    },
+    widgetStack: {
+      gap: 8,
+    },
+    widgetItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+      borderRadius: radius.sm,
+      borderWidth: 1.5,
+      backgroundColor: palette.paper,
+    },
+    widgetItemPressed: {
+      opacity: 0.7,
+    },
+    widgetItemText: {
+      flex: 1,
+      fontSize: 14,
+      lineHeight: 19,
+      fontWeight: '600',
+    },
+    widgetItemDone: {
+      opacity: 0.75,
+    },
+    widgetBins: {
+      flexDirection: 'row',
+      gap: 8,
+    },
+    widgetBin: {
+      flex: 1,
+      alignItems: 'center',
+      paddingVertical: 12,
+      borderRadius: radius.sm,
+      borderWidth: 1.5,
+      borderStyle: 'dashed',
+      backgroundColor: palette.paper,
+    },
+    widgetBinPressed: {
+      backgroundColor: palette.indigoSoft,
+    },
+    widgetBinText: {
+      fontSize: 13,
+      fontWeight: '800',
+    },
+    widgetDone: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      padding: 10,
+      borderRadius: radius.sm,
+    },
+    widgetDoneText: {
+      flex: 1,
+      fontSize: 13,
+      lineHeight: 18,
+      fontWeight: '600',
+    },
+    widgetScene: {
+      fontSize: 14,
+      lineHeight: 20,
+      color: palette.ink,
     },
   });
 };
