@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { CATEGORY_TEXT } from '@/src/data/categories';
 import { defaultProfileFor, getProfile, START_GOALS } from '@/src/data/profiles';
@@ -83,27 +85,10 @@ export type AppState = {
   hydrateProgress: () => Promise<void>;
 };
 
-export const useAppStore = create<AppState>((set, get) => ({
-  profileId: DEFAULT_PROFILE_ID,
-  goal: freshGoal(),
-  contributions: [],
-  doneActions: [],
-  doneQuizzes: [],
-  doneSteps: [],
-  chat: welcomeChat(),
-  insightTexts: {},
-  insights: insightsFor(DEFAULT_PROFILE_ID),
-  visuallyImpaired: false,
-
-  setVisuallyImpaired: (value) => set({ visuallyImpaired: value }),
-
-  /**
-   * Смена профиля сбрасывает цель, историю взносов и выполненные шаги,
-   * а подсказки пересчитываются сразу — без ожидания экрана.
-   */
-  setProfile: (id) => {
-    set({
-      profileId: id,
+export const useAppStore = create<AppState>()(
+  persist(
+    (set, get) => ({
+      profileId: DEFAULT_PROFILE_ID,
       goal: freshGoal(),
       contributions: [],
       doneActions: [],
@@ -111,159 +96,199 @@ export const useAppStore = create<AppState>((set, get) => ({
       doneSteps: [],
       chat: welcomeChat(),
       insightTexts: {},
-      insights: insightsFor(id),
-    });
-    saveProgress({ doneQuizzes: [], doneSteps: [], doneActions: [] });
-  },
+      insights: insightsFor(DEFAULT_PROFILE_ID),
+      visuallyImpaired: false,
 
-  setAgeGroup: (ageGroup) => {
-    const nextProfile = defaultProfileFor(ageGroup);
-    const previous = get().chat[0];
-    const locale = previous && previous.id === 'hello' && previous.locale === 'en' ? 'en' : 'ru';
-    set({
-      profileId: nextProfile.id,
-      goal: freshGoal(ageGroup),
-      contributions: [],
-      doneActions: [],
-      doneQuizzes: [],
-      doneSteps: [],
-      chat: welcomeChat(locale),
-      insightTexts: {},
-      insights: insightsFor(nextProfile.id),
-    });
-    saveProgress({ doneQuizzes: [], doneSteps: [], doneActions: [] });
-  },
+      setVisuallyImpaired: (value) => set({ visuallyImpaired: value }),
 
-  /**
-   * Синхронизация с настройками после перезагрузки: режим сохраняется,
-   * а стор начинается с подросткового сценария. Если режим не совпадает,
-   * а сценарий из чужой группы — тихо выбираем первый сценарий режима.
-   * Выбранный вручную сценарий своей группы не трогаем.
-   */
-  syncAgeGroup: (ageGroup) => {
-    const state = get();
-    if (getProfile(state.profileId).ageGroup === ageGroup) return;
-    const nextProfile = defaultProfileFor(ageGroup);
-    const locale = state.chat[0]?.locale === 'en' ? 'en' : 'ru';
-    set({
-      profileId: nextProfile.id,
-      goal: freshGoal(ageGroup),
-      contributions: [],
-      doneActions: [],
-      doneQuizzes: [],
-      doneSteps: [],
-      chat: welcomeChat(locale),
-      insightTexts: {},
-      insights: insightsFor(nextProfile.id),
-    });
-    void saveProgress({ doneQuizzes: [], doneSteps: [], doneActions: [] });
-  },
+      /**
+       * Смена профиля сбрасывает цель, историю взносов и выполненные шаги,
+       * а подсказки пересчитываются сразу — без ожидания экрана.
+       */
+      setProfile: (id) => {
+        set({
+          profileId: id,
+          goal: freshGoal(),
+          contributions: [],
+          doneActions: [],
+          doneQuizzes: [],
+          doneSteps: [],
+          chat: welcomeChat(),
+          insightTexts: {},
+          insights: insightsFor(id),
+        });
+        saveProgress({ doneQuizzes: [], doneSteps: [], doneActions: [] });
+      },
 
-  setGoal: (patch) => {
-    const state = get();
-    const next: GoalInput = { ...state.goal, ...patch };
-    const targetAmount = Number.isFinite(next.targetAmount)
-      ? Math.max(0, Math.round(next.targetAmount))
-      : state.goal.targetAmount;
-    const weeks = Number.isFinite(next.weeks)
-      ? Math.max(1, Math.round(next.weeks))
-      : state.goal.weeks;
-    const rawSaved = Number.isFinite(next.savedAmount)
-      ? next.savedAmount
-      : state.goal.savedAmount;
-    const savedAmount = Math.min(Math.max(0, Math.round(rawSaved)), targetAmount);
+      setAgeGroup: (ageGroup) => {
+        const nextProfile = defaultProfileFor(ageGroup);
+        const previous = get().chat[0];
+        const locale = previous && previous.id === 'hello' && previous.locale === 'en' ? 'en' : 'ru';
+        set({
+          profileId: nextProfile.id,
+          goal: freshGoal(ageGroup),
+          contributions: [],
+          doneActions: [],
+          doneQuizzes: [],
+          doneSteps: [],
+          chat: welcomeChat(locale),
+          insightTexts: {},
+          insights: insightsFor(nextProfile.id),
+        });
+        saveProgress({ doneQuizzes: [], doneSteps: [], doneActions: [] });
+      },
 
-    set({ goal: { ...next, targetAmount, weeks, savedAmount } });
-  },
+      /**
+       * Синхронизация с настройками после перезагрузки: режим сохраняется,
+       * а стор начинается с подросткового сценария. Если режим не совпадает,
+       * а сценарий из чужой группы — тихо выбираем первый сценарий режима.
+       * Выбранный вручную сценарий своей группы не трогаем.
+       */
+      syncAgeGroup: (ageGroup) => {
+        const state = get();
+        if (getProfile(state.profileId).ageGroup === ageGroup) return;
+        const nextProfile = defaultProfileFor(ageGroup);
+        const locale = state.chat[0]?.locale === 'en' ? 'en' : 'ru';
+        set({
+          profileId: nextProfile.id,
+          goal: freshGoal(ageGroup),
+          contributions: [],
+          doneActions: [],
+          doneQuizzes: [],
+          doneSteps: [],
+          chat: welcomeChat(locale),
+          insightTexts: {},
+          insights: insightsFor(nextProfile.id),
+        });
+        void saveProgress({ doneQuizzes: [], doneSteps: [], doneActions: [] });
+      },
 
-  addContribution: (amount) => {
-    const value = Math.max(0, Math.round(amount));
-    if (value === 0) return;
+      setGoal: (patch) => {
+        const state = get();
+        const next: GoalInput = { ...state.goal, ...patch };
+        const targetAmount = Number.isFinite(next.targetAmount)
+          ? Math.max(0, Math.round(next.targetAmount))
+          : state.goal.targetAmount;
+        const weeks = Number.isFinite(next.weeks)
+          ? Math.max(1, Math.round(next.weeks))
+          : state.goal.weeks;
+        const rawSaved = Number.isFinite(next.savedAmount)
+          ? next.savedAmount
+          : state.goal.savedAmount;
+        const savedAmount = Math.min(Math.max(0, Math.round(rawSaved)), targetAmount);
 
-    const state = get();
-    const savedAmount = Math.min(state.goal.targetAmount, state.goal.savedAmount + value);
-    const actual = savedAmount - state.goal.savedAmount;
-    if (actual <= 0) return;
+        set({ goal: { ...next, targetAmount, weeks, savedAmount } });
+      },
 
-    set({
-      goal: { ...state.goal, savedAmount },
-      contributions: [
-        ...state.contributions,
-        {
-          id: `contrib-${Date.now()}-${state.contributions.length}`,
-          amount: actual,
-          date: new Date().toISOString(),
-        },
-      ],
-    });
-  },
+      addContribution: (amount) => {
+        const value = Math.max(0, Math.round(amount));
+        if (value === 0) return;
 
-  resetGoalProgress: () =>
-    set({
-      goal: { ...get().goal, savedAmount: 0 },
-      contributions: [],
+        const state = get();
+        const savedAmount = Math.min(state.goal.targetAmount, state.goal.savedAmount + value);
+        const actual = savedAmount - state.goal.savedAmount;
+        if (actual <= 0) return;
+
+        set({
+          goal: { ...state.goal, savedAmount },
+          contributions: [
+            ...state.contributions,
+            {
+              id: `contrib-${Date.now()}-${state.contributions.length}`,
+              amount: actual,
+              date: new Date().toISOString(),
+            },
+          ],
+        });
+      },
+
+      resetGoalProgress: () =>
+        set({
+          goal: { ...get().goal, savedAmount: 0 },
+          contributions: [],
+        }),
+
+      toggleAction: (id) => {
+        const done = get().doneActions;
+        set({
+          doneActions: done.includes(id) ? done.filter((item) => item !== id) : [...done, id],
+        });
+      },
+
+      markQuiz: (quizId) => {
+        const done = get().doneQuizzes;
+        if (!done.includes(quizId)) {
+          const next = [...done, quizId];
+          set({ doneQuizzes: next });
+          saveProgress({ doneQuizzes: next, doneSteps: get().doneSteps, doneActions: get().doneActions });
+        }
+      },
+
+      completeStep: (stepId) => {
+        const done = get().doneSteps;
+        if (!done.includes(stepId)) {
+          const next = [...done, stepId];
+          set({ doneSteps: next });
+          saveProgress({ doneQuizzes: get().doneQuizzes, doneSteps: next, doneActions: get().doneActions });
+        }
+      },
+
+      pushChat: (message) => set({ chat: [...get().chat, message] }),
+
+      pushChatAsk: (message) => {
+        const before = selectChatHistory(get());
+        set({ chat: [...get().chat, message] });
+        return before;
+      },
+
+      clearChat: (locale?: Locale) => set({ chat: welcomeChat(locale) }),
+
+      refreshInsights: () => set({ insights: insightsFor(get().profileId) }),
+
+      hydrateProgress: async () => {
+        const progress = await loadProgress();
+        set({
+          doneQuizzes: progress.doneQuizzes,
+          doneSteps: progress.doneSteps,
+          doneActions: progress.doneActions,
+        });
+      },
+
+      hydrateInsightTexts: async (locale: Locale = 'ru') => {
+        const { profileId, insights } = get();
+        const profile = getProfile(profileId);
+        const entries = await Promise.all(
+          insights.map(
+            async (insight) => [insight.id, await wordInsight(profile, insight, locale)] as const
+          )
+        );
+
+        // Пока шёл запрос, пользователь мог сменить профиль — не перезаписываем.
+        if (get().profileId !== profileId) return;
+        set({ insightTexts: Object.fromEntries(entries) });
+      },
     }),
-
-  toggleAction: (id) => {
-    const done = get().doneActions;
-    set({
-      doneActions: done.includes(id) ? done.filter((item) => item !== id) : [...done, id],
-    });
-  },
-
-  markQuiz: (quizId) => {
-    const done = get().doneQuizzes;
-    if (!done.includes(quizId)) {
-      const next = [...done, quizId];
-      set({ doneQuizzes: next });
-      saveProgress({ doneQuizzes: next, doneSteps: get().doneSteps, doneActions: get().doneActions });
+    {
+      name: '@tvoretsky/app/v3',
+      storage: createJSONStorage(() => AsyncStorage),
+      version: 3,
+      migrate: (persistedState, version) => {
+        const state = persistedState as Partial<AppState> | null;
+        if (!state) return {} as AppState;
+        const migrated: Partial<AppState> = { ...state };
+        // Версия 1 → 2: добавляем зеркало режима для слабовидящих.
+        if ((version as number) < 2) {
+          migrated.visuallyImpaired = false;
+        }
+        // Версия 2 → 3: настройки безопасности ПИН-кода и новых полей.
+        if ((version as number) < 3) {
+          migrated.visuallyImpaired = migrated.visuallyImpaired ?? false;
+        }
+        return migrated as AppState;
+      },
     }
-  },
-
-  completeStep: (stepId) => {
-    const done = get().doneSteps;
-    if (!done.includes(stepId)) {
-      const next = [...done, stepId];
-      set({ doneSteps: next });
-      saveProgress({ doneQuizzes: get().doneQuizzes, doneSteps: next, doneActions: get().doneActions });
-    }
-  },
-
-  pushChat: (message) => set({ chat: [...get().chat, message] }),
-
-  pushChatAsk: (message) => {
-    const before = selectChatHistory(get());
-    set({ chat: [...get().chat, message] });
-    return before;
-  },
-
-  clearChat: (locale?: Locale) => set({ chat: welcomeChat(locale) }),
-
-  refreshInsights: () => set({ insights: insightsFor(get().profileId) }),
-
-  hydrateProgress: async () => {
-    const progress = await loadProgress();
-    set({
-      doneQuizzes: progress.doneQuizzes,
-      doneSteps: progress.doneSteps,
-      doneActions: progress.doneActions,
-    });
-  },
-
-  hydrateInsightTexts: async (locale: Locale = 'ru') => {
-    const { profileId, insights } = get();
-    const profile = getProfile(profileId);
-    const entries = await Promise.all(
-      insights.map(
-        async (insight) => [insight.id, await wordInsight(profile, insight, locale)] as const
-      )
-    );
-
-    // Пока шёл запрос, пользователь мог сменить профиль — не перезаписываем.
-    if (get().profileId !== profileId) return;
-    set({ insightTexts: Object.fromEntries(entries) });
-  },
-}));
+  )
+);
 
 /** Прогресс накопления от 0 до 1 для прогресс-бара. */
 export function selectGoalProgress(state: AppState): number {
@@ -322,13 +347,21 @@ export function selectChatHistory(
   state: AppState,
   locale: Locale = 'ru'
 ): { role: 'user' | 'assistant'; text: string }[] {
+  const MAX_ASSISTANT_LEN = 350;
   return state.chat
     .filter((message) => message.id !== 'hello' && message.text.trim().length > 0)
     .slice(-6)
-    .map((message) => ({
-      role: message.role,
-      text: message.imageUri
-        ? `${message.text} ${translate(locale, 'fallback.attachedPhoto')}`
-        : message.text,
-    }));
+    .map((message) => {
+      let text: string;
+      if (message.imageUri) {
+        text = `${message.text} ${translate(locale, 'fallback.attachedPhoto')}`;
+      } else {
+        text = message.text;
+      }
+      // Ограничиваем длину сообщений ассистента, чтобы не раздувать контекст.
+      if (message.role === 'assistant' && text.length > MAX_ASSISTANT_LEN) {
+        text = text.slice(0, MAX_ASSISTANT_LEN - 1).trim() + '…';
+      }
+      return { role: message.role, text };
+    });
 }

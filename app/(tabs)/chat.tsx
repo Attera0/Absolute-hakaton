@@ -195,11 +195,24 @@ export default function ChatScreen() {
       const asset = result.assets[0];
 
       // Compress before sending to the LLM: resize to 800 px wide, JPEG 0.35 quality (~40–80 KB).
-      const compressed = await ImageManipulator.manipulateAsync(
+      let compressed = await ImageManipulator.manipulateAsync(
         asset.uri,
         [{ resize: { width: 800 } }],
         { compress: 0.35, format: ImageManipulator.SaveFormat.JPEG, base64: true }
       );
+      if (!compressed.base64) return;
+
+      // Контроль веса: если Base64 > 250 KB — пересжимаем агрессивно (width 600, q=0.3).
+      // Это снимает метаданные EXIF и гарантирует попадание в лимиты API.
+      const approxKb = Math.round((compressed.base64.length * 3) / 4 / 1024);
+      if (approxKb > 250) {
+        const recompressed = await ImageManipulator.manipulateAsync(
+          asset.uri,
+          [{ resize: { width: 600 } }],
+          { compress: 0.3, format: ImageManipulator.SaveFormat.JPEG, base64: true }
+        );
+        if (recompressed.base64) compressed = recompressed;
+      }
       if (!compressed.base64) return;
 
       setAttachment({
