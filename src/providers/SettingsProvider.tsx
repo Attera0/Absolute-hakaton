@@ -28,6 +28,10 @@ export type Settings = {
   name: string;
   /** Дата рождения (ISO YYYY-MM-DD). null — ещё не спрашивали. */
   birthDate: string | null;
+  /** Временная метка блокировки ввода ПИН-кода (ms). null — нет блокировки. */
+  pinLockedUntil: number | null;
+  /** Количество подряд идущих неудачных попыток ввода ПИН-кода. */
+  pinFailCount: number;
   /** Вычисляется динамически из birthDate на текущую дату. */
   age: number | null;
   /** Режим приложения. Выводится из возраста при знакомстве; в настройках его больше не переключают. */
@@ -57,6 +61,8 @@ export const DEFAULT_SETTINGS: Settings = {
   visuallyImpaired: false,
   locale: 'ru',
   pinHash: null,
+  pinLockedUntil: null,
+  pinFailCount: 0,
   onboarded: false,
 };
 
@@ -94,6 +100,30 @@ export function verifyPin(pin: string, stored: string | null | undefined): boole
   return pinHashOf(pin, salt) === stored;
 }
 
+/** ПИН-код считается неверным — регистрируем неудачу, при 5 блокируем на 30 с. */
+export const PIN_FAIL_LIMIT = 5;
+export const PIN_LOCK_MS = 30 * 1000;
+
+export function recordPinFailure(settings: Settings): Settings {
+  const failCount = (settings.pinFailCount ?? 0) + 1;
+  const lockedUntil =
+    failCount >= PIN_FAIL_LIMIT ? Date.now() + PIN_LOCK_MS : null;
+  return { ...settings, pinFailCount: failCount, pinLockedUntil: lockedUntil };
+}
+
+/** Сброс счётчика неудач после успешного ввода. */
+export function resetPinFailures(settings: Settings): Settings {
+  return { ...settings, pinFailCount: 0, pinLockedUntil: null };
+}
+
+/** Время блокировки, остающееся до истечения (ms), или 0. */
+export function pinLockRemaining(settings: Settings): number {
+  const until = settings.pinLockedUntil ?? null;
+  if (!until) return 0;
+  const remaining = until - Date.now();
+  return remaining > 0 ? remaining : 0;
+}
+
 export function nextPinSalt(): string {
   const now = Date.now();
   return `${now}-${Math.floor(Math.random() * 1e9).toString(36)}`;
@@ -129,6 +159,11 @@ function sanitize(raw: unknown): Settings {
     visuallyImpaired: value.visuallyImpaired === true,
     locale: pick(value.locale, LOCALES, 'ru'),
     pinHash: typeof value.pinHash === 'string' && value.pinHash.includes(':') ? value.pinHash : null,
+    pinLockedUntil: typeof value.pinLockedUntil === 'number' ? value.pinLockedUntil : null,
+    pinFailCount:
+      typeof value.pinFailCount === 'number' && Number.isFinite(value.pinFailCount)
+        ? Math.max(0, Math.floor(value.pinFailCount))
+        : 0,
     onboarded: value.onboarded === true,
   };
 }

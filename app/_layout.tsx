@@ -1,14 +1,16 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Text } from 'react-native';
 import 'react-native-reanimated';
 
 import { paletteFor } from '@/constants/theme';
 import { SettingsProvider, useSettings } from '@/src/providers/SettingsProvider';
-import { AccessibilityScale } from '@/src/providers/ThemeProvider';
+import { AccessibilityScale, useTheme } from '@/src/providers/ThemeProvider';
 import { useT } from '@/src/providers/LocaleProvider';
 import { AuthGate } from '@/components/AuthGate';
+import { Screen, PrimaryButton } from '@/components/ui';
 import { useAppStore } from '@/src/store/useAppStore';
 
 export { ErrorBoundary } from 'expo-router';
@@ -24,9 +26,41 @@ export default function RootLayout() {
     <SettingsProvider>
       {/* Режим для слабовидящих: множитель текста обновляется до рендера screens. */}
       <AccessibilityScale />
-      <RootNavigation />
+      <AppErrorBoundary>
+        <RootNavigation />
+      </AppErrorBoundary>
     </SettingsProvider>
   );
+}
+
+/**
+ * Глобальный ErrorBoundary: при любой непредвиденной ошибке рендера показывает
+ * аккуратный экран в фирменном жёлто-графитовом стиле Т-Банка с жёлтой кнопкой
+ * «Перезапустить экран», вместо системного краша.
+ */
+export function AppErrorBoundary({ children }: { children: React.ReactNode }) {
+  const [error, setError] = useState<Error | null>(null);
+  const { t } = useT();
+  const { palette, large } = useTheme();
+
+  if (error) {
+    return (
+      <Screen contentContainerStyle={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 20, paddingHorizontal: 24 }}>
+        <Text style={{ color: palette.ink, fontSize: 20, fontWeight: '800', textAlign: 'center' }}>
+          {t('common.error')}
+        </Text>
+        <Text style={{ color: palette.muted, fontSize: large ? 16 : 14, textAlign: 'center' }}>
+          {error.message}
+        </Text>
+        <PrimaryButton
+          title={t('common.restart')}
+          onPress={() => setError(null)}
+        />
+      </Screen>
+    );
+  }
+
+  return children;
 }
 
 function RootNavigation() {

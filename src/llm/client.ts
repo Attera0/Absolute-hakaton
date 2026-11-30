@@ -6,6 +6,8 @@
  * и приложение уходит в «Локальный режим». Поэтому снимок окружения делаем
  * литерально (совместимо с нативом и вебом).
  */
+import { type AgeGroup, type Locale } from '@/src/types';
+
 const DEFAULT_BASE = 'https://ru.klinch.cloud/v1';
 const DEFAULT_MODEL = 'claude-haiku-5.5';
 const DEFAULT_FALLBACK_MODEL_1 = 'gpt-6-luna';
@@ -18,6 +20,44 @@ const MODEL_TIMEOUTS_VISION_MS = [45_000, 45_000, 30_000] as const;
 const MAX_RETRIES = 1;
 /** Пауза перед повтором после обрыва сети или ошибок 502/503/504. */
 const RETRY_DELAY_MS = 800;
+
+/**
+ * Локальный кэш текстовых ответов LLM.
+ * Ключ — нормализованный текст запроса + возрастной режим + язык.
+ * TTL — 24 часа. Повторные вопросы и нажатия на быстрые подсказки
+ * возвращают ответ мгновенно без лишнего расхода токенов.
+ */
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+type CacheEntry = { text: string; at: number };
+const responseCache = new Map<string, CacheEntry>();
+
+/**
+ * In-flight блокировка: защита от параллельных дублирующихся запросов,
+ * если пользователь дважды нажал «Отправить». Ключ — тот же, что у кэша.
+ */
+const inflight = new Map<string, Promise<string | null>>();
+
+function normalizeQuery(text: string): string {
+  return text.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function cacheKey(text: string, ageGroup: AgeGroup, locale: Locale): string {
+  return `${ageGroup}:${locale}:${normalizeQuery(text)}`;
+}
+
+function getCached(key: string): string | null {
+  const entry = responseCache.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.at > CACHE_TTL_MS) {
+    responseCache.delete(key);
+    return null;
+  }
+  return entry.text;
+}
+
+function setCached(key: string, text: string): void {
+  responseCache.set(key, { text, at: Date.now() });
+}
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -203,14 +243,35 @@ async function runCascade(
 export async function completeChat(
   system: string,
   user: string,
-  history: { role: 'user' | 'assistant'; text: string }[] = []
+  history: { role: 'user' | 'assistant'; text: string }[] = [],
+  extras?: { ageGroup?: AgeGroup; locale?: Locale }
 ): Promise<string | null> {
+  const ageGroup = extras?.ageGroup ?? 'teen';
+  const locale = extras?.locale ?? 'ru';
+  const key = cacheKey(user, ageGroup, locale);
+
+  // 1. Кэш: повторный вопрос возвращает ответ мгновенно.
+  const cached = getCached(key);
+  if (cached) return cached;
+
+  // 2. In-flight блокировка: дублирующийся запрос, который уже летит,
+  //    ждёт того же результата — не посылаем второй запрос к провайдеру.
+  const existing = inflight.get(key);
+  if (existing) return existing;
+
   const messages: ChatMessageInput[] = [
     { role: 'system', content: system },
     ...history.slice(-8).map((item) => ({ role: item.role, content: item.text })),
     { role: 'user', content: user },
   ];
-  return runCascade(() => messages, 0.85, false);
+
+  const promise = runCascade(() => messages, 0.85, false).then((text) => {
+    inflight.delete(key);
+    if (text) setCached(key, text);
+    return text;
+  });
+  inflight.set(key, promise);
+  return promise;
 }
 
 /** Чистим data URL: в запрос уходит только base64. */

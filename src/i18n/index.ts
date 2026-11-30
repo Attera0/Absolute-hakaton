@@ -12,6 +12,7 @@ const ru: Dictionary = {
   'common.cancel': 'Отмена',
   'common.save': 'Сохранить',
   'common.retry': 'Повторить',
+  'common.restart': 'Перезапустить экран',
   'common.close': 'Закрыть',
   'common.done': 'Готово',
   'common.next': 'Дальше',
@@ -492,6 +493,8 @@ const ru: Dictionary = {
   'auth.delete': 'Стереть',
   'auth.guest': 'Друг',
   'auth.next': 'Дальше',
+  'auth.pinLocked': 'Слишком много попыток. Попробуйте через {sec} сек.',
+  'auth.pinLockedShort': 'ПИН заблокирован на {sec} сек.',
   'keypad.delete': 'Стереть',
 
   'insight.impulse-week.title': 'Импульсивных трат больше трёх за неделю',
@@ -761,6 +764,7 @@ const en: Dictionary = {
   'common.cancel': 'Cancel',
   'common.save': 'Save',
   'common.retry': 'Retry',
+  'common.restart': 'Restart screen',
   'common.close': 'Close',
   'common.done': 'Done',
   'common.next': 'Next',
@@ -1237,6 +1241,8 @@ const en: Dictionary = {
   'auth.delete': 'Delete',
   'auth.guest': 'Friend',
   'auth.next': 'Next',
+  'auth.pinLocked': 'Too many attempts. Try again in {sec} sec.',
+  'auth.pinLockedShort': 'PIN locked for {sec} sec.',
   'keypad.delete': 'Delete',
 
   'insight.impulse-week.title': 'More than three impulse buys this week',

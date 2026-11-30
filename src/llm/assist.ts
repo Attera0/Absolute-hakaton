@@ -112,7 +112,8 @@ export async function answerQuestion(
     const text = await completeChat(
       systemPrompt(locale, ageGroup),
       chatUserPrompt(context, question),
-      extras.history
+      extras.history,
+      { ageGroup, locale }
     );
     if (text) {
       // Вопрос о самом Казначее не прогоняем через фильтр запретов: модель

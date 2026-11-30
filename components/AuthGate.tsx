@@ -1,9 +1,9 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, useEffect, type ReactNode } from 'react';
 import { StyleSheet, Image, Text, TextInput, View } from 'react-native';
 import { Screen, PrimaryButton, GhostButton } from '@/components/ui';
 import { UserAvatar } from '@/components/UserAvatar';
 import { PinEntry } from '@/components/PinEntry';
-import { pinHashOf, useSettings, verifyPin, nextPinSalt } from '@/src/providers/SettingsProvider';
+import { pinHashOf, useSettings, verifyPin, nextPinSalt, recordPinFailure, resetPinFailures, pinLockRemaining } from '@/src/providers/SettingsProvider';
 import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 import { useT } from '@/src/providers/LocaleProvider';
 import { useAppStore } from '@/src/store/useAppStore';
@@ -40,6 +40,26 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const [birthInput, setBirthInput] = useState('');
   const [firstPin, setFirstPin] = useState('');
   const [reset, setReset] = useState(false);
+
+  // Оставшаяся блокировка ввода ПИН-кода (ms). Источник истины — settings.
+  const pinLockedMs = pinLockRemaining(settings);
+
+  // Таймер обратного отсчёта блокировки ПИН-кода. Хук вызывается до любых
+  // ранних return, чтобы порядок хуков не менялся между рендерами.
+  const [lockSec, setLockSec] = useState(0);
+  useEffect(() => {
+    const tick = () => {
+      const remaining = pinLockRemaining(settings);
+      if (remaining > 0) {
+        setLockSec(Math.ceil(remaining / 1000));
+      } else {
+        setLockSec(0);
+      }
+    };
+    const id = setInterval(tick, 1000);
+    tick();
+    return () => clearInterval(id);
+  }, [settings, settings.pinLockedUntil]);
 
   if (!hydrated) return <View style={{ flex: 1, backgroundColor: palette.bg }} />;
   if (settings.onboarded && (unlocked || !settings.pinHash)) return children;
@@ -80,6 +100,30 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const showAge = current === 'age';
   const showLock = current === 'lock';
 
+  // При неудачном вводе ПИН-кода фиксируем неудачу и, при 5 подряд — блокируем на 30 с.
+  const handlePin = (pin: string): boolean => {
+    if (!onboarding) {
+      if (pinLockedMs > 0) return false;
+      const valid = verifyPin(pin, settings.pinHash);
+      if (valid) {
+        setUnlocked(true);
+        update(resetPinFailures(settings));
+        return true;
+      }
+      update(recordPinFailure(settings));
+      return false;
+    }
+    if (current === 'pin') {
+      setFirstPin(pin);
+      goNext();
+      return true;
+    }
+    if (pin !== firstPin) return false;
+    update({ pinHash: pinHashOf(pin, nextPinSalt()), onboarded: true });
+    setUnlocked(true);
+    return true;
+  };
+
   return (
     <Screen contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', gap: 20, paddingBottom: 36 }}>
       {showLock ? (
@@ -99,6 +143,18 @@ export function AuthGate({ children }: { children: ReactNode }) {
             <UserAvatar size={80} />
           </View>
           <Text style={[st.lockTitle, { color: palette.ink }]}>{title}</Text>
+          {lockSec > 0 && (
+            <Text
+              style={{
+                color: palette.danger,
+                textAlign: 'center',
+                fontWeight: '700',
+                fontSize: large ? 18 : 16,
+                marginTop: 8,
+              }}>
+              {t('auth.pinLockedShort', { sec: lockSec })}
+            </Text>
+          )}
         </>
       ) : (
         <>
@@ -173,14 +229,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
           <PrimaryButton title={t('common.continue')} disabled={!name.trim()} onPress={() => { update({ name: name.trim() }); goNext(); }} />
         </>
       ) : (
-        <PinEntry key={`${onboarding}-${current}`} onComplete={(pin) => {
-          if (!onboarding) { const valid = verifyPin(pin, settings.pinHash); setUnlocked(valid); return valid; }
-          if (current === 'pin') { setFirstPin(pin); goNext(); return true; }
-          if (pin !== firstPin) return false;
-          update({ pinHash: pinHashOf(pin, nextPinSalt()), onboarded: true });
-          setUnlocked(true);
-          return true;
-        }} />
+        <PinEntry key={`${onboarding}-${current}`} onComplete={handlePin} />
       )}
 
       {onboarding && ordered.indexOf(current) > 0 && <GhostButton title={t('common.back')} onPress={goBack} />}
