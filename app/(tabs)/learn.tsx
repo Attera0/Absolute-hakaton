@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
   AppHeader,
   Card,
+  Chip,
   GhostButton,
   Pill,
   ProgressBar,
@@ -31,6 +32,7 @@ export default function LearnScreen() {
   const profileId = useAppStore((s) => s.profileId);
   const doneQuizzes = useAppStore((s) => s.doneQuizzes);
   const doneSteps = useAppStore((s) => s.doneSteps);
+  const [filter, setFilter] = useState<'all' | 'mini' | 'trainer' | 'done'>('all');
 
   // У каждого режима свой курс: детские уроки не смешиваются с подростковыми,
   // и «Зачётов X из Y» считается только по урокам текущей группы.
@@ -41,6 +43,20 @@ export default function LearnScreen() {
 
   const passed = lessons.filter((lesson) => doneQuizzes.includes(lesson.quizId)).length;
   const progress = lessons.length === 0 ? 0 : passed / lessons.length;
+
+  // Уроки по выбранному фильтру формата.
+  const filtered = useMemo(() => {
+    switch (filter) {
+      case 'mini':
+        return lessons.filter((lesson) => (lesson.widgets?.length ?? 0) > 0);
+      case 'trainer':
+        return lessons.filter((lesson) => lesson.simulator);
+      case 'done':
+        return lessons.filter((lesson) => doneQuizzes.includes(lesson.quizId));
+      default:
+        return lessons;
+    }
+  }, [lessons, doneQuizzes, filter]);
 
   // Индекс защиты бюджета: пройденные симуляторы + сданные зачёты текущего курса.
   // Считается из уже сохранённого прогресса, без отдельного хранилища.
@@ -120,9 +136,33 @@ export default function LearnScreen() {
         <ProgressBar value={defense / 100} height={8} />
       </View>
 
+      {/* Фильтры по формату практики: все, мини-игры, тренажёры, пройденные. */}
+      <View style={styles.filterRow}>
+        <Chip
+          label={t('learn.filter.all')}
+          active={filter === 'all'}
+          onPress={() => setFilter('all')}
+        />
+        <Chip
+          label={t('learn.filter.games')}
+          active={filter === 'mini'}
+          onPress={() => setFilter('mini')}
+        />
+        <Chip
+          label={t('learn.filter.trainers')}
+          active={filter === 'trainer'}
+          onPress={() => setFilter('trainer')}
+        />
+        <Chip
+          label={t('learn.filter.done')}
+          active={filter === 'done'}
+          onPress={() => setFilter('done')}
+        />
+      </View>
+
       <SectionTitle title={t('learn.lessons')} hint={t('learn.lessonsHint')} />
 
-      {lessons.map((lesson, index) => {
+      {filtered.map((lesson, index) => {
         const quiz = getQuizForLesson(lesson.id, locale);
         const done = doneQuizzes.includes(lesson.quizId);
         const text = getLessonText(lesson.id, locale) ?? lesson;
@@ -310,6 +350,12 @@ const makeStyles = (palette: Palette) =>
       alignItems: 'center',
       flexWrap: 'wrap',
       gap: 8,
+    },
+    filterRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 6,
+      marginBottom: 2,
     },
     rankCard: {
       backgroundColor: palette.heroFrom,

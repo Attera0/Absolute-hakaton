@@ -134,6 +134,8 @@ function MythBlitz() {
 
   const finish = useCallback(() => {
     setPhase('done');
+    // Пройденный блиц — бейдж «Мастер блиц-дуэли» в финансовом паспорте.
+    useAppStore.getState().completeStep('trainer:blitz');
   }, []);
 
   const answer = (choice: 'truth' | 'myth') => {
@@ -353,6 +355,8 @@ function PriceBattle() {
     haptic('light');
     if (step + 1 >= total) {
       setStep(total); // финальный экран
+      // Пройденная «Битва ценников» — тоже мини-игра из паспорта.
+      useAppStore.getState().completeStep('trainer:price');
       return;
     }
     setStep((value) => value + 1);

@@ -6,6 +6,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Card, IconBadge, PrimaryButton, SectionTitle } from '@/components/ui';
 import { type Palette, radius } from '@/constants/theme';
 import { SCAM_CASES, SCAM_RULES, type ScamCase } from '@/src/data/scamCases';
+import { useAppStore } from '@/src/store/useAppStore';
 import { useT } from '@/src/providers/LocaleProvider';
 import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 
@@ -63,6 +64,8 @@ export function ScamTrainer() {
     haptic('light');
     if (step + 1 >= total) {
       setFinished(true);
+      // Прохождение всего блока — бейдж «Щит от уловок» в финансовом паспорте.
+      useAppStore.getState().completeStep('trainer:scam');
       return;
     }
     setStep((value) => value + 1);

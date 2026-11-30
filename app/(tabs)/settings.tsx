@@ -23,6 +23,7 @@ import { type Palette, radius, typeScale } from '@/constants/theme';
 import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 import { useT } from '@/src/providers/LocaleProvider';
 import { useAppStore } from '@/src/store/useAppStore';
+import { PassportCard } from '@/components/PassportCard';
 import type { ColorMode, ThemeId } from '@/src/types';
 
 const themes: ThemeId[] = ['light', 'dark', 'cyber', 'matcha', 'terminal'];
@@ -143,6 +144,8 @@ export default function SettingsScreen() {
   return (
     <Screen>
       <AppHeader title={t('settings.title')} subtitle={t('settings.subtitle')} />
+
+      <PassportCard />
 
       <Card>
         <SectionTitle title={t('settings.profileSection')} />
