@@ -87,6 +87,31 @@ const ru: Dictionary = {
   'goal.contribution': 'Взнос в цель',
   'goal.footnote': 'Сценарий: {profile}. Все суммы вымышленные, взносы только внутри приложения.',
 
+  // Симулятор «что если» на экране цели
+  'goalIf.title': 'Что если?',
+  'goalIf.hint': 'добавка в день',
+  'goalIf.plus': '+{amount} ₽ в день',
+  'goalIf.now': 'Сейчас',
+  'goalIf.withExtra': 'С добавкой',
+  'goalIf.perDayShort': 'в день',
+  'goalIf.savedLabel': 'Сэкономишь {value}',
+  'goalIf.savedNone': 'прибавь немного — срок сократится',
+  'goalIf.done': 'Цель уже собрана: экономить больше не нужно.',
+  'goalIf.zero': 'Сейчас план — это {amount} в день, цель закроется {date}.',
+  'goalIf.verdict':
+    'С добавкой {extra} в день выйдет {daily} в день — цель закроется {date}, и ты сэкономишь {saved}.',
+  'goalIf.noSaved': 'С добавкой {extra} в день выйдет {daily} в день — цель закроется {date}.',
+  'goalIf.faster': 'Это в {factor} раза быстрее.',
+
+  // Карточка «поделиться прогрессом цели»
+  'goalShare.eyebrow': 'Семейный вишлист',
+  'goalShare.title': 'Поделиться прогрессом',
+  'goalShare.goalLabel': 'Моя цель',
+  'goalShare.unnamed': 'Моя цель',
+  'goalShare.button': 'Поделиться целью',
+  'goalShare.shared': 'Карточка отправлена',
+  'goalShare.note': '{amount} отложено своими силами. В приглашении нет реквизитов карты.',
+
   'learn.title': 'Учёба',
   'learn.subtitle':
     'Уроки из реальной жизни: первая зарплата, распродажи, поездки с друзьями. После каждого — мини-квиз с разбором.',
@@ -703,6 +728,31 @@ const en: Dictionary = {
   'goal.historyHint': '{count} entries',
   'goal.contribution': 'Goal top-up',
   'goal.footnote': 'Scenario: {profile}. All amounts are fictional; top-ups happen inside the app only.',
+
+  // "What if" simulator on the goal screen
+  'goalIf.title': 'What if?',
+  'goalIf.hint': 'extra per day',
+  'goalIf.plus': '+{amount} ₽ a day',
+  'goalIf.now': 'Now',
+  'goalIf.withExtra': 'With extra',
+  'goalIf.perDayShort': 'a day',
+  'goalIf.savedLabel': 'You save {value}',
+  'goalIf.savedNone': 'add a bit and the date moves up',
+  'goalIf.done': 'The goal is already reached — no need to save more.',
+  'goalIf.zero': 'Right now the plan is {amount} a day, and the goal closes {date}.',
+  'goalIf.verdict':
+    'With an extra {extra} a day you will put {daily} a day aside — the goal closes {date}, and you save {saved}.',
+  'goalIf.noSaved': 'With an extra {extra} a day you will put {daily} a day aside — the goal closes {date}.',
+  'goalIf.faster': 'That is {factor}× faster.',
+
+  // Goal progress share card
+  'goalShare.eyebrow': 'Family wishlist',
+  'goalShare.title': 'Share your progress',
+  'goalShare.goalLabel': 'My goal',
+  'goalShare.unnamed': 'My goal',
+  'goalShare.button': 'Share the goal',
+  'goalShare.shared': 'Card sent',
+  'goalShare.note': '{amount} set aside on my own. The invite contains no card details.',
 
   'learn.title': 'Learn',
   'learn.subtitle': 'Lessons from real life: first salary, sales, weekend trips. Each one ends with a quiz.',

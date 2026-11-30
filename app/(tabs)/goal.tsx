@@ -14,6 +14,8 @@ import {
   Screen,
   SectionTitle,
 } from '@/components/ui';
+import { GoalIfSimulator } from '@/components/GoalIfSimulator';
+import { GoalShareCard } from '@/components/GoalShareCard';
 import { type Palette, radius } from '@/constants/theme';
 import { useTheme } from '@/src/providers/ThemeProvider';
 import { getProfile } from '@/src/data/profiles';
@@ -194,6 +196,17 @@ export default function GoalScreen() {
           <GhostButton title={t('goal.reset')} onPress={resetGoalProgress} tone="danger" />
         ) : null}
       </Card>
+
+      {/* Симулятор «что если»: добавка в день → новая дата и экономия срока. */}
+      <GoalIfSimulator remaining={plan.remaining} weeklyAmount={plan.weeklyAmount} />
+
+      {/* Семейный вишлист: итоговая карточка и Share API. */}
+      <GoalShareCard
+        title={goal.title}
+        savedAmount={goal.savedAmount}
+        targetAmount={goal.targetAmount}
+        remaining={plan.remaining}
+      />
 
       {/* Параметры: свёрнуты, раскрываются кнопкой «Изменить». */}
       <View style={styles.paramsBlock}>
