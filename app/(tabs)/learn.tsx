@@ -21,6 +21,7 @@ import { getQuizForLesson } from '@/src/data/quizzes';
 import { useAppStore } from '@/src/store/useAppStore';
 import { useT } from '@/src/providers/LocaleProvider';
 import { ScamTrainer } from '@/components/ScamTrainer';
+import { QuickGames } from '@/components/QuickGames';
 
 export default function LearnScreen() {
   const { palette } = useTheme();
@@ -189,6 +190,9 @@ export default function LearnScreen() {
           icon="book-outline"
         />
       </Card>
+
+      {/* Быстрые мини-игры: блиц «Правда или миф» и «Битва ценников». */}
+      <QuickGames />
 
       {/* Тренажёр «Анти-мошенник»: кейсы для подростков и взрослых. */}
       {kids ? null : <ScamTrainer />}

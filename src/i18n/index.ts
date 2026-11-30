@@ -173,6 +173,51 @@ const ru: Dictionary = {
   'scam.donePerfect': 'Все кейсы закрыты безопасно. Эти пять правил — короткое напоминание перед любым переводом.',
   'scam.doneMixed': 'Там, где всплыл красный флаг, лучше просто остановиться. Пять правил ниже — короткая памятка перед любым переводом.',
 
+  // Блиц «Правда или миф» с Казначеем
+  'blitz.title': 'Блиц-дуэль с Казначеем',
+  'blitz.subtitle': 'Правда или миф · 30 секунд',
+  'blitz.intro':
+    'Казначей подготовил утверждения о деньгах. Отвечай «Правда» или «Миф» — он засчитывает только быстрые правильные ответы.',
+  'blitz.factTime': '{seconds} секунд · {count} утверждений · разбор сразу после ответа',
+  'blitz.start': 'Начать дуэль',
+  'blitz.timerLeft': 'Осталось: {seconds} с',
+  'blitz.step': '{index} из {total}',
+  'blitz.truth': 'Правда',
+  'blitz.myth': 'Миф',
+  'blitz.hint': 'Отвечай на скорость — разбор появится сразу после выбора.',
+  'blitz.right': 'Верно!',
+  'blitz.wrong': 'Мимо.',
+  'blitz.score': 'Счёт: {score} из {total}',
+  'blitz.time': 'Время раунда: {seconds} с',
+  'blitz.verdictPerfect':
+    'Казначей разводит руками: все ответы точные, ни секунды на сомнения. Так держать — мифы о деньгах больше не проходят.',
+  'blitz.verdictGood':
+    'Казначей доволен: счёт в твою пользу. Пара утверждений зацепила — их разбор стоит перечитать перед следующей дуэлью.',
+  'blitz.verdictStudy':
+    'Казначей улыбается: эта дуэль за тобой. Загляни в уроки про скидки, подписки и кэшбэк — и приходи отбирать реванш.',
+  'blitz.again': 'Ещё раунд',
+
+  // «Битва ценников»
+  'price.title': 'Битва ценников',
+  'price.subtitle': 'Где выгоднее? · 5 раундов',
+  'price.step': 'Раунд {index} из {total}',
+  'price.question': 'Где выгоднее? Нажми на вариант — и увидишь расчёт.',
+  'price.revealUnit': 'Цена за единицу — после выбора',
+  'price.better': 'Выгоднее',
+  'price.hint': 'Сравни не цену пачки, а цену за литр, килограмм или месяц.',
+  'price.saved':
+    'Точно! Этот вариант дешевле за единицу: экономишь {save} ₽ против дорогого.',
+  'price.lost': 'Дороже: этот вариант съедает {save} ₽ против выгодного.',
+  'price.next': 'Следующий раунд',
+  'price.finish': 'Итоги битвы',
+  'price.score': 'Побед: {score} из {total}',
+  'price.doneHint': 'Цена за единицу всегда честнее цены пачки',
+  'price.verdictPerfect':
+    'Все пять раундов за тобой: ты видишь выгоду сквозь упаковку. Крупный размер — не всегда дешевле, но ты это уже знаешь.',
+  'price.verdictMixed':
+    'Победа по очкам. Если раунд был спорным — считай цену за литр, килограмм или месяц: она расставляет всё по местам.',
+  'price.again': 'Сыграть ещё раз',
+
   'lesson.notFound': 'Урок не найден.',
   'lesson.toList': 'К списку уроков',
   'lesson.title': 'Урок',
@@ -848,6 +893,51 @@ const en: Dictionary = {
   'scam.again': 'Play again',
   'scam.donePerfect': 'Every case closed safely. These five rules are a short reminder before any transfer.',
   'scam.doneMixed': 'Where a red flag showed up, the right move is to stop. The five rules below are a short memo before any transfer.',
+
+  // Myth blitz with the Treasurer
+  'blitz.title': 'Treasurer blitz duel',
+  'blitz.subtitle': 'True or myth · 30 seconds',
+  'blitz.intro':
+    'The Treasurer lined up statements about money. Answer “True” or “Myth” — he only counts fast correct answers.',
+  'blitz.factTime': '{seconds} seconds · {count} statements · instant breakdown after each answer',
+  'blitz.start': 'Start the duel',
+  'blitz.timerLeft': 'Left: {seconds} s',
+  'blitz.step': '{index} of {total}',
+  'blitz.truth': 'True',
+  'blitz.myth': 'Myth',
+  'blitz.hint': 'Answer fast — the breakdown appears right after your choice.',
+  'blitz.right': 'Correct!',
+  'blitz.wrong': 'Missed.',
+  'blitz.score': 'Score: {score} of {total}',
+  'blitz.time': 'Round time: {seconds} s',
+  'blitz.verdictPerfect':
+    'The Treasurer throws up his hands: every answer spot-on, not a second of doubt. Keep it up — money myths no longer work on you.',
+  'blitz.verdictGood':
+    'The Treasurer is pleased: the score is in your favour. A couple of statements caught you — reread their breakdowns before the next duel.',
+  'blitz.verdictStudy':
+    'The Treasurer smiles: this duel is his. Look into the lessons on discounts, subscriptions and cashback — then come for a rematch.',
+  'blitz.again': 'Another round',
+
+  // Price battle
+  'price.title': 'Price tag battle',
+  'price.subtitle': 'Which is cheaper? · 5 rounds',
+  'price.step': 'Round {index} of {total}',
+  'price.question': 'Which is the better deal? Tap an option to see the math.',
+  'price.revealUnit': 'Price per unit — after your pick',
+  'price.better': 'Better deal',
+  'price.hint': 'Compare the price per litre, kilo or month, not the pack price.',
+  'price.saved':
+    'Spot on! This one is cheaper per unit: you save {save} ₽ versus the pricier option.',
+  'price.lost': 'Pricier: this option eats {save} ₽ compared with the better one.',
+  'price.next': 'Next round',
+  'price.finish': 'Battle results',
+  'price.score': 'Wins: {score} of {total}',
+  'price.doneHint': 'Unit price is always fairer than the pack price',
+  'price.verdictPerfect':
+    'All five rounds are yours: you see value through the packaging. Bigger is not always cheaper — and you already know it.',
+  'price.verdictMixed':
+    'A win on points. If a round felt close, compute the price per litre, kilo or month — it puts everything in place.',
+  'price.again': 'Play again',
 
   'lesson.notFound': 'Lesson not found.',
   'lesson.toList': 'Back to lessons',
