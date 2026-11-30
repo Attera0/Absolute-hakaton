@@ -9,7 +9,7 @@ import { Mascot, PrimaryButton, type AppIconName } from '@/components/ui';
 import { type Palette, radius, shadowFor } from '@/constants/theme';
 import { getLesson, lessonsFor } from '@/src/data/lessons';
 import { formatMoney } from '@/src/lib/format';
-import type { LessonCopy, WidgetCopy } from '@/src/data/types';
+import type { LessonCopy, SimulatorCopy, WidgetCopy } from '@/src/data/types';
 import { getQuizForLesson } from '@/src/data/quizzes';
 import {
   buildSteps,
@@ -392,6 +392,16 @@ function StepBody({
         />
       ))}
 
+      {step.simulator ? (
+        <SimulatorWidget
+          simulator={step.simulator}
+          palette={palette}
+          styles={styles}
+          t={t}
+          locale={locale}
+        />
+      ) : null}
+
       {question ? (
         <View style={styles.questionBlock}>
           <Text style={styles.questionPrompt}>{question.prompt}</Text>
@@ -493,6 +503,196 @@ function StepBody({
         </View>
       ) : null}
     </ScrollView>
+  );
+}
+
+/**
+ * Мини-симулятор урока: ситуация с бюджетом, 3 решения с рублёвым итогом,
+ * мгновенный разбор и вердикт в конце. Одно решение на вопрос, итог виден сразу.
+ */
+function SimulatorWidget({
+  simulator,
+  palette,
+  styles,
+  t,
+  locale,
+}: {
+  simulator: SimulatorCopy;
+  palette: Palette;
+  styles: AppStyles;
+  t: TFunction;
+  locale: 'ru' | 'en';
+}) {
+  const [stepIndex, setStepIndex] = useState(0);
+  const [answers, setAnswers] = useState<number[]>([]);
+  const total = simulator.decisions.length;
+  const done = stepIndex >= total;
+
+  const money = useMemo(
+    () =>
+      simulator.decisions.reduce((sum, decision, i) => {
+        const choice = decision.choices[answers[i] ?? -1];
+        return sum + (choice ? choice.money : 0);
+      }, 0),
+    [simulator, answers],
+  );
+  const defense = useMemo(
+    () =>
+      simulator.decisions.reduce((sum, decision, i) => {
+        const choice = decision.choices[answers[i] ?? -1];
+        return sum + (choice ? choice.defense : 0);
+      }, 0),
+    [simulator, answers],
+  );
+
+  const pick = (choiceIndex: number) => {
+    if (answers[stepIndex] !== undefined) return;
+    setAnswers((prev) => {
+      const next = [...prev];
+      next[stepIndex] = choiceIndex;
+      return next;
+    });
+    haptic('light');
+  };
+  const next = () => {
+    setStepIndex((i) => Math.min(i + 1, total));
+    haptic('soft');
+  };
+  const restart = () => {
+    setAnswers([]);
+    setStepIndex(0);
+    haptic('soft');
+  };
+
+  const decision = simulator.decisions[stepIndex];
+  const picked = done ? undefined : answers[stepIndex];
+  // «Лишнего» потрачено: максимум переплаты по плохим решениям против лучших альтернатив.
+  const extra = useMemo(
+    () =>
+      simulator.decisions.reduce((worst, decision, i) => {
+        const pickedIndex = answers[i];
+        if (pickedIndex === undefined) return worst;
+        const base = Math.max(...decision.choices.map((choice) => choice.money));
+        const choice = decision.choices[pickedIndex];
+        return Math.max(worst, choice.money < base ? base - choice.money : 0);
+      }, 0),
+    [simulator, answers],
+  );
+
+  return (
+    <View style={[styles.widget, { borderColor: palette.border, backgroundColor: palette.surface }]}>
+      <Text style={styles.widgetTitle}>{simulator.title}</Text>
+      <Text style={styles.widgetScene}>{simulator.scene}</Text>
+
+      {done ? (
+        <>
+          <View style={styles.simResultRow}>
+            <View style={[styles.simResultCell, { backgroundColor: palette.paper }]}>
+              <Text style={[styles.simResultLabel, { color: palette.muted }]}>
+                {simulator.moneyLabel}
+              </Text>
+              <Text style={[styles.simResultValue, { color: palette.indigo }]}>
+                {formatMoney(money, locale)}
+              </Text>
+            </View>
+            <View style={[styles.simResultCell, { backgroundColor: palette.paper }]}>
+              <Text style={[styles.simResultLabel, { color: palette.muted }]}>
+                {simulator.defenseLabel}
+              </Text>
+              <Text
+                style={[
+                  styles.simResultValue,
+                  { color: defense >= 0 ? palette.emeraldDark : palette.danger },
+                ]}>
+                {defense > 0 ? '+' : ''}
+                {String(defense)}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.simVerdictCard}>
+            <View style={styles.noteHead}>
+              <Mascot size={38} mood={extra === 0 ? 'wow' : 'think'} />
+              <Text style={[styles.noteTitle, { color: extra === 0 ? palette.emeraldDark : palette.amberInk }]}>
+                {extra === 0 ? t('sim.perfect') : t('sim.overpaid')}
+              </Text>
+            </View>
+            <Text style={styles.simVerdict}>{simulator.verdict(money, extra, locale)}</Text>
+          </View>
+          <PrimaryButton
+            title={t('sim.restart')}
+            icon="refresh"
+            onPress={restart}
+            style={styles.simNext}
+          />
+        </>
+      ) : (
+        <>
+          <Text style={[styles.simStep, { color: palette.muted }]}>
+            {t('sim.decision', { index: stepIndex + 1, total })}
+          </Text>
+          <Text style={styles.simQuestion}>{decision.question}</Text>
+          <View style={styles.widgetStack}>
+            {decision.choices.map((choice, choiceIndex) => {
+              const revealed = picked !== undefined;
+              const isPicked = picked === choiceIndex;
+              const background = !revealed
+                ? palette.paper
+                : isPicked
+                  ? choice.defense >= 0
+                    ? palette.emeraldSoft
+                    : palette.dangerSoft
+                  : palette.surface;
+              const borderColor = !revealed
+                ? palette.border
+                : isPicked
+                  ? choice.defense >= 0
+                    ? palette.emerald
+                    : palette.danger
+                  : palette.line;
+              return (
+                <Pressable
+                  key={choice.id}
+                  onPress={() => pick(choiceIndex)}
+                  disabled={revealed}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isPicked, disabled: revealed }}
+                  style={({ pressed }) => [
+                    styles.simChoice,
+                    { backgroundColor: background, borderColor },
+                    pressed && !revealed && styles.widgetItemPressed,
+                  ]}>
+                  <View style={styles.simChoiceTop}>
+                    <Text style={[styles.simChoiceLabel, { color: palette.ink }]}>
+                      {choice.label}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.simChoiceResult,
+                        { color: choice.defense >= 0 ? palette.emeraldDark : palette.danger },
+                      ]}>
+                      {choice.result}
+                    </Text>
+                  </View>
+                  {revealed && isPicked ? (
+                    <Text style={[styles.simChoiceNote, { color: palette.muted }]}>
+                      {choice.note}
+                    </Text>
+                  ) : null}
+                </Pressable>
+              );
+            })}
+          </View>
+          {picked !== undefined ? (
+            <PrimaryButton
+              title={stepIndex + 1 === total ? t('lesson.story.finish') : t('lesson.story.next')}
+              icon="arrow-forward"
+              onPress={next}
+              style={styles.simNext}
+            />
+          ) : null}
+        </>
+      )}
+    </View>
   );
 }
 
@@ -1462,6 +1662,82 @@ const makeStyles = (palette: Palette) => {
       borderRadius: radius.sm,
       borderWidth: 1.5,
       backgroundColor: palette.paper,
+    },
+    simStep: {
+      fontSize: 11,
+      fontWeight: '800',
+      letterSpacing: 1.2,
+      textTransform: 'uppercase',
+    },
+    simQuestion: {
+      fontSize: 15,
+      lineHeight: 20,
+      fontWeight: '700',
+      color: palette.ink,
+    },
+    simChoice: {
+      borderRadius: radius.sm,
+      borderWidth: 1.5,
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+      gap: 6,
+    },
+    simChoiceTop: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 10,
+    },
+    simChoiceLabel: {
+      flex: 1,
+      fontSize: 13.5,
+      lineHeight: 18,
+      fontWeight: '600',
+    },
+    simChoiceResult: {
+      fontSize: 12.5,
+      fontWeight: '800',
+    },
+    simChoiceNote: {
+      fontSize: 12.5,
+      lineHeight: 17,
+    },
+    simNext: {
+      marginTop: 2,
+    },
+    simResultRow: {
+      flexDirection: 'row',
+      gap: 8,
+    },
+    simResultCell: {
+      flex: 1,
+      borderRadius: radius.sm,
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+      gap: 2,
+    },
+    simResultLabel: {
+      fontSize: 11,
+      fontWeight: '700',
+    },
+    simResultValue: {
+      fontSize: 18,
+      fontWeight: '800',
+      letterSpacing: -0.3,
+    },
+    simVerdictCard: {
+      borderRadius: radius.sm,
+      borderWidth: 1.5,
+      borderColor: palette.line,
+      backgroundColor: palette.paper,
+      padding: 12,
+      gap: 8,
+    },
+    simVerdict: {
+      fontSize: 13.5,
+      lineHeight: 19,
+      fontWeight: '600',
+      color: palette.ink,
     },
   });
 };

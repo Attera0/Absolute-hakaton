@@ -1,4 +1,4 @@
-import type { LessonCopy, QuizCopy, WidgetCopy } from '@/src/data/types';
+import type { LessonCopy, QuizCopy, SimulatorCopy, WidgetCopy } from '@/src/data/types';
 
 export type RoadStepKind = 'theory' | 'case' | 'test' | 'final';
 
@@ -11,6 +11,8 @@ export type RoadStep = {
   paragraphs: string[];
   /** Интерактивные мини-тренажёры на слайде (ползунок, сортировка, выбор). */
   widgets?: WidgetCopy[];
+  /** Мини-симулятор «ситуация — 2–3 решения с рублёвым итогом». */
+  simulator?: SimulatorCopy;
   /** Вопрос для проверки (берём из квиза). */
   question?: {
     prompt: string;
@@ -50,8 +52,9 @@ export function buildSteps(lesson: LessonCopy, quiz?: QuizCopy): RoadStep[] {
   const steps: RoadStep[] = KIND_ORDER.map((kind, i) => {
     const meta = KIND_META[kind];
     const paragraphs = bodyChunks[i] ?? [];
-    // Все виджеты урока: показываем на слайде «Разбор кейса» (index 1).
+    // Все виджеты и симулятор урока: показываем на слайде «Разбор кейса» (index 1).
     const widgets = i === 1 ? lesson.widgets ?? [] : [];
+    const simulator = i === 1 ? lesson.simulator : undefined;
 
     if (kind === 'final') {
       return {
@@ -71,6 +74,7 @@ export function buildSteps(lesson: LessonCopy, quiz?: QuizCopy): RoadStep[] {
       icon: meta.icon,
       paragraphs,
       widgets,
+      simulator,
       question: questions[i]
         ? {
             prompt: questions[i].prompt,

@@ -15,6 +15,7 @@ import {
 import { type Palette } from '@/constants/theme';
 import { useTheme } from '@/src/providers/ThemeProvider';
 import { getLessonText, lessonsFor } from '@/src/data/lessons';
+import { stepId } from '@/src/data/steps';
 import { getProfile } from '@/src/data/profiles';
 import { getQuizForLesson } from '@/src/data/quizzes';
 import { useAppStore } from '@/src/store/useAppStore';
@@ -28,6 +29,7 @@ export default function LearnScreen() {
   const router = useRouter();
   const profileId = useAppStore((s) => s.profileId);
   const doneQuizzes = useAppStore((s) => s.doneQuizzes);
+  const doneSteps = useAppStore((s) => s.doneSteps);
 
   // У каждого режима свой курс: детские уроки не смешиваются с подростковыми,
   // и «Зачётов X из Y» считается только по урокам текущей группы.
@@ -38,6 +40,20 @@ export default function LearnScreen() {
 
   const passed = lessons.filter((lesson) => doneQuizzes.includes(lesson.quizId)).length;
   const progress = lessons.length === 0 ? 0 : passed / lessons.length;
+
+  // Индекс защиты бюджета: пройденные симуляторы + сданные зачёты текущего курса.
+  // Считается из уже сохранённого прогресса, без отдельного хранилища.
+  const defense = useMemo(() => {
+    let sum = 0;
+    for (const lesson of lessons) {
+      const caseDone = doneSteps.includes(stepId(lesson.id, 1));
+      const quizDone = doneQuizzes.includes(lesson.quizId);
+      if (caseDone || quizDone) sum += lesson.simulator ? 15 : 10;
+      if (quizDone) sum += 10;
+    }
+    return Math.min(100, sum);
+  }, [lessons, doneSteps, doneQuizzes]);
+  const rankIndex = defense >= 100 ? 3 : defense >= 70 ? 2 : defense >= 40 ? 1 : 0;
 
   return (
     <Screen>
@@ -85,6 +101,24 @@ export default function LearnScreen() {
         </View>
       </View>
 
+      <View style={styles.rankCard}>
+        <View style={styles.rankTop}>
+          <View style={styles.rankIcon}>
+            <Ionicons name="shield-checkmark-outline" size={20} color={palette.onAccent} />
+          </View>
+          <View style={styles.rankText}>
+            <Text style={styles.rankLabel}>{t('learn.rankLabel')}</Text>
+            <Text style={styles.rankValue}>{t(`learn.rank${rankIndex}`)}</Text>
+          </View>
+          <Text style={styles.rankPercent}>{defense}%</Text>
+        </View>
+        <View style={styles.rankProgressLabel}>
+          <Text style={styles.rankHint}>{t('learn.defenseLabel')}</Text>
+          <Text style={styles.rankHint}>{t('learn.defenseHint')}</Text>
+        </View>
+        <ProgressBar value={defense / 100} height={8} />
+      </View>
+
       <SectionTitle title={t('learn.lessons')} hint={t('learn.lessonsHint')} />
 
       {lessons.map((lesson, index) => {
@@ -128,6 +162,16 @@ export default function LearnScreen() {
                 <View style={styles.spacer} />
                 <Ionicons name="chevron-forward" size={18} color={palette.subtle} />
               </View>
+
+              {text.reward ? (
+                <View style={styles.rewardRow}>
+                  <Ionicons name="gift-outline" size={14} color={palette.amberInk} />
+                  <Text style={styles.rewardText}>
+                    <Text style={styles.rewardLabel}>{t('learn.rewardLabel')}: </Text>
+                    {text.reward.replace(/^Награда: /, '').replace(/^Reward: /, '')}
+                  </Text>
+                </View>
+              ) : null}
             </Card>
           </Pressable>
         );
@@ -262,6 +306,73 @@ const makeStyles = (palette: Palette) =>
       alignItems: 'center',
       flexWrap: 'wrap',
       gap: 8,
+    },
+    rankCard: {
+      backgroundColor: palette.heroFrom,
+      borderRadius: 20,
+      padding: 16,
+      gap: 10,
+    },
+    rankTop: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+    },
+    rankIcon: {
+      width: 38,
+      height: 38,
+      borderRadius: 12,
+      backgroundColor: palette.emerald,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    rankText: {
+      flex: 1,
+      gap: 1,
+    },
+    rankLabel: {
+      fontSize: 11,
+      fontWeight: '600',
+      color: palette.heroInkSoft,
+    },
+    rankValue: {
+      fontSize: 16,
+      lineHeight: 21,
+      fontWeight: '800',
+      color: palette.heroInk,
+    },
+    rankPercent: {
+      fontSize: 20,
+      fontWeight: '800',
+      color: palette.emerald,
+      letterSpacing: -0.3,
+    },
+    rankProgressLabel: {
+      gap: 2,
+    },
+    rankHint: {
+      fontSize: 11,
+      lineHeight: 15,
+      color: palette.heroInkSoft,
+    },
+    rewardRow: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: 8,
+      backgroundColor: palette.goldSoft,
+      borderRadius: 12,
+      paddingHorizontal: 10,
+      paddingVertical: 8,
+    },
+    rewardText: {
+      flex: 1,
+      fontSize: 12,
+      lineHeight: 17,
+      fontWeight: '600',
+      color: palette.amberInk,
+    },
+    rewardLabel: {
+      fontWeight: '800',
     },
     spacer: {
       flex: 1,

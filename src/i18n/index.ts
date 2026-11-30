@@ -144,6 +144,22 @@ const ru: Dictionary = {
   'learn.rulesText':
     'Здесь не подбирают акции, кредиты и карты. Только прокачка навыка считать, выбирать срок и не путать запас с долгом — на близких жизненных ситуациях.',
   'learn.openFirst': 'Открыть первый урок',
+  'learn.rankLabel': 'Твой ранг',
+  'learn.rank0': 'Стажёр',
+  'learn.rank1': 'Практик',
+  'learn.rank2': 'Рациональный стратег',
+  'learn.rank3': 'Мастер бюджета',
+  'learn.defenseLabel': 'Индекс защиты бюджета',
+  'learn.defenseHint': 'Растёт с каждым пройденным симулятором и зачётом',
+  'learn.rewardLabel': 'За прохождение',
+
+  // Симулятор внутри урока
+  'sim.decision': 'Решение {index} из {total}',
+  'sim.money': 'Рублёвый итог',
+  'sim.defense': 'Защита бюджета',
+  'sim.restart': 'Пройти заново',
+  'sim.perfect': 'Без лишних трат',
+  'sim.overpaid': 'Есть переплата',
 
   // Тренажёр «Анти-мошенник»
   'scam.title': 'Анти-мошенник',
@@ -804,6 +820,22 @@ const en: Dictionary = {
   'learn.rulesText':
     'No stocks, loans or cards are picked here. Just practice: count, pick a term and do not confuse savings with debt — using everyday situations you know.',
   'learn.openFirst': 'Open the first lesson',
+  'learn.rankLabel': 'Your rank',
+  'learn.rank0': 'Trainee',
+  'learn.rank1': 'Practitioner',
+  'learn.rank2': 'Rational strategist',
+  'learn.rank3': 'Budget master',
+  'learn.defenseLabel': 'Budget defense index',
+  'learn.defenseHint': 'Grows with every simulator and test you finish',
+  'learn.rewardLabel': 'For finishing',
+
+  // Simulator inside the lesson
+  'sim.decision': 'Decision {index} of {total}',
+  'sim.money': 'Money result',
+  'sim.defense': 'Budget defense',
+  'sim.restart': 'Play again',
+  'sim.perfect': 'No extra spending',
+  'sim.overpaid': 'You overpaid',
 
   // Anti-scam trainer
   'scam.title': 'Anti-scam trainer',
