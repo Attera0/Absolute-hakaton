@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Card, Mascot, PrimaryButton, SectionTitle } from '@/components/ui';
@@ -18,6 +18,26 @@ import { getProfile } from '@/src/data/profiles';
 import { useAppStore } from '@/src/store/useAppStore';
 import { useT } from '@/src/providers/LocaleProvider';
 import { useTheme } from '@/src/providers/ThemeProvider';
+
+/** Перемешивает копию массива (Фишер—Йетс), не трогая исходный банк. */
+function shuffle<T>(items: readonly T[]): T[] {
+  const copy = items.slice();
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+/**
+ * Собирает набор на раунд: случайные вопросы из банка, но чтобы сколько
+ * можно, не совпадали с прошлой попыткой — повторные дуэли остаются свежими.
+ */
+function pickRoundQuestions(bank: MythQuestion[], avoid: string[]): MythQuestion[] {
+  const fresh = shuffle(bank.filter((q) => !avoid.includes(q.id)));
+  const rest = shuffle(bank.filter((q) => avoid.includes(q.id)));
+  return [...fresh, ...rest].slice(0, MYTH_ROUND_SIZE);
+}
 
 function haptic(kind: 'light' | 'soft' | 'success' | 'danger') {
   if (Platform.OS === 'web') return;
@@ -59,10 +79,32 @@ function MythBlitz() {
   // Возрастной режим приходит из профиля: у детей — бытовые утверждения,
   // у старших — карты, кэшбэк и подписки.
   const ageGroup = useAppStore((s) => getProfile(s.profileId).ageGroup);
-  const questions = useMemo<MythQuestion[]>(
-    () => MYTH_QUESTIONS[ageGroup].slice(0, MYTH_ROUND_SIZE),
-    [ageGroup],
-  );
+  // Текущий набор: вместе с вопросами помним, для какой группы он собран.
+  const [round, setRound] = useState(() => ({
+    group: ageGroup,
+    questions: pickRoundQuestions(MYTH_QUESTIONS[ageGroup], []),
+  }));
+  // Сменился профиль — начинаем заново с чистым стартовым экраном
+  // (корректировка состояния во время рендера, без эффекта).
+  if (round.group !== ageGroup) {
+    setRound({ group: ageGroup, questions: pickRoundQuestions(MYTH_QUESTIONS[ageGroup], []) });
+    setPhase('idle');
+    setStep(0);
+    setPicked(null);
+    setScore(0);
+    setLeft(MYTH_ROUND_SECONDS);
+  }
+  const questions = round.questions;
+  // id вопросов прошлой попытки: при перезапуске предпочитаем не повторять их.
+  const lastIds = useRef<string[]>([]);
+
+  const swapQuestions = useCallback(() => {
+    setRound({
+      group: ageGroup,
+      questions: pickRoundQuestions(MYTH_QUESTIONS[ageGroup], lastIds.current),
+    });
+  }, [ageGroup]);
+
   useEffect(() => {
     if (phase !== 'run') return;
     const timer = setInterval(() => {
@@ -80,6 +122,8 @@ function MythBlitz() {
 
   const start = () => {
     haptic('soft');
+    lastIds.current = questions.map((q) => q.id);
+    swapQuestions();
     startedAt.current = Date.now();
     setStep(0);
     setPicked(null);

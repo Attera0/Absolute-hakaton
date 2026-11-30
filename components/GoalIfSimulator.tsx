@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useMemo, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Card, SectionTitle } from '@/components/ui';
 import { type Palette, radius } from '@/constants/theme';
@@ -9,6 +9,9 @@ import { buildGoalIf, ifPresets } from '@/src/engine/goalIf';
 import { formatDate, formatMoney } from '@/src/lib/format';
 import { useT } from '@/src/providers/LocaleProvider';
 import { useTheme } from '@/src/providers/ThemeProvider';
+
+/** Потолок своей суммы в день: защита от случайных длинных чисел. */
+const MAX_CUSTOM_EXTRA = 100_000;
 
 function haptic() {
   if (Platform.OS === 'web') return;
@@ -34,17 +37,29 @@ export function GoalIfSimulator({
   const { t, locale } = useT();
   const styles = makeStyles(palette);
   const [extra, setExtra] = useState(0);
+  // Своя сумма: текст поля отдельно от числа, чтобы можно было стереть всё.
+  const [customText, setCustomText] = useState('');
   const now = useMemo(() => new Date(), []);
   const plan = useMemo(
     () => buildGoalIf(remaining, weeklyAmount, extra, now, locale),
     [remaining, weeklyAmount, extra, now, locale]
   );
   const presets = ifPresets(locale);
+  const customValue = Number.parseInt(customText.replace(/\D/g, ''), 10) || 0;
 
   const select = (value: number) => {
     haptic();
     // Повторное нажатие снимает выбор — вернуться к текущему темпу.
     setExtra((prev) => (prev === value ? 0 : value));
+    setCustomText('');
+  };
+
+  const applyCustom = (raw: string) => {
+    // Оставляем только цифры: допускаем «1 000» и «1,000» — читаем как рубли.
+    const digits = raw.replace(/\D/g, '').slice(0, 6);
+    setCustomText(digits);
+    const value = Math.min(MAX_CUSTOM_EXTRA, Number.parseInt(digits, 10) || 0);
+    setExtra(value);
   };
 
   return (
@@ -54,7 +69,7 @@ export function GoalIfSimulator({
       <Card accent="gold" style={styles.card}>
         <View style={styles.presets}>
           {presets.map((preset) => {
-            const active = extra === preset.value;
+            const active = extra === preset.value && extra > 0;
             return (
               <Pressable
                 key={preset.value}
@@ -78,6 +93,45 @@ export function GoalIfSimulator({
             );
           })}
         </View>
+
+        <View
+          style={[
+            styles.customRow,
+            {
+              borderColor: customValue > 0 ? palette.emerald : palette.line,
+              backgroundColor: customValue > 0 ? palette.emeraldSoft : palette.paper,
+            },
+          ]}>
+          <Ionicons
+            name="create-outline"
+            size={16}
+            color={customValue > 0 ? palette.emeraldDark : palette.muted}
+          />
+          <Text style={[styles.customLabel, { color: customValue > 0 ? palette.emeraldDark : palette.muted }]}>
+            {t('goalIf.custom')}
+          </Text>
+          <TextInput
+            value={customText}
+            onChangeText={applyCustom}
+            keyboardType="number-pad"
+            inputMode="numeric"
+            placeholder={t('goalIf.customPlaceholder')}
+            placeholderTextColor={palette.subtle}
+            maxLength={6}
+            accessibilityLabel={t('goalIf.customPlaceholder')}
+            style={[styles.customInput, { color: palette.ink }]}
+          />
+          {customText.length > 0 ? (
+            <Pressable
+              onPress={() => applyCustom('')}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t('goalIf.custom')}>
+              <Ionicons name="close-circle" size={18} color={palette.subtle} />
+            </Pressable>
+          ) : null}
+        </View>
+        <Text style={styles.customHint}>{t('goalIf.customHint')}</Text>
 
         <View style={styles.compare}>
           <View style={styles.row}>
@@ -165,6 +219,32 @@ const makeStyles = (palette: Palette) =>
     },
     pressed: {
       opacity: 0.72,
+    },
+    customRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      minHeight: 48,
+      borderRadius: 14,
+      borderWidth: 1.5,
+      paddingHorizontal: 12,
+    },
+    customLabel: {
+      fontSize: 13,
+      fontWeight: '700',
+    },
+    customInput: {
+      flex: 1,
+      fontSize: 15,
+      fontWeight: '800',
+      textAlign: 'right',
+      paddingVertical: 0,
+    },
+    customHint: {
+      fontSize: 11,
+      lineHeight: 15,
+      fontWeight: '500',
+      color: palette.subtle,
     },
     compare: {
       gap: 8,

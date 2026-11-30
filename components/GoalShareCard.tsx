@@ -63,7 +63,9 @@ export function GoalShareCard({
         <View style={styles.progressTrack}>
           <View style={[styles.progressFill, { width: `${Math.min(100, percent)}%` }]} />
         </View>
-        <Text style={styles.headline}>{copy.headline}</Text>
+        <Text style={styles.headline} numberOfLines={2}>
+          {copy.headline}
+        </Text>
         <Text style={styles.caption}>{copy.caption}</Text>
       </View>
 

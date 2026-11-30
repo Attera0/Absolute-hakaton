@@ -14,8 +14,8 @@ export type MythQuestion = {
 
 /**
  * Утверждения по возрастам: у детей — бытовые покупки и копилка,
- * у старших — карты, кэшбэк, подписки и кредиты. Порядок стабилен,
- * берём всегда первые 6 (раунд на 30 секунд).
+ * у старших — карты, кэшбэк, подписки и кредиты. За раунд берём случайные
+ * шесть: банк больше раунда, чтобы повторные дуэли не повторялись.
  */
 export const MYTH_QUESTIONS: Record<AgeGroup, MythQuestion[]> = {
   kids: [
@@ -91,6 +91,222 @@ export const MYTH_QUESTIONS: Record<AgeGroup, MythQuestion[]> = {
         en: 'Gifts are usually built into the price. Compare the bundle price with the regular purchase.',
       },
     },
+    {
+      id: 'kids-piggy-visible',
+      text: {
+        ru: 'Копилка с окошком помогает накопить лучше, чем коробка без окошка.',
+        en: 'A piggy bank with a window helps you save better than a closed box.',
+      },
+      truth: true,
+      note: {
+        ru: 'Да: когда рост накопления видно, откладывать хочется дальше. Прозрачная банка — тоже копилка.',
+        en: 'True: seeing progress makes you want to keep going. A clear jar works as a piggy bank too.',
+      },
+    },
+    {
+      id: 'kids-birthday-plan',
+      text: {
+        ru: 'Подаренные на праздник деньги разумно разделить: часть сразу в копилку.',
+        en: 'Money received as a gift is best split: part goes straight into savings.',
+      },
+      truth: true,
+      note: {
+        ru: 'Да: «сначала отложи, потом трать» работает лучше, чем «потрачу, что останется — отложу».',
+        en: 'Yes: "save first, then spend" beats "spend and save whatever is left".',
+      },
+    },
+    {
+      id: 'kids-expensive-better',
+      text: {
+        ru: 'Самая дорогая вещь в магазине всегда самая качественная.',
+        en: 'The most expensive item in a shop is always the best quality.',
+      },
+      truth: false,
+      note: {
+        ru: 'Миф: цена складывается и из бренда, и из упаковки. Качество проверяют отзывами и составом.',
+        en: 'Myth: price also includes the brand and packaging. Check quality through reviews and materials.',
+      },
+    },
+    {
+      id: 'kids-wish-list',
+      text: {
+        ru: 'Список желаний помогает не покупать всё подряд.',
+        en: 'A wish list helps you avoid buying everything you see.',
+      },
+      truth: true,
+      note: {
+        ru: 'Да: вещь полежит в списке пару недель — и станет ясно, нужна она или это было минутное «хочу».',
+        en: 'Yes: let an item sit on the list for a couple of weeks — then you see if you truly want it.',
+      },
+    },
+    {
+      id: 'kids-lunch-budget',
+      text: {
+        ru: 'Если в понедельник потратить все карманные, к пятнице их не останется.',
+        en: 'If you spend all your pocket money on Monday, none is left by Friday.',
+      },
+      truth: true,
+      note: {
+        ru: 'Да: деньги нужно распределять на всю неделю. Делите сумму на пять дней — и недели хватит.',
+        en: 'Yes: money has to last the whole week. Split it across five days and it will.',
+      },
+    },
+    {
+      id: 'kids-counting-change',
+      text: {
+        ru: 'Умение быстро считать сдачу помогает не ошибиться в магазине.',
+        en: 'Being able to count your change quickly helps you avoid mistakes at the till.',
+      },
+      truth: true,
+      note: {
+        ru: 'Да: посчитай сдачу до кассы — так легко заметить ошибку или лишнюю позицию в чеке.',
+        en: 'Yes: count the change before the till — wrong amounts and extra items are easy to spot.',
+      },
+    },
+    {
+      id: 'kids-two-jars',
+      text: {
+        ru: 'Две копилки — «на цель» и «на мелочи» — помогают не потратить накопленное.',
+        en: 'Two jars — "for the goal" and "for small stuff" — keep savings safe.',
+      },
+      truth: true,
+      note: {
+        ru: 'Да: пока у денег есть место, тратить цель на мелочи не хочется. Разделяй — и копится легче.',
+        en: 'Yes: when money has its place, you do not raid the goal jar. Splitting makes saving easier.',
+      },
+    },
+    {
+      id: 'kids-sale-urgency',
+      text: {
+        ru: 'Если скидка «только сегодня», покупать надо немедленно.',
+        en: 'If a sale is "today only", you must buy right away.',
+      },
+      truth: false,
+      note: {
+        ru: 'Миф: спешка — приём продавца. Если вещь не в твоём списке, «сегодня» можно спокойно пропустить.',
+        en: 'Myth: urgency is a sales trick. If the item is not on your list, skipping "today" is fine.',
+      },
+    },
+    {
+      id: 'kids-unknown-charges',
+      text: {
+        ru: 'Строка в чеке, которую ты не понимаешь, — повод спросить у взрослых.',
+        en: 'A line on a receipt you do not understand is worth asking an adult about.',
+      },
+      truth: true,
+      note: {
+        ru: 'Да: в чеке бывает лишнее — подписки, сервисные сборы. Разобраться — это не стыдно, а правильно.',
+        en: 'Yes: receipts can hide extras — subscriptions, service fees. Asking is the right move.',
+      },
+    },
+    {
+      id: 'kids-money-tree',
+      text: {
+        ru: 'Деньги можно напечатать дома на принтере.',
+        en: 'You can print real money at home on a printer.',
+      },
+      truth: false,
+      note: {
+        ru: 'Миф: у настоящих купюр есть защита, а за подделку наказывают. Деньги создают только банки.',
+        en: 'Myth: real banknotes have security features, and counterfeiting is a crime. Only banks issue money.',
+      },
+    },
+    {
+      id: 'kids-small-change-jar',
+      text: {
+        ru: 'Сдача в мелких монетах бесполезна — её можно просто выбросить.',
+        en: 'Small coins are useless — you might as well throw them away.',
+      },
+      truth: false,
+      note: {
+        ru: 'Миф: мелочь складывается в заметные суммы. Банка за месяц может собрать больше 500 ₽.',
+        en: 'Myth: small coins add up to real money. A jar can gather more than 500 ₽ in a month.',
+      },
+    },
+    {
+      id: 'kids-pack-weight',
+      text: {
+        ru: 'Две пачки печенья по 100 г стоят дешевле, чем одна по 250 г, если за килограмм первая дороже.',
+        en: 'Two 100 g packs of cookies are cheaper than one 250 g pack only if the small one costs less per kilo.',
+      },
+      truth: false,
+      note: {
+        ru: 'Спутано нарочно: сравнивай цену за килограмм, а не цену пачки. Большая пачка за килограмм часто дешевле.',
+        en: 'Deliberately confusing: compare price per kilo, not per pack. The big pack is often cheaper per kilo.',
+      },
+    },
+    {
+      id: 'kids-save-goal-date',
+      text: {
+        ru: 'Если знать цену мечты, копить на неё проще.',
+        en: 'Saving for a dream is easier when you know its exact price.',
+      },
+      truth: true,
+      note: {
+        ru: 'Да: «велосипед — 12 000 ₽» превращается в понятный план: сколько откладывать и как долго.',
+        en: 'Yes: "a bike is 12,000 ₽" turns into a clear plan: how much to set aside and for how long.',
+      },
+    },
+    {
+      id: 'kids-impulse-after-school',
+      text: {
+        ru: 'Магазины кладут сладости у кассы нарочно — чтобы купить под настроение.',
+        en: 'Shops put sweets by the checkout on purpose — so you buy them on a whim.',
+      },
+      truth: true,
+      note: {
+        ru: 'Да: это называется импульсивная покупка. Правило простое: у кассы — только то, что в списке.',
+        en: 'Yes: it is called an impulse buy. The rule: at the checkout, only what is on your list.',
+      },
+    },
+    {
+      id: 'kids-borrow-account',
+      text: {
+        ru: 'Долг другу можно «простить себе» и не возвращать.',
+        en: 'A debt to a friend can be "forgiven" and never repaid.',
+      },
+      truth: false,
+      note: {
+        ru: 'Миф: долг остаётся долгом. Возвращают вовремя — доверия больше, чем денег.',
+        en: 'Myth: a debt stays a debt. Repaying on time earns more than money — trust.',
+      },
+    },
+    {
+      id: 'kids-weekly-limit',
+      text: {
+        ru: 'Записывать траты за неделю полезно — видно, куда утекают деньги.',
+        en: 'Writing down what you spend in a week is useful — you see where money leaks.',
+      },
+      truth: true,
+      note: {
+        ru: 'Да: три дня записей часто удивляют: закуски и мелочи съедают больше, чем кажется.',
+        en: 'Yes: three days of notes often surprise you — snacks and small buys eat more than expected.',
+      },
+    },
+    {
+      id: 'kids-money-find',
+      text: {
+        ru: 'Найденные на улице деньги надо сразу потратить — «это подарок судьбы».',
+        en: 'Money found on the street should be spent right away — "it is a gift from fate".',
+      },
+      truth: false,
+      note: {
+        ru: 'Миф: чужое — не твоё. Нашёл сумму, на которую можно купить что-то существенное, — попробуй вернуть.',
+        en: 'Myth: what you found is not yours. If it is a serious amount, try to return it.',
+      },
+    },
+    {
+      id: 'kids-weekly-100',
+      text: {
+        ru: 'Если откладывать по 100 ₽ в неделю, за год накопится больше 5 000 ₽.',
+        en: 'Putting aside 100 ₽ a week adds up to more than 5,000 ₽ in a year.',
+      },
+      truth: true,
+      note: {
+        ru: 'Да: 52 недели × 100 ₽ = 5 200 ₽. Маленькие суммы на длинной дистанции — большие суммы.',
+        en: 'Yes: 52 weeks × 100 ₽ = 5,200 ₽. Small amounts over a long run become big ones.',
+      },
+    },
   ],
   teen: [
     {
@@ -163,6 +379,222 @@ export const MYTH_QUESTIONS: Record<AgeGroup, MythQuestion[]> = {
       note: {
         ru: 'Да: списание идёт по дате, а не по факту просмотра. Раз в месяц проверяй автоплатежи.',
         en: 'Yes: it charges on the date, not on use. Check your autopayments once a month.',
+      },
+    },
+    {
+      id: 'teen-trial-trap',
+      text: {
+        ru: 'Пробный период «бесплатно, потом 399 ₽/мес» не потребует денег, если забыть отменить.',
+        en: 'A "free, then 399 ₽/mo" trial will not charge you if you forget to cancel.',
+      },
+      truth: false,
+      note: {
+        ru: 'Миф: платёж спишется автоматически в первый день после триала. Ставь напоминание отменить заранее.',
+        en: 'Myth: the charge happens automatically the day after the trial. Set a reminder to cancel ahead.',
+      },
+    },
+    {
+      id: 'teen-minimum-payment',
+      text: {
+        ru: 'Минимальный платёж по кредитке закрывает долг — достаточно платить только его.',
+        en: 'The minimum payment on a credit card clears the debt — paying just that is enough.',
+      },
+      truth: false,
+      note: {
+        ru: 'Миф: минимум гасит проценты и крохи долга, тело долга живёт и обрастает процентами годами.',
+        en: 'Myth: the minimum covers interest and a crumb of the debt — the rest keeps growing for years.',
+      },
+    },
+    {
+      id: 'teen-installment-free',
+      text: {
+        ru: 'Рассрочка «0%» всегда бесплатна — переплаты нет ни при каких условиях.',
+        en: 'A "0%" instalment plan is always free — there is never any extra cost.',
+      },
+      truth: false,
+      note: {
+        ru: 'Миф: «бесплатность» может прятаться в завышенной цене товара или платном обслуживании. Сравни итог.',
+        en: 'Myth: the "free" part can hide in an inflated price or a paid service fee. Compare the total.',
+      },
+    },
+    {
+      id: 'teen-emergency-fund',
+      text: {
+        ru: 'Подушка безопасности на 2–4 недели трат — разумный первый финансовый запас.',
+        en: 'An emergency fund covering 2–4 weeks of spending is a sensible first reserve.',
+      },
+      truth: true,
+      note: {
+        ru: 'Да: подушка спасает от кредитов на мелкие неожиданности. Начни хотя бы с одной недели трат.',
+        en: 'Yes: a cushion keeps small surprises off your credit card. Start with even one week of spending.',
+      },
+    },
+    {
+      id: 'teen-student-income',
+      text: {
+        ru: 'Подработка во время учёбы мешает учиться, и от неё лучше отказаться.',
+        en: 'A part-time job while studying always hurts your studies and should be avoided.',
+      },
+      truth: false,
+      note: {
+        ru: 'Миф: несколько часов в неделю учат планировать время и дают свои деньги. Важен разумный баланс.',
+        en: 'Myth: a few hours a week teach time planning and give you your own money. Balance is what matters.',
+      },
+    },
+    {
+      id: 'teen-price-tracker',
+      text: {
+        ru: 'Отследить цену товара пару недель перед покупкой — рабочий способ не переплатить.',
+        en: 'Tracking an item\'s price for a couple of weeks before buying really prevents overpaying.',
+      },
+      truth: true,
+      note: {
+        ru: 'Да: «скидка» иногда выше обычной цены. История цен показывает настоящую разницу.',
+        en: 'Yes: some "sales" beat the regular price. Price history shows the true difference.',
+      },
+    },
+    {
+      id: 'teen-split-bill',
+      text: {
+        ru: 'Если друзья делят счёт в кафе, «забыть» про свою часть — это нормально.',
+        en: 'When friends split a café bill, "forgetting" your share is fine.',
+      },
+      truth: false,
+      note: {
+        ru: 'Миф: чужие деньги — чужой бюджет. Долг возвращают сразу, дружба дороже пары сотен.',
+        en: 'Myth: other people\'s money is their budget. Pay your share promptly — friendship is worth more.',
+      },
+    },
+    {
+      id: 'teen-scam-urgency',
+      text: {
+        ru: 'Если звонят «из банка» и торопят перевести деньги — скорее всего, это мошенники.',
+        en: 'If callers "from the bank" rush you into transferring money, it is most likely a scam.',
+      },
+      truth: true,
+      note: {
+        ru: 'Да: банк никогда не просит перевод «на безопасный счёт». Спешка и тайна — главные признаки обмана.',
+        en: 'Yes: a real bank never asks to move money to a "safe account". Urgency plus secrecy equals fraud.',
+      },
+    },
+    {
+      id: 'teen-card-pin',
+      text: {
+        ru: 'PIN-код можно продиктовать «сотруднику банка», если он звонит сам.',
+        en: 'It is fine to say your PIN to a "bank employee" if they called you first.',
+      },
+      truth: false,
+      note: {
+        ru: 'Миф: настоящий сотрудник не спросит ни PIN, ни код из СМС. Их знает только владелец карты.',
+        en: 'Myth: a real employee never asks for a PIN or an SMS code. Only the cardholder knows them.',
+      },
+    },
+    {
+      id: 'teen-grocery-list',
+      text: {
+        ru: 'Список покупок перед походом в магазин экономит деньги.',
+        en: 'A shopping list made before a store trip saves money.',
+      },
+      truth: true,
+      note: {
+        ru: 'Да: список держит фокус на нужном. По данным исследований, он заметно снижает спонтанные траты.',
+        en: 'Yes: a list keeps you focused. Studies show it clearly cuts impulse purchases.',
+      },
+    },
+    {
+      id: 'teen-salary-card',
+      text: {
+        ru: 'Зарплатная карта — единственное место, где можно хранить накопления.',
+        en: 'Your salary card is the only place you should keep savings.',
+      },
+      truth: false,
+      note: {
+        ru: 'Миф: на зарплатной карте деньги «под рукой» и легко тратятся. Накоплениям отводят отдельный счёт.',
+        en: 'Myth: money on a salary card is easy to spend. Savings deserve a separate account.',
+      },
+    },
+    {
+      id: 'teen-bonus-spend',
+      text: {
+        ru: 'Неожиданную премию разумно разделить: часть — на цель, часть — на себя.',
+        en: 'An unexpected bonus is best split: part for the goal, part for yourself.',
+      },
+      truth: true,
+      note: {
+        ru: 'Да: правило «и копить приятно, и радость есть». Например, половина в накопления, половина — на награду.',
+        en: 'Yes: saving feels good and so does a treat. Half to savings, half as a reward, for example.',
+      },
+    },
+    {
+      id: 'teen-free-shipping',
+      text: {
+        ru: 'Докупать товары «до бесплатной доставки» всегда выгодно.',
+        en: 'Adding items to reach "free shipping" is always a good deal.',
+      },
+      truth: false,
+      note: {
+        ru: 'Миф: ненужная вещь ради доставки — это минус деньги, а не плюс. Считай итог корзины, а не скидку.',
+        en: 'Myth: an unneeded item to unlock delivery costs money, not saves it. Compare the cart total.',
+      },
+    },
+    {
+      id: 'teen-loud-brand',
+      text: {
+        ru: 'Реклама обещает выгоду, поэтому всё, что в ней сказано, — правда.',
+        en: 'Ads promise benefits, so whatever they say must be true.',
+      },
+      truth: false,
+      note: {
+        ru: 'Миф: задача рекламы — продать. Условия «выгоды» читай в договоре и на этикетке, а не в ролике.',
+        en: 'Myth: ads exist to sell. Read the terms in the contract and on the label, not in the video.',
+      },
+    },
+    {
+      id: 'teen-track-spending',
+      text: {
+        ru: 'Приложение банка показывает, куда уходят деньги, — это помогает скорректировать траты.',
+        en: 'A banking app shows where your money goes — that helps you adjust your spending.',
+      },
+      truth: true,
+      note: {
+        ru: 'Да: аналитика по категориям делает лишнее очевидным. Посмотри свой топ-3 расходов за месяц.',
+        en: 'Yes: category analytics make overspending obvious. Check your top three spending categories.',
+      },
+    },
+    {
+      id: 'teen-p2p-guarantee',
+      text: {
+        ru: 'Перевод по номеру телефона незнакомому продавцу защищает покупателя.',
+        en: 'A phone-number transfer to an unknown seller protects the buyer.',
+      },
+      truth: false,
+      note: {
+        ru: 'Миф: обычный перевод не возвращает деньги. Покупай через оплату с защитой или безопасную сделку.',
+        en: 'Myth: a plain transfer cannot be reversed. Pay through channels with buyer protection.',
+      },
+    },
+    {
+      id: 'teen-goal-name',
+      text: {
+        ru: 'Накопление, у которого есть имя («на ноутбук»), собрать легче, чем абстрактное «откладываю».',
+        en: 'A savings pot with a name ("for a laptop") is easier to build than a vague "I save".',
+      },
+      truth: true,
+      note: {
+        ru: 'Да: конкретная цель держит мотивацию и позволяет считать прогресс: осталось 3 000 из 30 000 ₽.',
+        en: 'Yes: a named goal keeps motivation up and progress measurable: 3,000 of 30,000 ₽ left.',
+      },
+    },
+    {
+      id: 'teen-phone-insurance',
+      text: {
+        ru: 'Доп. гарантия на телефон в момент оплаты всегда окупается.',
+        en: 'Extra gadget insurance offered at checkout is always worth it.',
+      },
+      truth: false,
+      note: {
+        ru: 'Миф: базовая гарантия производителя уже действует. Сравни цену доп. пакета с вероятным ремонтом.',
+        en: 'Myth: the basic manufacturer warranty already applies. Compare the add-on price with a likely repair.',
       },
     },
   ],

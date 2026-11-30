@@ -179,8 +179,14 @@ export type ShareGoalText = {
 };
 
 /**
- * Текст карточки «поделиться целью»: процент считаем от своей цели,
- * сумма в приглашении вымышленная — приложение остаётся учебным.
+ * Куда ведёт ссылка в семейном вишлисте. Поставь прямую ссылку на .apk
+ * или страницу в сторе, когда приложение будет опубликовано.
+ */
+export const APP_SHARE_URL = 'https://expo.dev';
+
+/**
+ * Текст карточки «поделиться целью»: живое сообщение для семьи и друзей —
+ * прогресс, что осталось и ссылка, по которой можно открыть приложение.
  */
 export function buildShareGoal(
   title: string,
@@ -190,25 +196,22 @@ export function buildShareGoal(
   locale: Locale
 ): ShareGoalText {
   const percent = targetAmount > 0 ? Math.round((Math.min(savedAmount, targetAmount) / targetAmount) * 100) : 0;
-  const safeTitle = title.trim() || (locale === 'en' ? 'my goal' : 'своя цель');
-  const headline = locale === 'ru' ? `Я уже накопил ${percent}% сам!` : `I've saved ${percent}% all by myself!`;
+  const safeTitle = title.trim() || translate(locale, 'goalShare.unnamed');
+  const headline = translate(locale, 'goalShare.shareHeadline', { goal: safeTitle });
   const caption =
     locale === 'ru'
       ? `Осталось ${formatMoney(remaining, locale)} до «${safeTitle}»`
       : `${formatMoney(remaining, locale)} left to reach “${safeTitle}”`;
-  const text =
-    locale === 'ru'
-      ? [
-          `Я уже накопил ${percent}% сам!`,
-          `Цель: «${safeTitle}».`,
-          `Осталось ${formatMoney(remaining, locale)} — я иду по плану и не беру в долг.`,
-          `Поддержи меня: подарок вместо импульсивной покупки, и цель станет ближе.`,
-        ].join('\n')
-      : [
-          `I've saved ${percent}% all by myself!`,
-          `Goal: “${safeTitle}”.`,
-          `${formatMoney(remaining, locale)} to go — I'm on plan and not borrowing.`,
-          `Cheer me on: a gift instead of an impulse buy brings the goal closer.`,
-        ].join('\n');
+  const text = [
+    headline,
+    translate(locale, 'goalShare.shareProgress', {
+      percent,
+      saved: formatMoney(savedAmount, locale),
+      target: formatMoney(targetAmount, locale),
+      remaining: formatMoney(remaining, locale),
+    }),
+    translate(locale, 'goalShare.shareAsk'),
+    translate(locale, 'goalShare.shareLink', { url: APP_SHARE_URL }),
+  ].join('\n');
   return { headline, caption, text };
 }
