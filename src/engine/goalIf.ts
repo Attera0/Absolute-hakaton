@@ -44,6 +44,25 @@ function timesFaster(before: number, after: number, locale: Locale): string | nu
   return Number.isInteger(factor) ? `${factor}` : formatDecimal(factor, locale);
 }
 
+/** Распределение взноса по правилу 70/20/10: цель, подушка, свободные. */
+export type SplitPlan = {
+  goal: number;
+  cushion: number;
+  free: number;
+};
+
+/**
+ * Делит сумму взноса: 70% — в цель, 20% — в подушку безопасности,
+ * 10% — свободные. Копейки от округления возвращает цели: подушка и
+ * свободные — круглые суммы, «хвост» не теряется.
+ */
+export function splitContribution(amount: number): SplitPlan {
+  const value = Math.max(0, Math.round(amount));
+  const cushion = Math.round(value * 0.2);
+  const free = Math.round(value * 0.1);
+  return { goal: value - cushion - free, cushion, free };
+}
+
 export type GoalIfPlan = {
   /** Выбираемая добавка к дневной норме. */
   extraPerDay: number;

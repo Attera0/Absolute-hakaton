@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import * as Haptics from 'expo-haptics';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import {
   AppHeader,
@@ -20,9 +21,24 @@ import { type Palette, radius } from '@/constants/theme';
 import { useTheme } from '@/src/providers/ThemeProvider';
 import { getProfile } from '@/src/data/profiles';
 import { buildGoalPlan } from '@/src/engine/goalPlan';
+import { splitContribution } from '@/src/engine/goalIf';
 import { formatDate, formatMoney } from '@/src/lib/format';
 import { useAppStore } from '@/src/store/useAppStore';
 import { useT } from '@/src/providers/LocaleProvider';
+
+/** Правило распределения взноса: 70% цель / 20% подушка / 10% свободные. */
+const SPLIT_GOAL = 70;
+const SPLIT_CUSHION = 20;
+const SPLIT_FREE = 10;
+
+function hapticSoft() {
+  if (Platform.OS === 'web') return;
+  try {
+    Haptics.selectionAsync().catch(() => {});
+  } catch {
+    // Хаптика — бонус, а не обязательный слой.
+  }
+}
 
 const PRESETS = [
   { label: '30 000 ₽', value: 30000 },
@@ -63,10 +79,20 @@ export default function GoalScreen() {
   const [customText, setCustomText] = useState('');
   // Блок «Параметры цели» свёрнут по умолчанию: план важнее настроек.
   const [paramsOpen, setParamsOpen] = useState(false);
+  // «Умное распределение» взноса по правилу 70/20/10.
+  const [splitOpen, setSplitOpen] = useState(false);
 
   // Когда цель собрана, обе кнопки пополнения заблокированы.
   const goalDone = plan.remaining <= 0;
   const customDisabled = goalDone || digits(customText) === '' || Number(digits(customText)) <= 0;
+
+  // Сумма для распределения: своя, если введена, иначе плановый взнос.
+  const splitAmount = customDisabled
+    ? goalDone
+      ? 0
+      : plan.weeklyAmount
+    : Number(digits(customText));
+  const split = useMemo(() => splitContribution(splitAmount), [splitAmount]);
 
   const contribute = () => {
     if (goalDone) return;
@@ -191,6 +217,68 @@ export default function GoalScreen() {
             {t('goal.added', { amount: formatMoney(justAdded, locale) })}
           </Text>
         ) : null}
+
+        {/* Умное распределение: правило 70/20/10 для любого взноса. */}
+        <View style={styles.splitBlock}>
+          <Pressable
+            accessibilityRole="switch"
+            accessibilityState={{ checked: splitOpen }}
+            onPress={() => {
+              hapticSoft();
+              setSplitOpen((prev) => !prev);
+            }}
+            style={({ pressed }) => [
+              styles.splitToggle,
+              pressed && { opacity: 0.72 },
+            ]}>
+            <Ionicons
+              name="git-branch-outline"
+              size={16}
+              color={splitOpen ? palette.amberInk : palette.muted}
+            />
+            <Text
+              style={[
+                styles.splitToggleText,
+                { color: splitOpen ? palette.amberInk : palette.muted },
+              ]}>
+              {t('goal.splitToggle')}
+            </Text>
+            <Ionicons
+              name={splitOpen ? 'chevron-up' : 'chevron-down'}
+              size={15}
+              color={palette.subtle}
+            />
+          </Pressable>
+
+          {splitOpen ? (
+            <View style={styles.splitBody}>
+              <Text style={styles.splitCaption}>
+                {t('goal.splitCaption', { amount: formatMoney(splitAmount, locale) })}
+              </Text>
+              <View style={styles.splitRow}>
+                <View style={styles.splitCell}>
+                  <Text style={styles.splitValue}>{formatMoney(split.goal, locale)}</Text>
+                  <Text style={styles.splitLabel}>
+                    {t('goal.splitGoal', { percent: SPLIT_GOAL })}
+                  </Text>
+                </View>
+                <View style={styles.splitCell}>
+                  <Text style={styles.splitValue}>{formatMoney(split.cushion, locale)}</Text>
+                  <Text style={styles.splitLabel}>
+                    {t('goal.splitCushion', { percent: SPLIT_CUSHION })}
+                  </Text>
+                </View>
+                <View style={styles.splitCell}>
+                  <Text style={styles.splitValue}>{formatMoney(split.free, locale)}</Text>
+                  <Text style={styles.splitLabel}>
+                    {t('goal.splitFree', { percent: SPLIT_FREE })}
+                  </Text>
+                </View>
+              </View>
+              <Text style={styles.splitHint}>{t('goal.splitHint')}</Text>
+            </View>
+          ) : null}
+        </View>
 
         {contributions.length > 0 ? (
           <GhostButton title={t('goal.reset')} onPress={resetGoalProgress} tone="danger" />
@@ -522,6 +610,64 @@ const makeStyles = (palette: Palette) =>
     customButtonText: {
       fontWeight: '800',
       fontSize: 14,
+    },
+    splitBlock: {
+      gap: 10,
+    },
+    splitToggle: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 7,
+      alignSelf: 'flex-start',
+      borderWidth: 1.5,
+      borderColor: palette.line,
+      borderRadius: radius.pill,
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+      backgroundColor: palette.paper,
+    },
+    splitToggleText: {
+      fontSize: 12.5,
+      fontWeight: '700',
+    },
+    splitBody: {
+      gap: 9,
+    },
+    splitCaption: {
+      fontSize: 12.5,
+      lineHeight: 17,
+      fontWeight: '600',
+      color: palette.muted,
+    },
+    splitRow: {
+      flexDirection: 'row',
+      gap: 8,
+    },
+    splitCell: {
+      flex: 1,
+      borderRadius: radius.sm,
+      paddingHorizontal: 10,
+      paddingVertical: 10,
+      gap: 2,
+      backgroundColor: palette.goldSoft,
+    },
+    splitValue: {
+      fontSize: 15,
+      fontWeight: '800',
+      color: palette.amberInk,
+      letterSpacing: -0.3,
+    },
+    splitLabel: {
+      fontSize: 10,
+      lineHeight: 13,
+      fontWeight: '700',
+      color: palette.amberInk,
+      opacity: 0.82,
+    },
+    splitHint: {
+      fontSize: 11,
+      lineHeight: 15,
+      color: palette.muted,
     },
     checklist: {
       gap: 0,

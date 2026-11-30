@@ -80,6 +80,13 @@ const ru: Dictionary = {
   'goal.added': '+{amount} записано в прогресс цели. Так держать.',
   'goal.customPlaceholder': 'Своя сумма, ₽',
   'goal.customAdd': 'Внести',
+  'goal.splitToggle': 'Распределить по правилу 70 / 20 / 10',
+  'goal.splitCaption': 'Взнос {amount} делится так:',
+  'goal.splitGoal': 'в цель ({percent}%)',
+  'goal.splitCushion': 'подушка ({percent}%)',
+  'goal.splitFree': 'свободные ({percent}%)',
+  'goal.splitHint':
+    'Подушка — запас на неожиданности, свободные — трать без чувства вины. Цифры видны только тебе.',
   'goal.reset': 'Сбросить прогресс цели',
   'goal.checklist': 'Чеклист плана',
   'goal.history': 'История взносов',
@@ -137,6 +144,18 @@ const ru: Dictionary = {
   'learn.rulesText':
     'Здесь не подбирают акции, кредиты и карты. Только прокачка навыка считать, выбирать срок и не путать запас с долгом — на близких жизненных ситуациях.',
   'learn.openFirst': 'Открыть первый урок',
+
+  // Тренажёр «Анти-мошенник»
+  'scam.title': 'Анти-мошенник',
+  'scam.subtitle': '5 реальных схем · одно нажатие',
+  'scam.step': 'Кейс {index} из {total}',
+  'scam.hint': 'Выбери свой вариант — разбор появится сразу.',
+  'scam.score': 'Безопасных решений: {safe} из {total}',
+  'scam.next': 'Следующий кейс',
+  'scam.finish': 'Показать разбор',
+  'scam.again': 'Пройти ещё раз',
+  'scam.donePerfect': 'Все кейсы закрыты безопасно. Эти пять правил — короткое напоминание перед любым переводом.',
+  'scam.doneMixed': 'Там, где всплыл красный флаг, лучше просто остановиться. Пять правил ниже — короткая памятка перед любым переводом.',
 
   'lesson.notFound': 'Урок не найден.',
   'lesson.toList': 'К списку уроков',
@@ -722,6 +741,13 @@ const en: Dictionary = {
   'goal.added': '+{amount} saved toward the goal. Keep going.',
   'goal.customPlaceholder': 'Custom amount, ₽',
   'goal.customAdd': 'Add',
+  'goal.splitToggle': 'Split by the 70 / 20 / 10 rule',
+  'goal.splitCaption': 'A {amount} top-up splits like this:',
+  'goal.splitGoal': 'to the goal ({percent}%)',
+  'goal.splitCushion': 'cushion ({percent}%)',
+  'goal.splitFree': 'free spend ({percent}%)',
+  'goal.splitHint':
+    'The cushion covers surprises; the free part spends with no guilt. Only you can see these numbers.',
   'goal.reset': 'Reset goal progress',
   'goal.checklist': 'Plan checklist',
   'goal.history': 'Top-up history',
@@ -778,6 +804,18 @@ const en: Dictionary = {
   'learn.rulesText':
     'No stocks, loans or cards are picked here. Just practice: count, pick a term and do not confuse savings with debt — using everyday situations you know.',
   'learn.openFirst': 'Open the first lesson',
+
+  // Anti-scam trainer
+  'scam.title': 'Anti-scam trainer',
+  'scam.subtitle': '5 real schemes · one tap',
+  'scam.step': 'Case {index} of {total}',
+  'scam.hint': 'Pick your option — the verdict appears instantly.',
+  'scam.score': 'Safe choices: {safe} of {total}',
+  'scam.next': 'Next case',
+  'scam.finish': 'See the recap',
+  'scam.again': 'Play again',
+  'scam.donePerfect': 'Every case closed safely. These five rules are a short reminder before any transfer.',
+  'scam.doneMixed': 'Where a red flag showed up, the right move is to stop. The five rules below are a short memo before any transfer.',
 
   'lesson.notFound': 'Lesson not found.',
   'lesson.toList': 'Back to lessons',
