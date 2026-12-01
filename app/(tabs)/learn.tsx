@@ -23,6 +23,7 @@ import { useAppStore } from '@/src/store/useAppStore';
 import { useT } from '@/src/providers/LocaleProvider';
 import { ScamTrainer } from '@/components/ScamTrainer';
 import { QuickGames } from '@/components/QuickGames';
+import { VideoTeasers } from '@/components/VideoTeasers';
 
 export default function LearnScreen() {
   const { palette, large } = useTheme();
@@ -32,7 +33,7 @@ export default function LearnScreen() {
   const profileId = useAppStore((s) => s.profileId);
   const doneQuizzes = useAppStore((s) => s.doneQuizzes);
   const doneSteps = useAppStore((s) => s.doneSteps);
-  const [filter, setFilter] = useState<'all' | 'mini' | 'trainer' | 'done'>('all');
+  const [filter, setFilter] = useState<'all' | 'mini' | 'trainer' | 'done' | 'videos'>('all');
 
   // У каждого режима свой курс: детские уроки не смешиваются с подростковыми,
   // и «Зачётов X из Y» считается только по урокам текущей группы.
@@ -48,6 +49,7 @@ export default function LearnScreen() {
   const allLessonsCompleted = lessons.length > 0 && passed === lessons.length;
   const showLessons = filter === 'all' || filter === 'trainer' || filter === 'done';
   const showGames = filter === 'all' || filter === 'mini';
+  const showVideos = filter === 'all' || filter === 'videos';
   const showScamTrainer = !kids && (
     filter === 'all' ||
     filter === 'trainer' ||
@@ -169,6 +171,11 @@ export default function LearnScreen() {
           active={filter === 'done'}
           onPress={() => setFilter('done')}
         />
+        <Chip
+          label={t('learn.filter.videos')}
+          active={filter === 'videos'}
+          onPress={() => setFilter('videos')}
+        />
       </View>
 
       {showLessons ? <SectionTitle title={t('learn.lessons')} hint={t('learn.lessonsHint')} /> : null}
@@ -254,6 +261,9 @@ export default function LearnScreen() {
 
       {/* Тренажёр «Анти-мошенник»: кейсы для подростков и взрослых. */}
       {showScamTrainer ? <ScamTrainer /> : null}
+
+      {/* Анонсы видеовыпусков: внизу при «Все», отдельно при фильтре «Видеоролики». */}
+      {showVideos ? <VideoTeasers onAskTreasurer={() => router.push('/(tabs)/chat')} /> : null}
     </Screen>
   );
 }
