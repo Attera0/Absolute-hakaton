@@ -85,7 +85,7 @@ export const LESSON_TEXTS: LessonText[] = [
             ? `Осталось ${format(money)} ₽. ${extra === 0 ? 'Лишних трат нет — бюджет под защитой.' : `Лишнего ушло ${format(extra)} ₽ — вот цена импульса.`}`
             : `You have ${format(money)} ₽ left. ${extra === 0 ? 'No wasted money — the budget is protected.' : `${format(extra)} ₽ went to waste — that is the price of an impulse.`}`,
       },
-      reward: 'Награда: +25% к защите от импульсивных трат и быстрый совет Казначея про запас в день зарплаты.',
+      reward: 'Награда: +25% к защите от импульсивных трат.',
       widgets: [
         {
           kind: 'slider',
@@ -157,7 +157,7 @@ export const LESSON_TEXTS: LessonText[] = [
             ? `Осталось ${format(money)} ₽. ${extra === 0 ? 'Лишних трат нет — бюджет под защитой.' : `Лишнего ушло ${format(extra)} ₽ — вот цена импульса.`}`
             : `You have ${format(money)} ₽ left. ${extra === 0 ? 'No wasted money — the budget is protected.' : `${format(extra)} ₽ went to waste — that is the price of an impulse.`}`,
       },
-      reward: 'Reward: +25% protection from impulse buys and a quick Treasurer tip about payday savings.',
+      reward: 'Reward: +25% protection from impulse buys.',
       widgets: [
         {
           kind: 'slider',
@@ -235,7 +235,7 @@ export const LESSON_TEXTS: LessonText[] = [
               ? `${format(money)} ₽ of 1,500 ₽ left, zero impulses. That is what a week looks like when the goal does not move backwards.`
               : `${format(money)} ₽ of 1,500 ₽ left, ${format(extra)} ₽ went to impulses. One weekly figure beats forty separate charges.`,
       },
-      reward: 'Награда: +20% к защите от мелких трат и недельный аудит одним списанием в Казначее.',
+      reward: 'Награда: +20% к защите от мелких трат.',
       widgets: [
         {
           kind: 'sort',
@@ -338,7 +338,7 @@ export const LESSON_TEXTS: LessonText[] = [
               ? `${format(money)} ₽ of 1,500 ₽ left, zero impulses. That is what a week looks like when the goal does not move backwards.`
               : `${format(money)} ₽ of 1,500 ₽ left, ${format(extra)} ₽ went to impulses. One weekly figure beats forty separate charges.`,
       },
-      reward: 'Reward: +20% defense against small spends and a one-line weekly audit in the Treasurer.',
+      reward: 'Reward: +20% defense against small spends.',
       widgets: [
         {
           kind: 'sort',
@@ -443,7 +443,7 @@ export const LESSON_TEXTS: LessonText[] = [
               ? `Of the 6,000 ₽ limit you spent ${format(6000 - money)} ₽, zero wasted. The trip is closed with no debt and no “we will settle up later”.`
               : `Of the 6,000 ₽ limit you spent ${format(6000 - money)} ₽, ${format(extra)} ₽ of it — other people's “later”. Extras arrive one by one, the sum arrives all at once.`,
       },
-      reward: 'Награда: +20% к защите от «скинемся потом» и лимит поездки одной формулой у Казначея.',
+      reward: 'Награда: +20% к защите от «скинемся потом».',
       widgets: [
         {
           kind: 'trader',
@@ -525,7 +525,7 @@ export const LESSON_TEXTS: LessonText[] = [
               ? `Of the 6,000 ₽ limit you spent ${format(6000 - money)} ₽, zero wasted. The trip is closed with no debt and no “we will settle up later”.`
               : `Of the 6,000 ₽ limit you spent ${format(6000 - money)} ₽, ${format(extra)} ₽ of it — other people's “later”. Extras arrive one by one, the sum arrives all at once.`,
       },
-      reward: 'Reward: +20% defense against “settle up later” and a one-formula trip limit from the Treasurer.',
+      reward: 'Reward: +20% defense against “settle up later”.',
       widgets: [
         {
           kind: 'trader',
@@ -608,7 +608,7 @@ export const LESSON_TEXTS: LessonText[] = [
               ? `${format(money)} ₽ of 4,000 ₽ unspent. You did not buy a single painted discount — that is the win.`
               : `${format(money)} ₽ of 4,000 ₽ unspent, ${format(extra)} ₽ went to “sales”. Real benefit is only what was on your list.`,
       },
-      reward: 'Награда: +25% к защите от нарисованных скидок и проверка цены в часах у Казначея.',
+      reward: 'Награда: +25% к защите от нарисованных скидок.',
       widgets: [
         {
           kind: 'slider',
@@ -684,7 +684,7 @@ export const LESSON_TEXTS: LessonText[] = [
               ? `${format(money)} ₽ of 4,000 ₽ unspent. You did not buy a single painted discount — that is the win.`
               : `${format(money)} ₽ of 4,000 ₽ unspent, ${format(extra)} ₽ went to “sales”. Real benefit is only what was on your list.`,
       },
-      reward: 'Reward: +25% defense against painted discounts and the price-in-hours check at the Treasurer.',
+      reward: 'Reward: +25% defense against painted discounts.',
       widgets: [
         {
           kind: 'slider',
@@ -761,7 +761,7 @@ export const LESSON_TEXTS: LessonText[] = [
               ? `The month-end reserve is ${format(money)} ₽. The frame is closed: 20% saved, needs and wants in place.`
               : `The month-end reserve is ${format(money)} ₽ of 1,600 ₽.${extra > 0 ? ` ${format(extra)} ₽ leaked.` : ''} You bend the frame, not break it.`,
       },
-      reward: 'Награда: +25% к защите бюджета и автораздел 50/30/20 в карточке цели.',
+      reward: 'Награда: +25% к защите бюджета.',
       widgets: [
         {
           kind: 'slider',
@@ -893,7 +893,7 @@ export const LESSON_TEXTS: LessonText[] = [
               ? `The month-end reserve is ${format(money)} ₽. The frame is closed: 20% saved, needs and wants in place.`
               : `The month-end reserve is ${format(money)} ₽ of 1,600 ₽.${extra > 0 ? ` ${format(extra)} ₽ leaked.` : ''} You bend the frame, not break it.`,
       },
-      reward: 'Reward: +25% budget defense and the auto 50/30/20 split on the goal card.',
+      reward: 'Reward: +25% budget defense.',
       widgets: [
         {
           kind: 'slider',
@@ -1023,7 +1023,7 @@ export const LESSON_TEXTS: LessonText[] = [
             ? `В подушке ${format(money)} ₽ из 30 000 ₽ первой ступени. ${extra === 0 ? 'Подушка доступна в любой день — это и есть защита.' : `Под риском ${format(extra)} ₽: недоступная подушка — не подушка.`}`
             : `The pillow holds ${format(money)} ₽ of the 30,000 ₽ first step. ${extra === 0 ? 'Available any day — that is what protection means.' : `${format(extra)} ₽ at risk: an unavailable pillow is not a pillow.`}`,
       },
-      reward: 'Награда: +20% к защите от внезапных трат и недельный взнос в подушку у Казначея.',
+      reward: 'Награда: +20% к защите от внезапных трат.',
       widgets: [
         {
           kind: 'slider',
@@ -1095,7 +1095,7 @@ export const LESSON_TEXTS: LessonText[] = [
             ? `В подушке ${format(money)} ₽ из 30 000 ₽ первой ступени. ${extra === 0 ? 'Подушка доступна в любой день — это и есть защита.' : `Под риском ${format(extra)} ₽: недоступная подушка — не подушка.`}`
             : `The pillow holds ${format(money)} ₽ of the 30,000 ₽ first step. ${extra === 0 ? 'Available any day — that is what protection means.' : `${format(extra)} ₽ at risk: an unavailable pillow is not a pillow.`}`,
       },
-      reward: 'Reward: +20% defense against sudden expenses and a weekly pillow top-up at the Treasurer.',
+      reward: 'Reward: +20% defense against sudden expenses.',
       widgets: [
         {
           kind: 'slider',
@@ -1168,7 +1168,7 @@ export const LESSON_TEXTS: LessonText[] = [
             ? `За год не списано ${format(money)} ₽. ${extra === 0 ? 'Все подписки — по решению, ни одного автосписания.' : `Автосписания съели ${format(extra)} ₽ — это цена «потом отменю».`}`
             : `${format(money)} ₽ stayed uncharged over the year. ${extra === 0 ? 'Every subscription is by decision, zero auto-charges.' : `Auto-charges ate ${format(extra)} ₽ — the price of “I will cancel later”.`}`,
       },
-      reward: 'Награда: +20% к защите от автосписаний и ревизия подписок одной кнопкой у Казначея.',
+      reward: 'Награда: +20% к защите от автосписаний.',
       widgets: [
         {
           kind: 'slider',
@@ -1239,7 +1239,7 @@ export const LESSON_TEXTS: LessonText[] = [
             ? `За год не списано ${format(money)} ₽. ${extra === 0 ? 'Все подписки — по решению, ни одного автосписания.' : `Автосписания съели ${format(extra)} ₽ — это цена «потом отменю».`}`
             : `${format(money)} ₽ stayed uncharged over the year. ${extra === 0 ? 'Every subscription is by decision, zero auto-charges.' : `Auto-charges ate ${format(extra)} ₽ — the price of “I will cancel later”.`}`,
       },
-      reward: 'Reward: +20% defense against auto-charges and a one-tap subscription audit at the Treasurer.',
+      reward: 'Reward: +20% defense against auto-charges.',
       widgets: [
         {
           kind: 'slider',
@@ -1316,7 +1316,7 @@ export const LESSON_TEXTS: LessonText[] = [
               ? `${format(money)} ₽ on the card — all 12,000 ₽ intact. Urgency is the main sign of a scam; a pause is your best weapon.`
               : `${format(money)} ₽ of 12,000 ₽ on the card. Lost ${format(extra)} ₽: a code and a link never come in an urgent colour.`,
       },
-      reward: 'Награда: +25% к защите от мошенников и чек-лист «звонок из банка» у Казначея.',
+      reward: 'Награда: +25% к защите от мошенников.',
       widgets: [
         {
           kind: 'sort',
@@ -1395,7 +1395,7 @@ export const LESSON_TEXTS: LessonText[] = [
               ? `${format(money)} ₽ on the card — all 12,000 ₽ intact. Urgency is the main sign of a scam; a pause is your best weapon.`
               : `${format(money)} ₽ of 12,000 ₽ on the card. Lost ${format(extra)} ₽: a code and a link never come in an urgent colour.`,
       },
-      reward: 'Reward: +25% defense against scammers and a “bank call” checklist at the Treasurer.',
+      reward: 'Reward: +25% defense against scammers.',
       widgets: [
         {
           kind: 'sort',
@@ -1476,7 +1476,7 @@ export const LESSON_TEXTS: LessonText[] = [
               ? `Debt-free: ${format(money)} ₽ saved, the phone bought with your own money. Saving works in your favour.`
               : `Debt-free: ${format(money)} ₽, in debt ${format(extra)} ₽. The same thing, but paying for it takes a year.`,
       },
-      reward: 'Награда: +20% к защите от долгов и калькулятор срока накопления у Казначея.',
+      reward: 'Награда: +20% к защите от долгов.',
       widgets: [
         {
           kind: 'slider',
@@ -1565,7 +1565,7 @@ export const LESSON_TEXTS: LessonText[] = [
               ? `Debt-free: ${format(money)} ₽ saved, the phone bought with your own money. Saving works in your favour.`
               : `Debt-free: ${format(money)} ₽, in debt ${format(extra)} ₽. The same thing, but paying for it takes a year.`,
       },
-      reward: 'Reward: +20% defense against debt and a saving-term calculator at the Treasurer.',
+      reward: 'Reward: +20% defense against debt.',
       widgets: [
         {
           kind: 'slider',
@@ -1653,7 +1653,7 @@ export const LESSON_TEXTS: LessonText[] = [
             ? `В копилке ${format(money)} ₽ из 300 ₽. ${extra === 0 ? 'Ни одной траты на минутную радость — велосипед стал чуть ближе.' : `На мелкие радости ушло ${format(extra)} ₽ — это тоже можно, если сразу откладывать часть.`}`
             : `${format(money)} ₽ of 300 ₽ in the piggy bank. ${extra === 0 ? 'No spend on a one-minute joy — the bike is a little closer.' : `${format(extra)} ₽ went to small joys — fine, as long as you save a part right away.`}`,
       },
-      reward: 'Награда: +10 к запасу на радость и подсказка про копилку у Казначея.',
+      reward: 'Награда: +10 к запасу на радость.',
     },
     en: {
       id: 'kids-money-from',
@@ -1706,7 +1706,7 @@ export const LESSON_TEXTS: LessonText[] = [
             ? `В копилке ${format(money)} ₽ из 300 ₽. ${extra === 0 ? 'Ни одной траты на минутную радость — велосипед стал чуть ближе.' : `На мелкие радости ушло ${format(extra)} ₽ — это тоже можно, если сразу откладывать часть.`}`
             : `${format(money)} ₽ of 300 ₽ in the piggy bank. ${extra === 0 ? 'No spend on a one-minute joy — the bike is a little closer.' : `${format(extra)} ₽ went to small joys — fine, as long as you save a part right away.`}`,
       },
-      reward: 'Reward: +10 to the joy reserve and a piggy-bank tip from the Treasurer.',
+      reward: 'Reward: +10 to the joy reserve.',
     },
   },
   {
@@ -1761,7 +1761,7 @@ export const LESSON_TEXTS: LessonText[] = [
             ? `К мечте добавлено ${format(money)} ₽. ${extra === 0 ? 'Мечта защищена: импульсы не забрали ни рубля.' : `Импульсы унесли ${format(extra)} ₽ — вернись к списку завтра.`}`
             : `${format(money)} ₽ added to the dream. ${extra === 0 ? 'Dream protected: impulses took nothing.' : `${format(extra)} ₽ went to impulses — return to the list tomorrow.`}`,
       },
-      reward: 'Награда: +10 к защите мечты и правило паузы 24 часа у Казначея.',
+      reward: 'Награда: +10 к защите мечты.',
       widgets: [
         {
           kind: 'slider',
@@ -1832,7 +1832,7 @@ export const LESSON_TEXTS: LessonText[] = [
             ? `К мечте добавлено ${format(money)} ₽. ${extra === 0 ? 'Мечта защищена: импульсы не забрали ни рубля.' : `Импульсы унесли ${format(extra)} ₽ — вернись к списку завтра.`}`
             : `${format(money)} ₽ added to the dream. ${extra === 0 ? 'Dream protected: impulses took nothing.' : `${format(extra)} ₽ went to impulses — return to the list tomorrow.`}`,
       },
-      reward: 'Reward: +10 to dream defense and the 24-hour pause rule at the Treasurer.',
+      reward: 'Reward: +10 to dream defense.',
       widgets: [
         {
           kind: 'slider',
@@ -1905,7 +1905,7 @@ export const LESSON_TEXTS: LessonText[] = [
             ? `В баночке мечты ${format(money)} ₽ из 300 ₽. ${extra === 0 ? 'Все три баночки на месте — мечта растёт.' : `Мечта потеряла ${format(extra)} ₽ — баночки работают, когда их не смешивают.`}`
             : `${format(money)} ₽ of 300 ₽ in the dream jar. ${extra === 0 ? 'All three jars intact — the dream is growing.' : `The dream lost ${format(extra)} ₽ — jars work when they are not mixed.`}`,
       },
-      reward: 'Награда: +10 к защите мечты и своя раскладка баночек у Казначея.',
+      reward: 'Награда: +10 к защите мечты.',
       widgets: [
         {
           kind: 'sort',
@@ -1978,7 +1978,7 @@ export const LESSON_TEXTS: LessonText[] = [
             ? `В баночке мечты ${format(money)} ₽ из 300 ₽. ${extra === 0 ? 'Все три баночки на месте — мечта растёт.' : `Мечта потеряла ${format(extra)} ₽ — баночки работают, когда их не смешивают.`}`
             : `${format(money)} ₽ of 300 ₽ in the dream jar. ${extra === 0 ? 'All three jars intact — the dream is growing.' : `The dream lost ${format(extra)} ₽ — jars work when they are not mixed.`}`,
       },
-      reward: 'Reward: +10 to dream defense and your own jar split at the Treasurer.',
+      reward: 'Reward: +10 to dream defense.',
       widgets: [
         {
           kind: 'sort',
@@ -2053,7 +2053,7 @@ export const LESSON_TEXTS: LessonText[] = [
             ? `Список закрыт, сэкономлено ${format(money)} ₽. ${extra === 0 ? 'Ни одна витрина не забрала ни рубля — список победил.' : `Витрины забрали ${format(extra)} ₽ — в следующий раз сверяйся со списком.`}`
             : `The list is done, ${format(money)} ₽ saved. ${extra === 0 ? 'No bright shelf took a single ruble — the list won.' : `The shelves took ${format(extra)} ₽ — check the list next time.`}`,
       },
-      reward: 'Награда: +10 к защите от витрин и свой список покупок у Казначея.',
+      reward: 'Награда: +10 к защите от витрин.',
       widgets: [
         {
           kind: 'sort',
@@ -2126,7 +2126,7 @@ export const LESSON_TEXTS: LessonText[] = [
             ? `Список закрыт, сэкономлено ${format(money)} ₽. ${extra === 0 ? 'Ни одна витрина не забрала ни рубля — список победил.' : `Витрины забрали ${format(extra)} ₽ — в следующий раз сверяйся со списком.`}`
             : `The list is done, ${format(money)} ₽ saved. ${extra === 0 ? 'No bright shelf took a single ruble — the list won.' : `The shelves took ${format(extra)} ₽ — check the list next time.`}`,
       },
-      reward: 'Reward: +10 to shelf defense and your own shopping list at the Treasurer.',
+      reward: 'Reward: +10 to shelf defense.',
       widgets: [
         {
           kind: 'sort',
@@ -2201,7 +2201,7 @@ export const LESSON_TEXTS: LessonText[] = [
             ? `В копилке ${format(money)} ₽ за одну неделю челленджа. ${extra === 0 ? 'Лестница растёт — мечта ближе с каждой ступенькой.' : `Мелочи забрали ${format(extra)} ₽ — на следующей неделе начни с лестницы.`}`
             : `В копилке ${format(money)} ₽ за одну неделю челленджа. ${extra === 0 ? 'Лестница растёт — мечта ближе с каждой ступенькой.' : `Мелочи забрали ${format(extra)} ₽ — на следующей неделе начни с лестницы.`}`,
       },
-      reward: 'Награда: +10 к силе привычки и трекер-лесенка в копилке у Казначея.',
+      reward: 'Награда: +10 к силе привычки.',
       widgets: [
         {
           kind: 'slider',
@@ -2272,7 +2272,7 @@ export const LESSON_TEXTS: LessonText[] = [
             ? `В копилке ${format(money)} ₽ за одну неделю челленджа. ${extra === 0 ? 'Лестница растёт — мечта ближе с каждой ступенькой.' : `Мелочи забрали ${format(extra)} ₽ — на следующей неделе начни с лестницы.`}`
             : `В копилке ${format(money)} ₽ за одну неделю челленджа. ${extra === 0 ? 'Лестница растёт — мечта ближе с каждой ступенькой.' : `Мелочи забрали ${format(extra)} ₽ — на следующей неделе начни с лестницы.`}`,
       },
-      reward: 'Reward: +10 to habit power and a ladder tracker for the jar at the Treasurer.',
+      reward: 'Reward: +10 to habit power.',
       widgets: [
         {
           kind: 'slider',

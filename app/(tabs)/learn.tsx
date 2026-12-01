@@ -224,7 +224,7 @@ export default function LearnScreen() {
 
               {text.reward ? (
                 <View style={styles.rewardRow}>
-                  <Ionicons name="gift-outline" size={14} color={palette.amberInk} />
+                  <Ionicons name="trending-up-outline" size={14} color={palette.amberInk} />
                   <Text style={styles.rewardText}>
                     <Text style={styles.rewardLabel}>{t('learn.rewardLabel')}: </Text>
                     {text.reward.replace(/^Награда: /, '').replace(/^Reward: /, '')}
