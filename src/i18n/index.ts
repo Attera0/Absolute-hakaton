@@ -66,7 +66,6 @@ const ru: Dictionary = {
   'goal.amount': 'Сумма, ₽',
   'goal.weeks': 'Срок, недель',
   'goal.saved': 'Уже накоплено, ₽',
-  'goal.recalc': 'Пересчитать план',
   'goal.change': 'Изменить',
   'goal.planOk': 'План сходится',
   'goal.planFix': 'Срок лучше подвинуть',
@@ -75,6 +74,8 @@ const ru: Dictionary = {
   'goal.remaining': 'Осталось',
   'goal.term': 'Срок',
   'goal.weeksValue': '{count} нед.',
+  'goal.weeklyWithExtra': '+{amount}/нед',
+  'goal.weeksSavedShort': '−{count} нед.',
   'goal.fits': 'Взнос вписывается в учебный остаток сценария. Кредит не нужен.',
   'goal.collected': 'Цель уже собрана',
   'goal.makeContribution': 'Сделал взнос {amount}',
@@ -114,9 +115,7 @@ const ru: Dictionary = {
   'goalIf.plus': '+{amount} ₽ в день',
   'goalIf.now': 'Сейчас',
   'goalIf.withExtra': 'С добавкой',
-  'goalIf.withExtraWeek': 'Взнос за неделю',
   'goalIf.perDayShort': 'в день',
-  'goalIf.perWeek': 'в неделю',
   'goalIf.savedLabel': 'Сэкономишь {value}',
   'goalIf.savedNone': 'прибавь немного — срок сократится',
   'goalIf.done': 'Цель уже собрана: экономить больше не нужно.',
@@ -127,7 +126,6 @@ const ru: Dictionary = {
   'goalIf.faster': 'Это в {factor} раза быстрее.',
   'goalIf.custom': 'Своя сумма',
   'goalIf.customPlaceholder': 'Другая сумма, ₽',
-  'goalIf.customHint': 'Сумму можно считать в день или за неделю — всё пересчитается сразу.',
 
   'learn.title': 'Учёба',
   'learn.subtitle':
@@ -365,7 +363,6 @@ const ru: Dictionary = {
   'chat.photoAccessibility': 'Фото товара',
   'chat.error':
     'Что-то связь подвисла. Давай попробуем ещё раз — а пока правило простое: цена больше недельного взноса в цель ⇒ это уже не «мелочь».',
-  'chat.micUnavailable': 'Голосовой ввод доступен в приложении (в веб-версии и Expo Go — нет)',
   'chat.camera': 'Снять на камеру',
   'chat.gallery': 'Выбрать из галереи',
 
@@ -923,7 +920,6 @@ const en: Dictionary = {
   'goal.amount': 'Amount, ₽',
   'goal.weeks': 'Term, weeks',
   'goal.saved': 'Saved so far, ₽',
-  'goal.recalc': 'Recalculate plan',
   'goal.change': 'Edit',
   'goal.planOk': 'Plan fits',
   'goal.planFix': 'Stretch the term',
@@ -932,6 +928,8 @@ const en: Dictionary = {
   'goal.remaining': 'Remaining',
   'goal.term': 'Term',
   'goal.weeksValue': '{count} wk',
+  'goal.weeklyWithExtra': '+{amount}/wk',
+  'goal.weeksSavedShort': '−{count} wk',
   'goal.fits': 'The top-up fits the training surplus. No loan needed.',
   'goal.collected': 'Goal already reached',
   'goal.makeContribution': 'Added {amount}',
@@ -971,9 +969,7 @@ const en: Dictionary = {
   'goalIf.plus': '+{amount} ₽ a day',
   'goalIf.now': 'Now',
   'goalIf.withExtra': 'With extra',
-  'goalIf.withExtraWeek': 'Weekly top-up',
   'goalIf.perDayShort': 'a day',
-  'goalIf.perWeek': 'a week',
   'goalIf.savedLabel': 'You save {value}',
   'goalIf.savedNone': 'add a bit and the date moves up',
   'goalIf.done': 'The goal is already reached — no need to save more.',
@@ -984,7 +980,6 @@ const en: Dictionary = {
   'goalIf.faster': 'That is {factor}× faster.',
   'goalIf.custom': 'Own amount',
   'goalIf.customPlaceholder': 'Other amount, ₽',
-  'goalIf.customHint': 'Type a daily or weekly amount — everything recalculates instantly.',
 
   'learn.title': 'Learn',
   'learn.subtitle': 'Lessons from real life: first salary, sales, weekend trips. Each one ends with a quiz.',
@@ -1221,7 +1216,6 @@ const en: Dictionary = {
   'chat.photoAccessibility': 'Product photo',
   'chat.error':
     'The connection hiccuped. Let us try again — meanwhile the rule is simple: a price above one weekly top-up is not a small thing.',
-  'chat.micUnavailable': 'Voice input works in the app (not on the web or in Expo Go)',
   'chat.camera': 'Take a photo',
   'chat.gallery': 'Pick from gallery',
 

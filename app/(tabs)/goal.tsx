@@ -66,6 +66,9 @@ export default function GoalScreen() {
   const moveCushionToGoal = useAppStore((s) => s.moveCushionToGoal);
   const doneActions = useAppStore((s) => s.doneActions);
   const toggleAction = useAppStore((s) => s.toggleAction);
+  // Добавка в день из симулятора «Что если?» — поднимается в экран цели,
+  // чтобы верхние плашки («Взнос в неделю», «Срок») пересчитывались сразу.
+  const [ifExtra, setIfExtra] = useState(0);
 
   const profile = getProfile(profileId);
   const kids = profile.ageGroup === 'kids';
@@ -74,6 +77,20 @@ export default function GoalScreen() {
     [goal, profile, locale]
   );
   const progress = goal.targetAmount <= 0 ? 0 : goal.savedAmount / goal.targetAmount;
+
+  // Что если +N ₽ в день: плашки «Взнос в неделю» и «Срок» считаются
+  // по увеличенному темпу. Подсказка про «выше запаса» завязана на
+  // базовый план цели — она не должна мерцать от выбора чипа.
+  const ifWeeklyExtra = ifExtra * 7;
+  const ifWeekly = plan.weeklyAmount + ifWeeklyExtra;
+  const ifWeeks =
+    plan.remaining <= 0
+      ? 0
+      : ifWeekly > 0
+        ? Math.max(1, Math.ceil(plan.remaining / ifWeekly))
+        : plan.weeks;
+  const weeksSaved = Math.max(0, plan.weeks - ifWeeks);
+  const ifActive = ifExtra > 0 && plan.remaining > 0;
 
   // Используем goal напрямую как controlled values — синхронизация через key
   const target = goal.targetAmount.toString();
@@ -148,7 +165,14 @@ export default function GoalScreen() {
         <View style={styles.metricRow}>
           <View style={styles.metricCell}>
             <Text style={styles.metricLabel}>{t('goal.weekly')}</Text>
-            <Text style={styles.metricValue}>{formatMoney(plan.weeklyAmount, locale)}</Text>
+            <Text style={styles.metricValue}>
+              {formatMoney(ifActive ? ifWeekly : plan.weeklyAmount, locale)}
+            </Text>
+            {ifActive ? (
+              <Text style={styles.metricExtra}>
+                {t('goal.weeklyWithExtra', { amount: formatMoney(ifWeeklyExtra, locale) })}
+              </Text>
+            ) : null}
           </View>
           <View style={styles.metricCell}>
             <Text style={styles.metricLabel}>{t('goal.remaining')}</Text>
@@ -157,8 +181,13 @@ export default function GoalScreen() {
           <View style={styles.metricCell}>
             <Text style={styles.metricLabel}>{t('goal.term')}</Text>
             <Text style={styles.metricValue}>
-              {t('goal.weeksValue', { count: plan.weeks })}
+              {t('goal.weeksValue', { count: ifActive ? ifWeeks : plan.weeks })}
             </Text>
+            {ifActive && weeksSaved > 0 ? (
+              <Text style={styles.metricExtra}>
+                {t('goal.weeksSavedShort', { count: weeksSaved })}
+              </Text>
+            ) : null}
           </View>
         </View>
 
@@ -372,8 +401,13 @@ export default function GoalScreen() {
         </Card>
       ) : null}
 
-      {/* Симулятор «что если»: добавка в день → новая дата и экономия срока. */}
-      <GoalIfSimulator remaining={plan.remaining} weeklyAmount={plan.weeklyAmount} />
+      {/* Симулятор «что если»: добавка в день пересчитывает и верхние плашки цели. */}
+      <GoalIfSimulator
+        remaining={plan.remaining}
+        weeklyAmount={plan.weeklyAmount}
+        extra={ifExtra}
+        onExtraChange={setIfExtra}
+      />
 
       {/* Параметры: свёрнуты, раскрываются кнопкой «Изменить». */}
       <View style={styles.paramsBlock}>
@@ -458,8 +492,6 @@ export default function GoalScreen() {
                 />
               ))}
             </View>
-
-            <PrimaryButton title={t('goal.recalc')} onPress={() => {}} icon="calculator-outline" />
           </Card>
         ) : null}
       </View>
@@ -579,6 +611,11 @@ const makeStyles = (palette: Palette) =>
       fontWeight: '800',
       color: palette.heroInk,
       letterSpacing: -0.2,
+    },
+    metricExtra: {
+      fontSize: 9.5,
+      fontWeight: '700',
+      color: palette.goldSoft,
     },
     warning: {
       flexDirection: 'row',

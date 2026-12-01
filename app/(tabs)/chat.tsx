@@ -8,6 +8,7 @@ import {
   Easing,
   Image,
   KeyboardAvoidingView,
+  NativeModules,
   Platform,
   Pressable,
   ScrollView,
@@ -91,13 +92,14 @@ export default function ChatScreen() {
     return `${chatIdRef.current}`;
   };
 
-  // Голосовой ввод: модуль expo-speech-recognition грузим через require в
-  // try/catch. Проверять NativeModules.ExpoSpeechRecognition нельзя: в
-  // dev-клиенте Expo ключ может отсутствовать до первого require, и кнопка
-  // микрофона «тихо» пропадала даже на рабочем девайсе. Если модуль не
-  // загрузился (Expo Go, веб) — показываем задизейбленный микрофон.
+  // Голосовой ввод: сначала проверяем зарегистрированный нативный модуль.
+  // В Expo Go его нет — require('expo-speech-recognition') там бросает
+  // «Cannot find native module», поэтому require вызываем только если
+  // NativeModules.ExpoSpeechRecognition существует. Если натива нет — кнопка
+  // микрофона тихо скрывается, остаётся стандартная кнопка отправки.
   useEffect(() => {
     (async () => {
+      if (!NativeModules?.ExpoSpeechRecognition) return;
       try {
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         const mod = require('expo-speech-recognition') as {
@@ -111,7 +113,7 @@ export default function ChatScreen() {
           setSpeechAvailable(true);
         }
       } catch {
-        // Expo Go / веб: нативной части нет — остаёмся в режиме «нет микрофона».
+        // Модуль не загрузился — остаёмся в режиме «нет микрофона».
       }
     })();
   }, []);
@@ -482,14 +484,6 @@ export default function ChatScreen() {
               ]}>
               <Ionicons name="mic-outline" size={20} color={palette.emeraldDark} />
             </Pressable>
-          ) : !speechAvailable && draft.trim().length === 0 ? (
-            // Модуль недоступен (Expo Go/веб): микрофон виден, но не активен —
-            // фича не «пропадает» молча.
-            <View
-              accessibilityLabel={t('chat.micUnavailable')}
-              style={styles.mic}>
-              <Ionicons name="mic-off-outline" size={20} color={palette.subtle} />
-            </View>
           ) : (
             <Pressable
               onPress={() => send(draft)}
