@@ -7,6 +7,7 @@
  * литерально (совместимо с нативом и вебом).
  */
 import { type AgeGroup, type Locale } from '@/src/types';
+import { getKlinchApiKey } from './secretKey';
 
 const DEFAULT_BASE = 'https://ru.klinch.cloud/v1';
 const DEFAULT_MODEL = 'claude-haiku-5.5';
@@ -74,9 +75,10 @@ function readEnv(key: string): string | undefined {
  * Статический снимок окружения. Каждая переменная читается литеральным
  * process.env.EXPO_PUBLIC_* — именно так Metro вшивает их в release-бандл.
  * Добавление новой переменной = добавить строку сюда.
+ * Ключ API здесь НЕ хранится: он собирается в secretKey.getKlinchApiKey()
+ * из замаскированных массивов, чтобы в бандле не было открытой строки ключа.
  */
 const ENV = {
-  EXPO_PUBLIC_KLINCH_API_KEY: process.env.EXPO_PUBLIC_KLINCH_API_KEY,
   EXPO_PUBLIC_KLINCH_BASE_URL: process.env.EXPO_PUBLIC_KLINCH_BASE_URL,
   EXPO_PUBLIC_KLINCH_MODEL: process.env.EXPO_PUBLIC_KLINCH_MODEL,
   EXPO_PUBLIC_KLINCH_FALLBACK_MODEL_1: process.env.EXPO_PUBLIC_KLINCH_FALLBACK_MODEL_1,
@@ -84,9 +86,10 @@ const ENV = {
 } as const;
 
 function readApiKey(): string | undefined {
-  const raw = readEnv('EXPO_PUBLIC_KLINCH_API_KEY')?.trim();
-  if (!raw || raw === 'undefined' || raw === 'null') return undefined;
-  return raw;
+  // Ключ не из окружения, а из замаскированных массивов (см. secretKey.ts):
+  // в бандле нет ни открытой строки ключа, ни литерала EXPO_PUBLIC_KLINCH_API_KEY,
+  // который Metro инлайнил бы в релизную сборку.
+  return getKlinchApiKey();
 }
 
 function baseUrl(): string {
