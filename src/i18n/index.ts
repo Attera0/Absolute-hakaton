@@ -88,6 +88,19 @@ const ru: Dictionary = {
   'goal.splitFree': 'свободные ({percent}%)',
   'goal.splitHint':
     'Подушка — запас на неожиданности, свободные — трать без чувства вины. Цифры видны только тебе.',
+  'goal.splitSavedTitle': 'Копилка по правилу 70 / 20 / 10',
+  'goal.splitSavedHintOn':
+    'Каждый взнос делится: 70% в цель, 20% в подушку, 10% свободные. Ниже — суммы за всё время.',
+  'goal.splitSavedHintOff':
+    'Режим выключен: взносы целиком идут в цель. Отложенное раньше остаётся здесь.',
+  'goal.splitModeOn': 'режим включён',
+  'goal.splitModeOff': 'режим выключен',
+  'goal.splitGoalSaved': 'в цель, всего',
+  'goal.splitCushionSaved': 'подушка, всего',
+  'goal.splitFreeSaved': 'свободные, всего',
+  'goal.splitOffHint':
+    'Отложено по правилу: подушка {cushion}, свободные {free}. Суммы остаются, новые взносы целиком пойдут в цель.',
+  'goal.splitMoveCushion': 'Вернуть подушку {amount} в цель',
   'goal.reset': 'Сбросить прогресс цели',
   'goal.checklist': 'Чеклист плана',
   'goal.history': 'История взносов',
@@ -101,7 +114,9 @@ const ru: Dictionary = {
   'goalIf.plus': '+{amount} ₽ в день',
   'goalIf.now': 'Сейчас',
   'goalIf.withExtra': 'С добавкой',
+  'goalIf.withExtraWeek': 'Взнос за неделю',
   'goalIf.perDayShort': 'в день',
+  'goalIf.perWeek': 'в неделю',
   'goalIf.savedLabel': 'Сэкономишь {value}',
   'goalIf.savedNone': 'прибавь немного — срок сократится',
   'goalIf.done': 'Цель уже собрана: экономить больше не нужно.',
@@ -112,7 +127,7 @@ const ru: Dictionary = {
   'goalIf.faster': 'Это в {factor} раза быстрее.',
   'goalIf.custom': 'Своя сумма',
   'goalIf.customPlaceholder': 'Другая сумма, ₽',
-  'goalIf.customHint': 'Введи любую сумму в день — дата и недели пересчитаются сразу.',
+  'goalIf.customHint': 'Сумму можно считать в день или за неделю — всё пересчитается сразу.',
 
   'learn.title': 'Учёба',
   'learn.subtitle':
@@ -350,6 +365,7 @@ const ru: Dictionary = {
   'chat.photoAccessibility': 'Фото товара',
   'chat.error':
     'Что-то связь подвисла. Давай попробуем ещё раз — а пока правило простое: цена больше недельного взноса в цель ⇒ это уже не «мелочь».',
+  'chat.micUnavailable': 'Голосовой ввод доступен в приложении (в веб-версии и Expo Go — нет)',
   'chat.camera': 'Снять на камеру',
   'chat.gallery': 'Выбрать из галереи',
 
@@ -671,6 +687,90 @@ const ru: Dictionary = {
     'Я Казначей — жёлтый монстрик-дворецкий из «Творецкого» ✨ Помогаю копить на цель, проверять ценники по фото и разбираться с бюджетом в сценарии «{profile}». Спроси, сколько недель копить на мечту, — посчитаю по твоим цифрам.',
   'fallback.welcome': 'Напиши или пришли фото ценника — посчитаю по цифрам сценария.',
 
+  // Варианты ответов (п.8): один вопрос — разные формулировки, без повторов подряд.
+  'fallback.howAreYou.2':
+    'По делу: в сценарии «{profile}» всё под контролем. А у тебя как? Если хочешь — посчитаем что-нибудь.',
+  'fallback.howAreYou.3':
+    'Цифры в сценарии «{profile}» в порядке, я слежу. Рассказывай, что у тебя нового — или сразу спроси про бюджет.',
+  'fallback.greeting.2':
+    'Привет! Казначей на посту. В сценарии «{profile}» всё посчитано — спрашивай про цель, подушку или ценник.',
+  'fallback.greeting.3':
+    'Рад тебя видеть! Могу проверить покупку по фото, пересчитать цель или найти лишние подписки.',
+  'fallback.pillow.2':
+    'Подушка — про спокойствие, а не про проценты. Начни с одной суммы «на всякий случай» ≈ месяц трат и пополняй её в сценарии «{profile}» понемногу каждую неделю.',
+  'fallback.pillow.3':
+    'Правило простое: подушка раньше «хотелок». Отложи часть взноса сразу, а остаток — в цель. В сценарии «{profile}» это уже настроено.',
+  'fallback.purchase.2':
+    'Быстрый тест: раздели цену на недельный взнос. Вышло больше трёх — цена «съедает» недели цели. Хочешь точно — пришли фото ценника через 📷.',
+  'fallback.purchase.3':
+    'Два вопроса к любой покупке: «запланировано ли?» и «сколько взносов она стоит?». Второе считаем делением цены на недельный взнос — прямо по цифрам сценария.',
+  'fallback.subs.2':
+    'Пройди по списку подписок и спроси себя: пользовался ли в этом месяце? Нет — это кандидат на отмену. Так экономия становится заметной.',
+  'fallback.subs.3':
+    'Подписки любят тишину: по одной в месяц незаметно, вместе — приличная статья. Собери их список и оставь только нужные.',
+  'fallback.budget.2':
+    'Простая рамка: нужды — желания — запас. Если нужды съедают больше половины, начни с малого запаса (5–10%) и постепенно расширяй.',
+  'fallback.budget.3':
+    'Бюджет — это не запреты, а раскладка: сколько на нужды, сколько на радости, сколько в запас. Разбор — в уроке про бюджет.',
+  'fallback.taxi.2':
+    'Посчитай поездки за неделю: сколько из них можно заменить пешком или автобусом? Одна замена — уже плюс к цели.',
+  'fallback.taxi.3':
+    'Такси удобно ограничить лимитом на неделю. Не запрет — просто план: до лимита едем, после — маршрутом подешевле.',
+  'fallback.impulse.2':
+    'Правило 48 часов: добавь «хотелку» в список и подожди два дня. Осталась актуальной — вписываем в цель, нет — деньги остаются.',
+  'fallback.impulse.3':
+    'Импульсная покупка — это решение за минуту против недель взносов. Пауза на два дня возвращает контроль.',
+  'fallback.transfers.2':
+    'Помощь близким — благородно, но планируй её как статью бюджета: заранее и без ущерба цели.',
+  'fallback.transfers.3':
+    'Если переводы близким регулярные — заложи их в план сразу, тогда они не бьют по взносу в цель.',
+  'fallback.card.2':
+    'Никому не диктуй код из СМС и CVV — даже «службе безопасности». Сомневаешься — положи трубку и позвони самому в банк по номеру с карты.',
+  'fallback.card.3':
+    'Мошенники спешат: торопят, пугают блокировкой. Настоящий банк не просит коды. Урок «Безопасность карты» — короткий чеклист.',
+  'fallback.credit.2':
+    'Рассрочка выглядит бесплатно, но это будущие недели, уже потраченные. Здесь учим сначала копить, потом решать.',
+  'fallback.credit.3':
+    'Кредит — перенос траты в будущее с платой за время. Учебный порядок такой: цель → срок → взнос, и только потом разговор о займах.',
+  'fallback.invest.2':
+    'Про акции и крипту здесь не консультируем. Зато подушка и цель считаются по твоим цифрам — начнём с них?',
+  'fallback.invest.3':
+    'Биржа — вне гида. Наш путь: подушка, бюджет, план на цель. Всё по вымышленному сценарию.',
+  'fallback.cafe.2':
+    'Считай не чашки, а недели: цена привычки за месяц против одного взноса в цель. Иногда видно сразу.',
+  'fallback.cafe.3':
+    'Не запрещай кафе — задай лимит: сколько раз в неделю, и остаток переносится на следующую.',
+  'fallback.clothes':
+    'Одежда и техника: сравни цену с недельным взносом и спроси, сколько раз ты это носишь/включаешь в месяц. Часто «дешёвая» вещь за сезон выходит дороже.',
+  'fallback.clothes.2':
+    'Примерка по бюджету: цена ÷ недельный взнос. Если вышло больше трёх — подожди распродажу или выбери вариант проще.',
+  'fallback.clothes.3':
+    'Техника любит план: фиксируй модель и цену заранее и копи на неё как на цель, а не бери рассрочку.',
+  'fallback.delivery':
+    'Доставка удобна, но сборка+сервис добавляют к чеку. Раз в неделю вместо трёх — уже заметная экономия в сценарии.',
+  'fallback.delivery.2':
+    'Правило доставки: считай полную цену (еда + доставка + сервис) и сравни с неделю взноса. Часто дешевле забрать самому.',
+  'fallback.delivery.3':
+    'Доставка — не враг, а статья. Заложи лимит на неделю и не выходи за него.',
+  'fallback.rent':
+    'Аренда и коммуналка — база бюджета: платёж №1. Сначала они, потом цель, потом остальное.',
+  'fallback.rent.2':
+    'Коммуналку удобно округлять вверх с запасом: переплата остаётся как мини-подушка на месяц, где счётчики «прыгнули» вверх.',
+  'fallback.rent.3':
+    'Если аренда съедает больше половины дохода — это сигнал: пересчитай бюджет по рамке 50/30/20 и ищи, где ужать желания.',
+  'fallback.praise':
+    'Спасибо! Ты молодец: сам задал цель и держишь план 👏 Взнос на этой неделе — уже шаг к мечте.',
+  'fallback.praise.2':
+    'Ты отлично ведёшь цифры: чеклист, взносы, цель. Так держать — сценарий «{profile}» тобой гордится!',
+  'fallback.praise.3':
+    'Приятно слышать! Но похвалы заслуживаешь ты: план есть, взносы идут. Я только считаю 🙂',
+  'fallback.realness':
+    'Я виртуальный Казначей — цифровой дворецкий из «Творецкого». Настоящий, но не человек: считаю по твоим цифрам и не подвожу.',
+  'fallback.realness.2':
+    'Я не человек — я Казначей, цифровой монстрик-дворецкий. Зато всегда на связи и честно считаю по сценарию «{profile}».',
+  'fallback.realness.3':
+    'Настоящий я в том смысле, в каком настоящая таблица: честно считаю, ничего не скрываю. Человеком не прикидываюсь.',
+
   // Детский режим 6–13 лет: те же темы, но словами, которые понятны ребёнку.
   'fallback.kids.hello':
     'Привет! Я Казначей ✨ Помогаю с копилкой и карманными деньгами. Спроси, сколько копить на самокат или подарок маме — посчитаю по шагам.',
@@ -725,6 +825,14 @@ const ru: Dictionary = {
     'Подарок маме или другу — приятное дело. Если откладывать понемногу каждый раз, в нужный день наберётся нужная сумма.',
   'fallback.kids.scooter':
     'Самокат — классная цель! Напиши его цену, и я посчитаю: сколько недель нужно копить и сколько откладывать каждую неделю.',
+  'fallback.kids.praise':
+    'Ты молодец — копишь и не сдаёшься 👏 Ещё чуть-чуть, и цель у тебя в кармане!',
+  'fallback.kids.praise.2':
+    'Здорово, что ты считаешь свои деньги! Таких аккуратных копилок я ещё не видел.',
+  'fallback.kids.realness':
+    'Я Казначей — монстрик-дворецкий. Не человек, зато живу в копилке и всегда на связи!',
+  'fallback.kids.realness.2':
+    'Я не человек, я Казначей ✨ Живу в приложении, помогаю с копилкой и считаю по шагам.',
 
   'prompt.insightRewrite':
     'Профиль: {profile}. {story}\nКарточка правила: {title}.\nФакты: {facts}.\nЧерновик: {summary}\nПерепиши черновик теплее и яснее, не меняя факты и не добавляя продукты. Отвечай на русском языке.',
@@ -837,6 +945,19 @@ const en: Dictionary = {
   'goal.splitFree': 'free spend ({percent}%)',
   'goal.splitHint':
     'The cushion covers surprises; the free part spends with no guilt. Only you can see these numbers.',
+  'goal.splitSavedTitle': 'Piggy bank by the 70 / 20 / 10 rule',
+  'goal.splitSavedHintOn':
+    'Every top-up splits: 70% to the goal, 20% to the cushion, 10% free. Totals are below.',
+  'goal.splitSavedHintOff':
+    'The mode is off: top-ups go to the goal in full. What was set aside stays here.',
+  'goal.splitModeOn': 'mode on',
+  'goal.splitModeOff': 'mode off',
+  'goal.splitGoalSaved': 'to the goal, total',
+  'goal.splitCushionSaved': 'cushion, total',
+  'goal.splitFreeSaved': 'free spend, total',
+  'goal.splitOffHint':
+    'Set aside by the rule: cushion {cushion}, free {free}. The amounts stay, new top-ups go to the goal in full.',
+  'goal.splitMoveCushion': 'Move the cushion {amount} back to the goal',
   'goal.reset': 'Reset goal progress',
   'goal.checklist': 'Plan checklist',
   'goal.history': 'Top-up history',
@@ -850,7 +971,9 @@ const en: Dictionary = {
   'goalIf.plus': '+{amount} ₽ a day',
   'goalIf.now': 'Now',
   'goalIf.withExtra': 'With extra',
+  'goalIf.withExtraWeek': 'Weekly top-up',
   'goalIf.perDayShort': 'a day',
+  'goalIf.perWeek': 'a week',
   'goalIf.savedLabel': 'You save {value}',
   'goalIf.savedNone': 'add a bit and the date moves up',
   'goalIf.done': 'The goal is already reached — no need to save more.',
@@ -861,7 +984,7 @@ const en: Dictionary = {
   'goalIf.faster': 'That is {factor}× faster.',
   'goalIf.custom': 'Own amount',
   'goalIf.customPlaceholder': 'Other amount, ₽',
-  'goalIf.customHint': 'Type any daily amount — the date and weeks update instantly.',
+  'goalIf.customHint': 'Type a daily or weekly amount — everything recalculates instantly.',
 
   'learn.title': 'Learn',
   'learn.subtitle': 'Lessons from real life: first salary, sales, weekend trips. Each one ends with a quiz.',
@@ -1098,6 +1221,7 @@ const en: Dictionary = {
   'chat.photoAccessibility': 'Product photo',
   'chat.error':
     'The connection hiccuped. Let us try again — meanwhile the rule is simple: a price above one weekly top-up is not a small thing.',
+  'chat.micUnavailable': 'Voice input works in the app (not on the web or in Expo Go)',
   'chat.camera': 'Take a photo',
   'chat.gallery': 'Pick from gallery',
 
@@ -1419,6 +1543,90 @@ const en: Dictionary = {
     'I am Treasurer — the yellow monster-butler of Tvoretsky ✨ I help you save for a goal, check price tags from photos and make sense of your budget in the “{profile}” scenario. Ask how many weeks to save for a dream — I will count with your numbers.',
   'fallback.welcome': 'Type or send a photo of a price tag — I will use the scenario numbers.',
 
+  // Response variants (item 8): one question — different phrasings, no back-to-back repeats.
+  'fallback.howAreYou.2':
+    'Straight to the point: the “{profile}” scenario is under control. And how are you? If you want — we can count something.',
+  'fallback.howAreYou.3':
+    'The “{profile}” numbers look fine, I keep an eye on them. Tell me what is new with you — or ask about the budget right away.',
+  'fallback.greeting.2':
+    'Hi! Treasurer on duty. Everything in the “{profile}” scenario is counted — ask about the goal, the cushion or a price tag.',
+  'fallback.greeting.3':
+    'Glad to see you! I can check a purchase from a photo, recalculate the goal or find idle subscriptions.',
+  'fallback.pillow.2':
+    'The pillow is about peace of mind, not interest. Start with one “just in case” amount ≈ a month of expenses and top it up little by little every week in the “{profile}” scenario.',
+  'fallback.pillow.3':
+    'The rule is simple: the pillow before “wants”. Set part of the top-up aside first, the rest goes to the goal. In the “{profile}” scenario this is already set up.',
+  'fallback.purchase.2':
+    'Quick test: divide the price by the weekly top-up. Above three — the price eats weeks of your goal. Want an exact check — send a photo of the price tag via 📷.',
+  'fallback.purchase.3':
+    'Two questions for any purchase: “was it planned?” and “how many top-ups does it cost?”. The second is the price divided by the weekly top-up — right from your scenario numbers.',
+  'fallback.subs.2':
+    'Walk through your subscription list and ask: did I use it this month? No — it is a candidate to cancel. The savings become visible fast.',
+  'fallback.subs.3':
+    'Subscriptions love silence: one at a time they are invisible, together a decent line item. List them and keep only the ones you use.',
+  'fallback.budget.2':
+    'A simple frame: needs — wants — reserve. If needs eat more than half, start with a small reserve (5–10%) and grow it gradually.',
+  'fallback.budget.3':
+    'A budget is not bans, it is a layout: how much for needs, for joys, for the reserve. The breakdown is in the budget lesson.',
+  'fallback.taxi.2':
+    'Count your trips for a week: how many could be a walk or a bus ride? One swap is already a plus for the goal.',
+  'fallback.taxi.3':
+    'Cap taxi rides with a weekly limit. Not a ban — a plan: before the limit we ride, after — a cheaper route.',
+  'fallback.impulse.2':
+    'The 48-hour rule: add the “want” to a list and wait two days. Still relevant — put it into the goal; if not — the money stays.',
+  'fallback.impulse.3':
+    'An impulse buy is a one-minute decision against weeks of top-ups. A two-day pause returns control.',
+  'fallback.transfers.2':
+    'Helping family is noble, but plan it as a budget line: in advance, without hurting the goal.',
+  'fallback.transfers.3':
+    'If transfers to family are regular — put them into the plan right away, then they do not hit the goal top-up.',
+  'fallback.card.2':
+    'Never dictate your SMS code or CVV to anyone — even a “security team”. In doubt — hang up and call the bank yourself using the number on the card.',
+  'fallback.card.3':
+    'Scammers rush you: hurry, threaten with a block. A real bank never asks for codes. The “Card safety” lesson has a short checklist.',
+  'fallback.credit.2':
+    'Installments look free, but these are future weeks already spent. Here we learn to save first, decide later.',
+  'fallback.credit.3':
+    'A loan moves a purchase into the future with a fee for time. The learning order: goal → term → top-up, and only then talk about loans.',
+  'fallback.invest.2':
+    'We do not advise on stocks or crypto here. But the cushion and the goal are counted on your numbers — shall we start with them?',
+  'fallback.invest.3':
+    'The exchange is outside this guide. Our path: pillow, budget, a plan for the goal — all on the fictional scenario.',
+  'fallback.cafe.2':
+    'Count weeks, not cups: the habit’s monthly price versus one top-up. Sometimes it is obvious at once.',
+  'fallback.cafe.3':
+    'Do not ban cafés — set a limit: how many times a week, and the remainder carries over.',
+  'fallback.clothes':
+    'Clothes and gadgets: compare the price with the weekly top-up and ask how often you will wear or turn it on each month. Often the “cheap” thing costs more per season.',
+  'fallback.clothes.2':
+    'Fitting room by budget: price ÷ weekly top-up. Above three — wait for a sale or pick a simpler option.',
+  'fallback.clothes.3':
+    'Gadgets love a plan: fix the model and price in advance and save for it like a goal instead of an installment.',
+  'fallback.delivery':
+    'Delivery is convenient, but fees add to the check. Once a week instead of three — already a visible saving in the scenario.',
+  'fallback.delivery.2':
+    'The delivery rule: count the full price (food + delivery + service) and compare with a week of top-ups. Often cheaper to pick up yourself.',
+  'fallback.delivery.3':
+    'Delivery is not an enemy, it is a line item. Set a weekly limit and do not cross it.',
+  'fallback.rent':
+    'Rent and utilities are the base of a budget: payment #1. First these, then the goal, then the rest.',
+  'fallback.rent.2':
+    'Round utilities up with a small buffer: the overpay stays as a mini-cushion for a month when meters jump.',
+  'fallback.rent.3':
+    'If rent eats more than half of income, that is a signal: recheck the budget with the 50/30/20 frame and trim the wants.',
+  'fallback.praise':
+    'Thanks! You are doing great: you set the goal and keep the plan 👏 This week’s top-up is already a step to the dream.',
+  'fallback.praise.2':
+    'You keep your numbers well: checklist, top-ups, goal. Keep it up — the “{profile}” scenario is proud of you!',
+  'fallback.praise.3':
+    'Nice to hear! But you deserve the praise: the plan exists, top-ups flow. I only count 🙂',
+  'fallback.realness':
+    'I am a virtual Treasurer — a digital butler from Tvoretsky. Real, but not human: I count with your numbers and never let you down.',
+  'fallback.realness.2':
+    'I am not a human — I am Treasurer, a digital monster-butler. Still always online and honestly counting on the “{profile}” scenario.',
+  'fallback.realness.3':
+    'Real the way a spreadsheet is real: honestly counting, hiding nothing. I do not pretend to be a human.',
+
   'fallback.kids.hello':
     'Hi! I am Treasurer ✨ I help with your piggy bank and pocket money. Ask how much to save for a scooter or a gift for mom — I will count step by step.',
   'fallback.kids.selfAbout':
@@ -1471,6 +1679,14 @@ const en: Dictionary = {
     'A gift for mom or a friend always feels good. Save a little every time and on the day you will have enough.',
   'fallback.kids.scooter':
     'A scooter is a great goal! Send me the price and I will count how many weeks it takes and how much to save each week.',
+  'fallback.kids.praise':
+    'You are doing great — saving and not giving up 👏 A bit more, and the goal is yours!',
+  'fallback.kids.praise.2':
+    'It is great that you count your money! I have never seen such careful piggy banks.',
+  'fallback.kids.realness':
+    'I am Treasurer, a monster-butler. Not a human, but I live in the piggy bank and am always online!',
+  'fallback.kids.realness.2':
+    'I am not a human, I am Treasurer ✨ I live in the app, help with the piggy bank and count step by step.',
 
   'prompt.insightRewrite':
     'Profile: {profile}. {story}\nRule card: {title}.\nFacts: {facts}.\nDraft: {summary}\nRewrite the draft warmer and clearer, keeping the facts and adding no products. Answer in English.',

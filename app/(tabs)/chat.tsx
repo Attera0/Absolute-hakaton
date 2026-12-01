@@ -8,7 +8,6 @@ import {
   Easing,
   Image,
   KeyboardAvoidingView,
-  NativeModules,
   Platform,
   Pressable,
   ScrollView,
@@ -72,6 +71,12 @@ export default function ChatScreen() {
   const [attachment, setAttachment] = useState<Attachment | null>(null);
   const [recording, setRecording] = useState(false);
   const [speechAvailable, setSpeechAvailable] = useState(false);
+  const speechModuleRef = useRef<{
+    start?: (opts: { lang: string; interimResults: boolean; continuous: boolean }) => void;
+    stop?: () => void;
+    requestPermissionsAsync?: () => Promise<{ granted: boolean }>;
+    addListener?: (event: string, cb: (e: { isFinal: boolean; results: { transcript: string }[] }) => void) => { remove: () => void };
+  } | null>(null);
   const pulseAnim = useRef(new Animated.Value(0));
   // Pulse-индикатор записи: interpolate создаёт производное анимированное
   // значение, не читая текущее значение ref.
@@ -86,37 +91,27 @@ export default function ChatScreen() {
     return `${chatIdRef.current}`;
   };
 
-  // Голосовой ввод: загружаем нативный модуль ExpoSpeechRecognition
-  // динамически — в Expo Go модуль не зарегистрирован, и статический импорт
-  // падал бы с Cannot find native module. Если модуль недоступен, кнопка
-  // микрофона просто не рендерится.
-  const speechModuleRef = useRef<{
-    start?: (opts: { lang: string; interimResults: boolean; continuous: boolean }) => void;
-    stop?: () => void;
-    requestPermissionsAsync?: () => Promise<{ granted: boolean }>;
-    addListener?: (event: string, cb: (e: { isFinal: boolean; results: { transcript: string }[] }) => void) => { remove: () => void };
-  } | null>(null);
-
+  // Голосовой ввод: модуль expo-speech-recognition грузим через require в
+  // try/catch. Проверять NativeModules.ExpoSpeechRecognition нельзя: в
+  // dev-клиенте Expo ключ может отсутствовать до первого require, и кнопка
+  // микрофона «тихо» пропадала даже на рабочем девайсе. Если модуль не
+  // загрузился (Expo Go, веб) — показываем задизейбленный микрофон.
   useEffect(() => {
     (async () => {
       try {
-        // Проверяем, зарегистрирован ли нативный модуль (в Expo Go — нет).
-        const native = NativeModules.ExpoSpeechRecognition;
-        if (!native) return;
-        // Динамическая загрузка только когда нативная часть реально есть.
         // eslint-disable-next-line @typescript-eslint/no-require-imports
-        const mod = (await require('expo-speech-recognition')) as {
+        const mod = require('expo-speech-recognition') as {
           start?: (opts: { lang: string; interimResults: boolean; continuous: boolean }) => void;
           stop?: () => void;
           requestPermissionsAsync?: () => Promise<{ granted: boolean }>;
           addListener?: (event: string, cb: (e: { isFinal: boolean; results: { transcript: string }[] }) => void) => { remove: () => void };
         };
-        if (typeof mod.start === 'function') {
+        if (typeof mod?.start === 'function') {
           speechModuleRef.current = mod;
           setSpeechAvailable(true);
         }
       } catch {
-        // Тихая недоступность — ни о чём не сообщаем пользователю.
+        // Expo Go / веб: нативной части нет — остаёмся в режиме «нет микрофона».
       }
     })();
   }, []);
@@ -184,9 +179,15 @@ export default function ChatScreen() {
     if (!speechAvailable) return;
     const mod = speechModuleRef.current;
     if (!mod || !mod.addListener) return;
-    const sub = mod.addListener('result', onSpeechResult);
+    const subResult = mod.addListener('result', onSpeechResult);
+    // «end»/«error»: сервис мог не начать слушать или оборвался — не оставляем
+    // пульсирующую кнопку записи навсегда.
+    const subEnd = mod.addListener('end', () => setRecording(false));
+    const subError = mod.addListener('error', () => setRecording(false));
     return () => {
-      sub.remove();
+      subResult.remove();
+      subEnd.remove();
+      subError.remove();
     };
   }, [speechAvailable]);
 
@@ -481,6 +482,14 @@ export default function ChatScreen() {
               ]}>
               <Ionicons name="mic-outline" size={20} color={palette.emeraldDark} />
             </Pressable>
+          ) : !speechAvailable && draft.trim().length === 0 ? (
+            // Модуль недоступен (Expo Go/веб): микрофон виден, но не активен —
+            // фича не «пропадает» молча.
+            <View
+              accessibilityLabel={t('chat.micUnavailable')}
+              style={styles.mic}>
+              <Ionicons name="mic-off-outline" size={20} color={palette.subtle} />
+            </View>
           ) : (
             <Pressable
               onPress={() => send(draft)}

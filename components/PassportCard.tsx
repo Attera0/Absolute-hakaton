@@ -128,7 +128,9 @@ export function PassportCard() {
   const earnedCount = badges.filter((badge) => badge.earned).length;
 
   return (
-    <Card hero>
+    // Тёмный фон из палитры (heroFrom) — иначе heroInk-текст сливается со
+    // светлой подложкой Card в темах light/matcha/lavender.
+    <Card hero style={{ backgroundColor: palette.heroFrom }}>
       <View style={styles.head}>
         <View style={styles.headText}>
           <Text style={styles.eyebrow}>{t('passport.hint').toUpperCase()}</Text>

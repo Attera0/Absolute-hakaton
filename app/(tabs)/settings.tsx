@@ -1,7 +1,8 @@
-import { Text, TextInput, View, StyleSheet, Pressable, Switch } from 'react-native';
+import { Text, TextInput, View, StyleSheet, Pressable } from 'react-native';
 import { useMemo, useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useRouter } from 'expo-router';
 import { UserAvatarArt, useAvatarList } from '@/components/UserAvatarArt';
 import { PinEntry } from '@/components/PinEntry';
 import {
@@ -22,23 +23,16 @@ import {
 import { type Palette, radius, typeScale } from '@/constants/theme';
 import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 import { useT } from '@/src/providers/LocaleProvider';
-import { useAppStore } from '@/src/store/useAppStore';
 import { PassportCard } from '@/components/PassportCard';
-import type { ColorMode, ThemeId } from '@/src/types';
-
-const themes: ThemeId[] = ['light', 'dark', 'cyber', 'matcha', 'terminal'];
-const modes: ColorMode[] = ['default', 'protanopia', 'deuteranopia', 'tritanopia'];
 
 export default function SettingsScreen() {
   const { settings, update } = useSettings();
   const avatars = useAvatarList();
   const { palette, large } = useTheme();
   const { t } = useT();
+  const router = useRouter();
   const styles = useMemo(() => scaleStyles(makeStyles(palette), large), [palette, large]);
   const text = useMemo(() => typeScale(large), [large]);
-  // Специальные возможности живут на вложенном экране: в главных настройках
-  // остаётся одна строка-карточка с кратким статусом.
-  const [showAccessibility, setShowAccessibility] = useState(false);
   const [security, setSecurity] = useState<'old' | 'new' | 'confirm' | 'disable' | null>(null);
 
   const [newPin, setNewPin] = useState('');
@@ -65,82 +59,7 @@ export default function SettingsScreen() {
     }
   }
 
-  // Раздел специальных возможностей: вход из настроек, сверху — «Назад».
-  if (showAccessibility) {
-    return (
-      <Screen>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.back')}
-          onPress={() => setShowAccessibility(false)}
-          style={({ pressed }) => [styles.cardHeader, pressed && { opacity: 0.72 }]}>
-          <Ionicons name="chevron-back" size={large ? 24 : 20} color={palette.ink} />
-          <Text style={[styles.cardHeaderText, { color: palette.ink }]}>{t('common.back')}</Text>
-        </Pressable>
-        <AppHeader
-          title={t('settings.accessibilitySection')}
-          subtitle={t('settings.accessibilityHint')}
-        />
-
-        <Card>
-          <SectionTitle title={t('settings.themeSection')} />
-          <View style={styles.themeGrid}>
-            {themes.map((theme) => (
-              <Text
-                key={theme}
-                accessibilityRole="button"
-                accessibilityState={{ selected: settings.theme === theme }}
-                style={[styles.themeItem, settings.theme === theme && styles.themeItemActive]}
-                onPress={() => update({ theme })}>
-                {t(`settings.theme.${theme}`)}
-              </Text>
-            ))}
-          </View>
-        </Card>
-
-        <Card>
-          <SectionTitle title={t('settings.colorModeSection')} />
-          <View style={styles.themeGrid}>
-            {modes.map((colorMode) => (
-              <Text
-                key={colorMode}
-                accessibilityRole="button"
-                accessibilityState={{ selected: settings.colorMode === colorMode }}
-                style={[styles.themeItem, settings.colorMode === colorMode && styles.themeItemActive]}
-                onPress={() => update({ colorMode })}>
-                {t(`settings.colorMode.${colorMode}`)}
-              </Text>
-            ))}
-          </View>
-        </Card>
-
-        <Card accent={settings.visuallyImpaired ? 'emerald' : 'none'}>
-          <View style={styles.viHead}>
-            <View style={styles.viText}>
-              <Text style={[text.h3, { color: palette.ink }]}>{t('settings.viSection')}</Text>
-              <Text style={[text.caption, { color: palette.muted }]}>{t('settings.viHint')}</Text>
-            </View>
-            <Switch
-              accessibilityLabel={t('settings.viSection')}
-              value={settings.visuallyImpaired}
-              onValueChange={(value) => {
-                update({ visuallyImpaired: value });
-                useAppStore.getState().setVisuallyImpaired(value);
-              }}
-              trackColor={{ false: palette.line, true: palette.emerald }}
-              thumbColor={palette.paper}
-              ios_backgroundColor={palette.line}
-            />
-          </View>
-          <Pill
-            label={t(settings.visuallyImpaired ? 'settings.viOn' : 'settings.viOff')}
-            tone={settings.visuallyImpaired ? 'emerald' : 'muted'}
-          />
-        </Card>
-      </Screen>
-    );
-  }
-
+  // Раздел специальных возможностей вынесен в отдельный экран /accessibility.
   return (
     <Screen>
       <AppHeader title={t('settings.title')} subtitle={t('settings.subtitle')} />
@@ -280,12 +199,13 @@ export default function SettingsScreen() {
       </Card>
 
       {/* Специальные возможности — отдельной строкой-карточкой, чтобы главные
-          настройки не перегружались выборами темы и дальтонизма. */}
+          настройки не перегружались выборами темы и дальтонизма. Экран в стеке:
+          системная «Назад» возвращается в настройки, а не на ленту. */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('settings.accessibilitySection')}
         accessibilityHint={t('settings.accessibilityHint')}
-        onPress={() => setShowAccessibility(true)}
+        onPress={() => router.push('/accessibility')}
         style={({ pressed }) => [pressed && { opacity: 0.74 }]}>
         <Card>
           <View style={styles.accRow}>
@@ -412,39 +332,6 @@ const makeStyles = (palette: Palette) =>
       color: palette.ink,
       textAlign: 'center',
     },
-    themeGrid: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 8,
-    },
-    themeItem: {
-      fontSize: 13,
-      fontWeight: '700',
-      color: palette.ink,
-      backgroundColor: palette.surface,
-      borderWidth: 1,
-      borderColor: palette.line,
-      borderRadius: radius.pill,
-      paddingHorizontal: 12,
-      paddingVertical: 8,
-      overflow: 'hidden',
-    },
-    themeItemActive: {
-      backgroundColor: palette.emerald,
-      borderColor: palette.emerald,
-      color: palette.onAccent,
-    },
-    cardHeader: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 4,
-      alignSelf: 'flex-start',
-      paddingVertical: 4,
-    },
-    cardHeaderText: {
-      fontSize: 15,
-      fontWeight: '700',
-    },
     accRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -461,14 +348,5 @@ const makeStyles = (palette: Palette) =>
     accText: {
       flex: 1,
       gap: 3,
-    },
-    viHead: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 12,
-    },
-    viText: {
-      flex: 1,
-      gap: 4,
     },
   });

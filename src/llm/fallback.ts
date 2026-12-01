@@ -31,6 +31,43 @@ function kidKeyFor(locale: Locale, ageGroup: AgeGroup, key: string): string {
 }
 
 /**
+ * Варианты ответа на одну тему: 'fallback.greeting', 'fallback.greeting.2', …
+ * Пока в словаре есть ключ '<key>.<n>', он считается альтернативой. Так один
+ * и тот же вопрос не получает дословно один ответ при каждом повторе.
+ */
+function variantKeys(locale: Locale, key: string): string[] {
+  const keys = [key];
+  for (let n = 2; n <= 4; n += 1) {
+    const next = `${key}.${n}`;
+    if (!hasKey(locale, next)) break;
+    keys.push(next);
+  }
+  return keys;
+}
+
+/**
+ * Пикер без повторов подряд: помним последний вариант на тему, чтобы
+ * «привет» дважды подряд не давал одну и ту же фразу.
+ */
+const lastVariant = new Map<string, number>();
+
+function pickVariant(
+  locale: Locale,
+  ageGroup: AgeGroup,
+  key: string,
+  params?: Record<string, string | number>
+): string {
+  const candidates = variantKeys(locale, kidKeyFor(locale, ageGroup, key));
+  if (candidates.length === 1) return translate(locale, candidates[0], params);
+  const memoKey = `${locale}|${ageGroup}|${key}`;
+  const prev = lastVariant.get(memoKey) ?? -1;
+  let index = Math.floor(Math.random() * candidates.length);
+  if (index === prev && candidates.length > 1) index = (index + 1) % candidates.length;
+  lastVariant.set(memoKey, index);
+  return translate(locale, candidates[index], params);
+}
+
+/**
  * Ответ на фото без LLM: честно говорим, что не видим картинку,
  * но даём рабочий алгоритм решения по цене в контексте цели.
  */
@@ -92,6 +129,13 @@ export function templateChatAnswer(
   const card = isEn ? /\b(scam|fraud|code|cvv|sms|card (lost|stolen))\b/i : /безопасн|мошенник|код|cvv|смс|карт[аы] (потеря|украл)/i;
   const credit = isEn ? /\b(credit|loan|installment|debt)\b/i : /кредит|займ|рассрочк|долг/i;
   const invest = isEn ? /\b(stocks?|shares?|bonds?|ticker|invest|crypto|broker)\b/i : /акци|облигац|тикер|инвест|крипт|брокер/i;
+  // Новые темы п.8: одежда/техника, доставка, аренда/коммуналка, похвала,
+  // «ты реальный?» — частые вопросы, на которые был один и тот же ответ.
+  const clothes = isEn ? /\b(clothes|clothing|sneakers|shoes|hoodie|jacket|gadget|phone|laptop|headphones|console|tech)\b/i : /одежд|кроссовк|куртк|футболк|джинс|обувь|ботинк|гаджет|телефон|смартфон|ноутбук|наушник|приставк|техник/i;
+  const delivery = isEn ? /\b(delivery|courier|takeout)\b/i : /доставк|курьер|заказ(ать|ываю)? еду|еда из/i;
+  const rent = isEn ? /\b(rent|utilities|communal|bills)\b/i : /аренд|съём|съем|коммуналк|квартплат|счётчик|счетчик/i;
+  const praise = isEn ? /\b(praise|compliment|well done|good job)\b/i : /похвал|молодец|комплимент/i;
+  const realness = isEn ? /\b(are you (real|a (bot|robot|human))|real person)\b/i : /ты (реальн|настоящ|бот|робот|живой|человек)|вы (реальн|настоящ|бот|робот|живой|человек)/i;
   // Детский режим: свои слова — копилка, карманные, самокат, подарок.
   // «Сколько копить на самокат?» — это про цель, а не про копилку.
   const piggy = isEn
@@ -108,11 +152,13 @@ export function templateChatAnswer(
     if (piggy.test(q)) return t('fallback.piggy', { profile: name });
   }
 
-  if (howAreYou.test(q)) return t('fallback.howAreYou', { profile: name });
-  if (greeting.test(q)) return t('fallback.greeting', { profile: name });
+  if (howAreYou.test(q)) return pickVariant(locale, ageGroup, 'fallback.howAreYou', { profile: name });
+  if (realness.test(q)) return pickVariant(locale, ageGroup, 'fallback.realness', { profile: name });
+  if (greeting.test(q)) return pickVariant(locale, ageGroup, 'fallback.greeting', { profile: name });
   // Вопросы о самом Казначее: отвечаем в образе, без LLM.
   if (isSelfAbout(q)) return t(kidKeyFor(locale, ageGroup, 'fallback.selfAbout'), { profile: name });
-  if (pillow.test(q)) return t('fallback.pillow', { profile: name });
+  if (praise.test(q)) return pickVariant(locale, ageGroup, 'fallback.praise', { profile: name });
+  if (pillow.test(q)) return pickVariant(locale, ageGroup, 'fallback.pillow', { profile: name });
   if (goal.test(q)) {
     return top
       ? t('fallback.goal', {
@@ -121,20 +167,23 @@ export function templateChatAnswer(
         })
       : t('fallback.goalNoSignal');
   }
-  if (purchase.test(q)) return t('fallback.purchase');
-  if (subs.test(q)) return t('fallback.subs');
-  if (budget.test(q)) return t('fallback.budget');
+  if (purchase.test(q)) return pickVariant(locale, ageGroup, 'fallback.purchase');
+  if (subs.test(q)) return pickVariant(locale, ageGroup, 'fallback.subs');
+  if (budget.test(q)) return pickVariant(locale, ageGroup, 'fallback.budget');
+  if (clothes.test(q)) return pickVariant(locale, ageGroup, 'fallback.clothes');
+  if (delivery.test(q)) return pickVariant(locale, ageGroup, 'fallback.delivery');
+  if (rent.test(q)) return pickVariant(locale, ageGroup, 'fallback.rent');
   if (cafe.test(q)) {
     return top
       ? t('fallback.cafeWithSignal', { summary: top.summary, action: top.action.title })
-      : t('fallback.cafe');
+      : pickVariant(locale, ageGroup, 'fallback.cafe');
   }
-  if (taxi.test(q)) return t('fallback.taxi');
-  if (impulse.test(q)) return t('fallback.impulse');
-  if (transfers.test(q)) return t('fallback.transfers');
-  if (card.test(q)) return t('fallback.card');
-  if (credit.test(q)) return t('fallback.credit');
-  if (invest.test(q)) return t('fallback.invest');
+  if (taxi.test(q)) return pickVariant(locale, ageGroup, 'fallback.taxi');
+  if (impulse.test(q)) return pickVariant(locale, ageGroup, 'fallback.impulse');
+  if (transfers.test(q)) return pickVariant(locale, ageGroup, 'fallback.transfers');
+  if (card.test(q)) return pickVariant(locale, ageGroup, 'fallback.card');
+  if (credit.test(q)) return pickVariant(locale, ageGroup, 'fallback.credit');
+  if (invest.test(q)) return pickVariant(locale, ageGroup, 'fallback.invest');
 
   // Ищем урок только в курсе своей возрастной группы: детский вопрос не должен
   // приводить к подростковому уроку (и наоборот).

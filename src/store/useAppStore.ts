@@ -6,6 +6,7 @@ import { CATEGORY_TEXT } from '@/src/data/categories';
 import { defaultProfileFor, getProfile, START_GOALS } from '@/src/data/profiles';
 import { summarizeOperations } from '@/src/engine/aggregates';
 import { buildGoalPlan } from '@/src/engine/goalPlan';
+import { splitContribution } from '@/src/engine/goalIf';
 import { insightsForProfile } from '@/src/engine/insights';
 import { formatMoney } from '@/src/lib/format';
 import { translate } from '@/src/i18n';
@@ -46,6 +47,12 @@ export type AppState = {
   profileId: ProfileId;
   goal: GoalInput;
   contributions: Contribution[];
+  /** Накоплено в подушку по правилу 70/20/10 (20% от взносов). */
+  cushionSaved: number;
+  /** Накоплено в «свободные» по правилу 70/20/10 (10% от взносов). */
+  freeSaved: number;
+  /** Режим распределения: взнос делится 70/20/10 вместо 100% в цель. */
+  splitEnabled: boolean;
   doneActions: string[];
   doneQuizzes: string[];
   doneSteps: string[];
@@ -66,6 +73,9 @@ export type AppState = {
   syncAgeGroup: (ageGroup: AgeGroup) => void;
   setGoal: (patch: Partial<GoalInput>) => void;
   addContribution: (amount: number) => void;
+  setSplitEnabled: (value: boolean) => void;
+  /** Перенести накопленную подушку обратно в цель (при выключении режима). */
+  moveCushionToGoal: () => void;
   resetGoalProgress: () => void;
   toggleAction: (id: string) => void;
   markQuiz: (quizId: string) => void;
@@ -91,6 +101,9 @@ export const useAppStore = create<AppState>()(
       profileId: DEFAULT_PROFILE_ID,
       goal: freshGoal(),
       contributions: [],
+      cushionSaved: 0,
+      freeSaved: 0,
+      splitEnabled: false,
       doneActions: [],
       doneQuizzes: [],
       doneSteps: [],
@@ -185,20 +198,57 @@ export const useAppStore = create<AppState>()(
         if (value === 0) return;
 
         const state = get();
-        const savedAmount = Math.min(state.goal.targetAmount, state.goal.savedAmount + value);
-        const actual = savedAmount - state.goal.savedAmount;
-        if (actual <= 0) return;
+        // Режим 70/20/10: фактическая сумма делится на цель/подушку/свободные —
+        // в цель идёт только 70-процентная доля. Без режима — всё в цель.
+        const split = state.splitEnabled ? splitContribution(value) : null;
+        const toGoal = split ? split.goal : value;
+        const savedAmount = Math.min(state.goal.targetAmount, state.goal.savedAmount + toGoal);
+        if (savedAmount === state.goal.savedAmount && !split) return;
 
         set({
           goal: { ...state.goal, savedAmount },
+          cushionSaved: state.cushionSaved + (split?.cushion ?? 0),
+          freeSaved: state.freeSaved + (split?.free ?? 0),
           contributions: [
             ...state.contributions,
             {
               id: `contrib-${Date.now()}-${state.contributions.length}`,
-              amount: actual,
+              amount: value,
               date: new Date().toISOString(),
             },
           ],
+        });
+      },
+
+      setSplitEnabled: (value) => set({ splitEnabled: value }),
+
+      /**
+       * Подушка возвращается в цель: сумма добавляется к savedAmount
+       * (в пределах остатка цели), счётчик подушки обнуляется.
+       */
+      moveCushionToGoal: () => {
+        const state = get();
+        const cushion = Math.round(state.cushionSaved);
+        if (cushion <= 0) return;
+        const savedAmount = Math.min(
+          state.goal.targetAmount,
+          state.goal.savedAmount + cushion
+        );
+        const moved = savedAmount - state.goal.savedAmount;
+        set({
+          goal: { ...state.goal, savedAmount },
+          cushionSaved: state.cushionSaved - moved,
+          contributions:
+            moved > 0
+              ? [
+                  ...state.contributions,
+                  {
+                    id: `contrib-cushion-${Date.now()}`,
+                    amount: moved,
+                    date: new Date().toISOString(),
+                  },
+                ]
+              : state.contributions,
         });
       },
 
@@ -206,6 +256,8 @@ export const useAppStore = create<AppState>()(
         set({
           goal: { ...get().goal, savedAmount: 0 },
           contributions: [],
+          cushionSaved: 0,
+          freeSaved: 0,
         }),
 
       toggleAction: (id) => {
@@ -269,9 +321,9 @@ export const useAppStore = create<AppState>()(
       },
     }),
     {
-      name: '@tvoretsky/app/v3',
+      name: '@tvoretsky/app/v4',
       storage: createJSONStorage(() => AsyncStorage),
-      version: 3,
+      version: 4,
       migrate: (persistedState, version) => {
         const state = persistedState as Partial<AppState> | null;
         if (!state) return {} as AppState;
@@ -283,6 +335,12 @@ export const useAppStore = create<AppState>()(
         // Версия 2 → 3: настройки безопасности ПИН-кода и новых полей.
         if ((version as number) < 3) {
           migrated.visuallyImpaired = migrated.visuallyImpaired ?? false;
+        }
+        // Версия 3 → 4: режим 70/20/10 — накопления подушки и свободных.
+        if ((version as number) < 4) {
+          migrated.cushionSaved = 0;
+          migrated.freeSaved = 0;
+          migrated.splitEnabled = false;
         }
         return migrated as AppState;
       },

@@ -59,6 +59,11 @@ export default function GoalScreen() {
   const addContribution = useAppStore((s) => s.addContribution);
   const resetGoalProgress = useAppStore((s) => s.resetGoalProgress);
   const contributions = useAppStore((s) => s.contributions);
+  const cushionSaved = useAppStore((s) => s.cushionSaved);
+  const freeSaved = useAppStore((s) => s.freeSaved);
+  const splitEnabled = useAppStore((s) => s.splitEnabled);
+  const setSplitEnabled = useAppStore((s) => s.setSplitEnabled);
+  const moveCushionToGoal = useAppStore((s) => s.moveCushionToGoal);
   const doneActions = useAppStore((s) => s.doneActions);
   const toggleAction = useAppStore((s) => s.toggleAction);
 
@@ -78,8 +83,8 @@ export default function GoalScreen() {
   const [customText, setCustomText] = useState('');
   // Блок «Параметры цели» свёрнут по умолчанию: план важнее настроек.
   const [paramsOpen, setParamsOpen] = useState(false);
-  // «Умное распределение» взноса по правилу 70/20/10.
-  const [splitOpen, setSplitOpen] = useState(false);
+  // Режим распределения включён: у выключения — объяснение, что будет с деньгами.
+  const [splitOffHint, setSplitOffHint] = useState(false);
 
   // Когда цель собрана, обе кнопки пополнения заблокированы.
   const goalDone = plan.remaining <= 0;
@@ -221,35 +226,74 @@ export default function GoalScreen() {
         <View style={styles.splitBlock}>
           <Pressable
             accessibilityRole="switch"
-            accessibilityState={{ checked: splitOpen }}
+            accessibilityState={{ checked: splitEnabled }}
             onPress={() => {
               hapticSoft();
-              setSplitOpen((prev) => !prev);
+              if (splitEnabled) {
+                // Выключение не прячет деньги: показываем, где что лежит.
+                setSplitEnabled(false);
+                setSplitOffHint(true);
+              } else {
+                setSplitEnabled(true);
+                setSplitOffHint(false);
+              }
             }}
             style={({ pressed }) => [
               styles.splitToggle,
+              splitEnabled && { borderColor: palette.emerald },
               pressed && { opacity: 0.72 },
             ]}>
             <Ionicons
               name="git-branch-outline"
               size={16}
-              color={splitOpen ? palette.amberInk : palette.muted}
+              color={splitEnabled ? palette.emeraldDark : palette.muted}
             />
             <Text
               style={[
                 styles.splitToggleText,
-                { color: splitOpen ? palette.amberInk : palette.muted },
+                { color: splitEnabled ? palette.emeraldDark : palette.muted },
               ]}>
               {t('goal.splitToggle')}
             </Text>
-            <Ionicons
-              name={splitOpen ? 'chevron-up' : 'chevron-down'}
-              size={15}
-              color={palette.subtle}
-            />
+            <View
+              accessibilityLabel={t('goal.splitToggle')}
+              style={[
+                styles.splitSwitchTrack,
+                { backgroundColor: splitEnabled ? palette.emerald : palette.line },
+              ]}>
+              <View
+                style={[
+                  styles.splitSwitchThumb,
+                  splitEnabled ? styles.splitSwitchThumbOn : null,
+                ]}
+              />
+            </View>
           </Pressable>
 
-          {splitOpen ? (
+          {splitOffHint ? (
+            <View style={[styles.splitOffHint, { backgroundColor: palette.goldSoft }]}>
+              <Ionicons name="information-circle-outline" size={16} color={palette.amberInk} />
+              <Text style={[styles.splitOffHintText, { color: palette.amberInk }]}>
+                {t('goal.splitOffHint', {
+                  cushion: formatMoney(cushionSaved, locale),
+                  free: formatMoney(freeSaved, locale),
+                })}
+              </Text>
+            </View>
+          ) : null}
+          {splitOffHint && cushionSaved > 0 ? (
+            <GhostButton
+              title={t('goal.splitMoveCushion', { amount: formatMoney(cushionSaved, locale) })}
+              onPress={() => {
+                hapticSoft();
+                moveCushionToGoal();
+                setSplitOffHint(false);
+              }}
+              tone="emerald"
+            />
+          ) : null}
+
+          {splitEnabled ? (
             <View style={styles.splitBody}>
               <Text style={styles.splitCaption}>
                 {t('goal.splitCaption', { amount: formatMoney(splitAmount, locale) })}
@@ -283,6 +327,50 @@ export default function GoalScreen() {
           <GhostButton title={t('goal.reset')} onPress={resetGoalProgress} tone="danger" />
         ) : null}
       </Card>
+
+      {/* Копилка 70/20/10: сколько всего ушло в подушку и свободные. */}
+      {cushionSaved > 0 || freeSaved > 0 || splitEnabled ? (
+        <Card>
+          <View style={styles.splitTotalHead}>
+            <View style={styles.splitTotalText}>
+              <Text style={styles.splitTotalTitle}>{t('goal.splitSavedTitle')}</Text>
+              <Text style={styles.splitTotalHint}>
+                {splitEnabled
+                  ? t('goal.splitSavedHintOn')
+                  : t('goal.splitSavedHintOff')}
+              </Text>
+            </View>
+            <Pill
+              label={t(splitEnabled ? 'goal.splitModeOn' : 'goal.splitModeOff')}
+              tone={splitEnabled ? 'emerald' : 'muted'}
+            />
+          </View>
+          <View style={styles.splitRow}>
+            <View style={[styles.splitCell, { backgroundColor: palette.emeraldSoft }]}>
+              <Text style={[styles.splitValue, { color: palette.emeraldDark }]}>
+                {formatMoney(goal.savedAmount, locale)}
+              </Text>
+              <Text style={[styles.splitLabel, { color: palette.emeraldDark }]}>
+                {t('goal.splitGoalSaved')}
+              </Text>
+            </View>
+            <View style={styles.splitCell}>
+              <Text style={styles.splitValue}>{formatMoney(cushionSaved, locale)}</Text>
+              <Text style={styles.splitLabel}>
+                {t('goal.splitCushionSaved')}
+              </Text>
+            </View>
+            <View style={[styles.splitCell, { backgroundColor: palette.indigoSoft }]}>
+              <Text style={[styles.splitValue, { color: palette.indigo }]}>
+                {formatMoney(freeSaved, locale)}
+              </Text>
+              <Text style={[styles.splitLabel, { color: palette.indigo }]}>
+                {t('goal.splitFreeSaved')}
+              </Text>
+            </View>
+          </View>
+        </Card>
+      ) : null}
 
       {/* Симулятор «что если»: добавка в день → новая дата и экономия срока. */}
       <GoalIfSimulator remaining={plan.remaining} weeklyAmount={plan.weeklyAmount} />
@@ -620,6 +708,56 @@ const makeStyles = (palette: Palette) =>
     splitToggleText: {
       fontSize: 12.5,
       fontWeight: '700',
+    },
+    splitSwitchTrack: {
+      width: 34,
+      height: 20,
+      borderRadius: 10,
+      padding: 2,
+      justifyContent: 'center',
+    },
+    splitSwitchThumb: {
+      width: 16,
+      height: 16,
+      borderRadius: 8,
+      backgroundColor: palette.paper,
+    },
+    splitSwitchThumbOn: {
+      alignSelf: 'flex-end',
+    },
+    splitOffHint: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: 8,
+      borderRadius: radius.sm,
+      padding: 12,
+    },
+    splitOffHintText: {
+      flex: 1,
+      fontSize: 12,
+      lineHeight: 17,
+      fontWeight: '600',
+    },
+    splitTotalHead: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 10,
+    },
+    splitTotalText: {
+      flex: 1,
+      gap: 2,
+    },
+    splitTotalTitle: {
+      fontSize: 15,
+      fontWeight: '800',
+      color: palette.ink,
+      letterSpacing: -0.2,
+    },
+    splitTotalHint: {
+      fontSize: 11.5,
+      lineHeight: 16,
+      color: palette.muted,
     },
     splitBody: {
       gap: 9,

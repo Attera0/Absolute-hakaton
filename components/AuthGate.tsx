@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect, type ReactNode } from 'react';
-import { StyleSheet, Image, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, Image, Text, TextInput, View } from 'react-native';
 import { Screen, PrimaryButton, GhostButton } from '@/components/ui';
 import { UserAvatar } from '@/components/UserAvatar';
 import { PinEntry } from '@/components/PinEntry';
@@ -125,7 +125,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Screen contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', gap: 20, paddingBottom: 36 }}>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <Screen contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', gap: 20, paddingBottom: 36 }}>
       {showLock ? (
         <>
           {/* Бейдж приложения над аватаркой: контрастный и в светлой, и в тёмной теме. */}
@@ -243,7 +246,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
         }} />
         <GhostButton title={t('common.cancel')} onPress={() => setReset(false)} />
       </>}
-    </Screen>
+      </Screen>
+    </KeyboardAvoidingView>
   );
 }
 

@@ -10,8 +10,11 @@ import { formatDate, formatMoney } from '@/src/lib/format';
 import { useT } from '@/src/providers/LocaleProvider';
 import { scaleStyles, useTheme } from '@/src/providers/ThemeProvider';
 
-/** Потолок своей суммы в день: защита от случайных длинных чисел. */
+/** Потолок своей суммы: защита от случайных длинных чисел (в день и в неделю). */
 const MAX_CUSTOM_EXTRA = 100_000;
+
+/** Режим ввода своей суммы: добавка на день или сразу на неделю. */
+type ExtraMode = 'day' | 'week';
 
 function haptic() {
   if (Platform.OS === 'web') return;
@@ -36,22 +39,29 @@ export function GoalIfSimulator({
   const { palette, large } = useTheme();
   const { t, locale } = useT();
   const styles = useMemo(() => scaleStyles(makeStyles(palette), large), [palette, large]);
-  const [extra, setExtra] = useState(0);
+  // Выбранный пресет и своя сумма — независимы: чип снимается повторным тапом
+  // даже если своя сумма численно совпала с пресетом.
+  const [selectedPreset, setSelectedPreset] = useState<number | null>(null);
+  const [customExtra, setCustomExtra] = useState(0);
   // Своя сумма: текст поля отдельно от числа, чтобы можно было стереть всё.
   const [customText, setCustomText] = useState('');
+  // Ввод своей суммы в день или сразу за неделю (делится на 7).
+  const [customMode, setCustomMode] = useState<ExtraMode>('day');
   const now = useMemo(() => new Date(), []);
+  const extra = customExtra > 0 ? customExtra : (selectedPreset ?? 0);
   const plan = useMemo(
     () => buildGoalIf(remaining, weeklyAmount, extra, now, locale),
     [remaining, weeklyAmount, extra, now, locale]
   );
   const presets = ifPresets(locale);
-  const customValue = Number.parseInt(customText.replace(/\D/g, ''), 10) || 0;
+  const customValue = customExtra;
 
   const select = (value: number) => {
     haptic();
     // Повторное нажатие снимает выбор — вернуться к текущему темпу.
-    setExtra((prev) => (prev === value ? 0 : value));
+    setSelectedPreset((prev) => (prev === value ? null : value));
     setCustomText('');
+    setCustomExtra(0);
   };
 
   const applyCustom = (raw: string) => {
@@ -59,7 +69,29 @@ export function GoalIfSimulator({
     const digits = raw.replace(/\D/g, '').slice(0, 6);
     setCustomText(digits);
     const value = Math.min(MAX_CUSTOM_EXTRA, Number.parseInt(digits, 10) || 0);
-    setExtra(value);
+    // Недельная сумма пересчитывается в дневную добавку: /7 и округление вверх.
+    const perDay = customMode === 'week' ? Math.ceil(value / 7) : value;
+    setCustomExtra(perDay);
+    if (value > 0) setSelectedPreset(null);
+  };
+
+  const clearCustom = () => {
+    setCustomText('');
+    setCustomExtra(0);
+  };
+
+  const switchMode = (mode: ExtraMode) => {
+    if (mode === customMode) return;
+    haptic();
+    setCustomMode(mode);
+    // Переключение day/week пересчитывает уже введённое число в ту же логику:
+    // «300 в день» ↔ «2100 в неделю» — перерасчёт взноса за неделю и за день.
+    if (customValue > 0) {
+      const next = mode === 'week' ? customValue * 7 : Math.ceil(customValue / 7);
+      const capped = Math.min(MAX_CUSTOM_EXTRA, next);
+      setCustomText(String(capped));
+      setCustomExtra(mode === 'week' ? Math.ceil(capped / 7) : capped);
+    }
   };
 
   return (
@@ -69,7 +101,7 @@ export function GoalIfSimulator({
       <Card accent="gold" style={styles.card}>
         <View style={styles.presets}>
           {presets.map((preset) => {
-            const active = extra === preset.value && extra > 0;
+            const active = selectedPreset === preset.value;
             return (
               <Pressable
                 key={preset.value}
@@ -123,7 +155,7 @@ export function GoalIfSimulator({
           />
           {customText.length > 0 ? (
             <Pressable
-              onPress={() => applyCustom('')}
+              onPress={clearCustom}
               hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel={t('goalIf.custom')}>
@@ -131,7 +163,34 @@ export function GoalIfSimulator({
             </Pressable>
           ) : null}
         </View>
-        <Text style={styles.customHint}>{t('goalIf.customHint')}</Text>
+
+        {/* Переключатель: сумма вводится в день или сразу за неделю. */}
+        <View style={styles.modeRow}>
+          {(['day', 'week'] as ExtraMode[]).map((mode) => {
+            const active = customMode === mode;
+            return (
+              <Pressable
+                key={mode}
+                onPress={() => switchMode(mode)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={t(mode === 'day' ? 'goalIf.perDayShort' : 'goalIf.perWeek')}
+                style={[
+                  styles.modeChip,
+                  {
+                    borderColor: active ? palette.emerald : palette.line,
+                    backgroundColor: active ? palette.emerald : palette.paper,
+                  },
+                ]}>
+                <Text
+                  style={[styles.modeChipText, { color: active ? palette.onAccent : palette.ink }]}>
+                  {t(mode === 'day' ? 'goalIf.perDayShort' : 'goalIf.perWeek')}
+                </Text>
+              </Pressable>
+            );
+          })}
+          <Text style={styles.modeHint}>{t('goalIf.customHint')}</Text>
+        </View>
 
         <View style={styles.compare}>
           <View style={styles.row}>
@@ -162,6 +221,18 @@ export function GoalIfSimulator({
             </Text>
             <Text style={[styles.rowMeta, { color: palette.emeraldDark }]}>
               {formatMoney(plan.newDaily, locale)} {t('goalIf.perDayShort')}
+            </Text>
+          </View>
+          {/* Недельный итог: добавка всегда видна и в пересчёте на неделю. */}
+          <View style={styles.row}>
+            <Text style={[styles.rowCaption, { color: palette.emeraldDark }]}>
+              {t('goalIf.withExtraWeek')}
+            </Text>
+            <Text style={[styles.rowValue, { color: palette.emeraldDark }]}>
+              {formatMoney(plan.newWeekly, locale)}
+            </Text>
+            <Text style={[styles.rowMeta, { color: palette.emeraldDark }]}>
+              {plan.extraWeekly > 0 ? `+${formatMoney(plan.extraWeekly, locale)}` : '—'}
             </Text>
           </View>
         </View>
@@ -240,7 +311,27 @@ const makeStyles = (palette: Palette) =>
       textAlign: 'right',
       paddingVertical: 0,
     },
-    customHint: {
+    modeRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      flexWrap: 'wrap',
+    },
+    modeChip: {
+      minHeight: 34,
+      borderRadius: radius.pill,
+      borderWidth: 1.5,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 12,
+    },
+    modeChipText: {
+      fontSize: 12,
+      fontWeight: '800',
+    },
+    modeHint: {
+      flex: 1,
+      minWidth: 120,
       fontSize: 11,
       lineHeight: 15,
       fontWeight: '500',

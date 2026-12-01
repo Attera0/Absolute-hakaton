@@ -69,6 +69,9 @@ export type GoalIfPlan = {
   baseDaily: number;
   extraWeekly: number;
   newDaily: number;
+  /** Взнос в неделю до и после добавки: (daily × 7). */
+  baseWeekly: number;
+  newWeekly: number;
   baseDays: number;
   newDays: number;
   savedDays: number;
@@ -150,6 +153,8 @@ export function buildGoalIf(
     baseDaily,
     extraWeekly: extra * DAYS_IN_WEEK,
     newDaily,
+    baseWeekly: baseDaily * DAYS_IN_WEEK,
+    newWeekly: newDaily * DAYS_IN_WEEK,
     baseDays,
     newDays,
     savedDays,
