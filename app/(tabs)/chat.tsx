@@ -2,13 +2,10 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import * as Network from 'expo-network';
-import { useRef, useState, type ComponentRef, useMemo, useEffect } from 'react';
+import { useRef, useState, type ComponentRef, useMemo } from 'react';
 import {
-  Animated,
-  Easing,
   Image,
   KeyboardAvoidingView,
-  NativeModules,
   Platform,
   Pressable,
   ScrollView,
@@ -70,128 +67,11 @@ export default function ChatScreen() {
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [attachment, setAttachment] = useState<Attachment | null>(null);
-  const [recording, setRecording] = useState(false);
-  const [speechAvailable, setSpeechAvailable] = useState(false);
-  const speechModuleRef = useRef<{
-    start?: (opts: { lang: string; interimResults: boolean; continuous: boolean }) => void;
-    stop?: () => void;
-    requestPermissionsAsync?: () => Promise<{ granted: boolean }>;
-    addListener?: (event: string, cb: (e: { isFinal: boolean; results: { transcript: string }[] }) => void) => { remove: () => void };
-  } | null>(null);
-  const pulseAnim = useRef(new Animated.Value(0));
-  // Pulse-индикатор записи: interpolate создаёт производное анимированное
-  // значение, не читая текущее значение ref.
-  // eslint-disable-next-line react-hooks/refs
-  const pulseOpacity = pulseAnim.current.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.6, 1],
-  });
   const chatIdRef = useRef(0);
   const chatId = () => {
     chatIdRef.current += 1;
     return `${chatIdRef.current}`;
   };
-
-  // Голосовой ввод: сначала проверяем зарегистрированный нативный модуль.
-  // В Expo Go его нет — require('expo-speech-recognition') там бросает
-  // «Cannot find native module», поэтому require вызываем только если
-  // NativeModules.ExpoSpeechRecognition существует. Если натива нет — кнопка
-  // микрофона тихо скрывается, остаётся стандартная кнопка отправки.
-  useEffect(() => {
-    (async () => {
-      if (!NativeModules?.ExpoSpeechRecognition) return;
-      try {
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
-        const mod = require('expo-speech-recognition') as {
-          start?: (opts: { lang: string; interimResults: boolean; continuous: boolean }) => void;
-          stop?: () => void;
-          requestPermissionsAsync?: () => Promise<{ granted: boolean }>;
-          addListener?: (event: string, cb: (e: { isFinal: boolean; results: { transcript: string }[] }) => void) => { remove: () => void };
-        };
-        if (typeof mod?.start === 'function') {
-          speechModuleRef.current = mod;
-          setSpeechAvailable(true);
-        }
-      } catch {
-        // Модуль не загрузился — остаёмся в режиме «нет микрофона».
-      }
-    })();
-  }, []);
-
-  const speechLang = useMemo(() => (locale === 'ru' ? 'ru-RU' : 'en-US'), [locale]);
-
-  const startRecording = async () => {
-    if (busy || recording) return;
-    const mod = speechModuleRef.current;
-    if (!mod) return;
-    try {
-      const granted = await mod.requestPermissionsAsync?.();
-      if (!granted?.granted) return;
-      setRecording(true);
-      const anim = pulseAnim.current;
-      anim.setValue(0);
-      Animated.loop(
-        Animated.sequence([
-          Animated.timing(anim, {
-            toValue: 1,
-            duration: 1200,
-            useNativeDriver: false,
-            easing: Easing.out(Easing.ease),
-          }),
-          Animated.timing(anim, {
-            toValue: 0,
-            duration: 1200,
-            useNativeDriver: false,
-            easing: Easing.out(Easing.ease),
-          }),
-        ])
-      ).start();
-      mod.start?.({
-        lang: speechLang,
-        interimResults: true,
-        continuous: false,
-      });
-    } catch {
-      setRecording(false);
-    }
-  };
-
-  const stopRecording = () => {
-    const mod = speechModuleRef.current;
-    try {
-      mod?.stop?.();
-    } catch {
-      // Игнорируем — запись уже могла завершиться.
-    }
-    setRecording(false);
-  };
-
-  const onSpeechResult = (result: {
-    isFinal: boolean;
-    results: { transcript: string }[];
-  }) => {
-    const transcript = result.results[0]?.transcript ?? '';
-    setDraft(transcript);
-    if (result.isFinal) {
-      setRecording(false);
-    }
-  };
-
-  useEffect(() => {
-    if (!speechAvailable) return;
-    const mod = speechModuleRef.current;
-    if (!mod || !mod.addListener) return;
-    const subResult = mod.addListener('result', onSpeechResult);
-    // «end»/«error»: сервис мог не начать слушать или оборвался — не оставляем
-    // пульсирующую кнопку записи навсегда.
-    const subEnd = mod.addListener('end', () => setRecording(false));
-    const subError = mod.addListener('error', () => setRecording(false));
-    return () => {
-      subResult.remove();
-      subEnd.remove();
-      subError.remove();
-    };
-  }, [speechAvailable]);
 
   const pickImage = async (source: 'camera' | 'library') => {
     if (busy) return;
@@ -452,50 +332,23 @@ export default function ChatScreen() {
             placeholder={attachment ? t('chat.inputPhoto') : t('chat.input')}
             placeholderTextColor={palette.subtle}
             value={draft}
-            onChangeText={(text) => {
-              setDraft(text);
-              if (recording && text.trim().length > 0) stopRecording();
-            }}
+            onChangeText={setDraft}
             onSubmitEditing={() => send(draft)}
             returnKeyType="send"
             editable={!busy}
             maxLength={1000}
             multiline
           />
-          {recording ? (
-            <Pressable onPress={stopRecording} style={({ pressed }) => [pressed && { opacity: 0.7 }]}>
-              <Animated.View
-                style={[
-                  styles.mic,
-                  styles.micActive,
-                  { opacity: pulseOpacity },
-                ]}>
-                <Ionicons name="mic" size={20} color={palette.onAccent} />
-              </Animated.View>
-            </Pressable>
-          ) : speechAvailable && draft.trim().length === 0 ? (
-            <Pressable
-              onPress={startRecording}
-              disabled={busy}
-              style={({ pressed }) => [
-                styles.mic,
-                pressed && { opacity: 0.7 },
-                busy && { opacity: 0.5 },
-              ]}>
-              <Ionicons name="mic-outline" size={20} color={palette.emeraldDark} />
-            </Pressable>
-          ) : (
-            <Pressable
-              onPress={() => send(draft)}
-              disabled={!canSend}
-              style={({ pressed }) => [
-                styles.send,
-                !canSend && styles.sendDisabled,
-                pressed && { opacity: 0.8 },
-              ]}>
-              <Ionicons name="arrow-up" size={20} color={palette.onAccent} />
-            </Pressable>
-          )}
+          <Pressable
+            onPress={() => send(draft)}
+            disabled={!canSend}
+            style={({ pressed }) => [
+              styles.send,
+              !canSend && styles.sendDisabled,
+              pressed && { opacity: 0.8 },
+            ]}>
+            <Ionicons name="arrow-up" size={20} color={palette.onAccent} />
+          </Pressable>
         </View>
       </View>
     </KeyboardAvoidingView>
@@ -710,16 +563,6 @@ const makeStyles = (palette: Palette) => StyleSheet.create({
     borderRadius: 12,
     marginBottom: 4,
     backgroundColor: palette.line,
-  },
-  mic: {
-    width: 46,
-    height: 46,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  micActive: {
-    backgroundColor: palette.emerald,
   },
   send: {
     width: 46,
