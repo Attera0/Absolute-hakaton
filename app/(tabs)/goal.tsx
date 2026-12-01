@@ -735,6 +735,7 @@ const makeStyles = (palette: Palette) =>
       alignItems: 'center',
       gap: 7,
       alignSelf: 'flex-start',
+      maxWidth: '100%',
       borderWidth: 1.5,
       borderColor: palette.line,
       borderRadius: radius.pill,
@@ -745,6 +746,7 @@ const makeStyles = (palette: Palette) =>
     splitToggleText: {
       fontSize: 12.5,
       fontWeight: '700',
+      flexShrink: 1,
     },
     splitSwitchTrack: {
       width: 34,
